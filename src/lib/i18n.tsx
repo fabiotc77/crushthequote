@@ -899,7 +899,8 @@ const ptBR: Record<string, string> = {
   'Change order': 'Aditivo',
   'Change order from {number}': 'Aditivo de {number}',
   'Change order created as a new draft.': 'Aditivo criado como novo rascunho.',
-  'Server email activates when the domain and email service are connected.': 'O e-mail pelo servidor ativa quando domínio e serviço de e-mail estiverem conectados.',
+  'Sign in to send email from the server.': 'Entre na sua conta para enviar e-mail pelo servidor.',
+  'Server email is not active yet. Check the email service setup.': 'O e-mail pelo servidor ainda não está ativo. Verifique a configuração do serviço de e-mail.',
   'Email is sent by our server with the PDF attached and a secure proposal link. WhatsApp and SMS open your app with the message ready.': 'O e-mail é enviado pelo nosso servidor com PDF anexado e link seguro da proposta. WhatsApp e SMS abrem seu aplicativo com a mensagem pronta.',
 }
 

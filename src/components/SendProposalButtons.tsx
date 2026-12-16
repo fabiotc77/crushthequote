@@ -117,7 +117,10 @@ export function SendProposalButtons({
         files: [file],
       }
 
-      if (navigator.canShare?.(shareData)) {
+      const isMobileShare = window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 900
+      if (channel === 'whatsapp' && !isMobileShare) {
+        openFallback(channel, file, link)
+      } else if (navigator.canShare?.(shareData)) {
         await navigator.share(shareData)
         setStatus(t('Proposal PDF shared.'))
         onSent?.()
@@ -153,7 +156,7 @@ export function SendProposalButtons({
       setStatus(t('Proposal emailed with PDF attached.'))
       onSent?.()
     } else {
-      setStatus(t('Server email activates when the domain and email service are connected.'))
+      setStatus(result.error === 'not-signed-in' ? t('Sign in to send email from the server.') : t('Server email is not active yet. Check the email service setup.'))
     }
   }
 
