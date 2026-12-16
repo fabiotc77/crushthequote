@@ -1,0 +1,386 @@
+import { DashboardAnalytics } from './DashboardAnalytics'
+import { MoneyMissions } from './MoneyMissions'
+import { useMemo, useState } from 'react'
+import {
+  ArrowRight,
+  BellRing,
+  CalendarClock,
+  ChevronRight,
+  CircleDollarSign,
+  Eye,
+  FilePlus2,
+  Flame,
+  ListFilter,
+  Plus,
+  Search,
+  Target,
+  TrendingUp,
+  Archive,
+  ArchiveRestore,
+  Trash2,
+} from 'lucide-react'
+import { calculateQuoteTotals, formatDate } from '../lib/pricing'
+import { useI18n } from '../lib/i18n'
+import type { AppState, Quote, QuoteStatus } from '../types'
+import {
+  dueLabel,
+  initials,
+  isOpen,
+  needsAction,
+  StatusPill,
+  type MoneyFormatter,
+} from './shared'
+
+function QuoteRow({
+  quote,
+  money,
+  locale,
+  onOpen,
+  onDelete,
+  onArchive,
+  selected,
+  onToggleSelect,
+}: {
+  quote: Quote
+  money: MoneyFormatter
+  locale: string
+  onOpen: (id: string) => void
+  onDelete?: (quote: Quote) => void
+  onArchive?: (quote: Quote) => void
+  selected?: boolean
+  onToggleSelect?: (quote: Quote) => void
+}) {
+  const { t } = useI18n()
+  const totals = calculateQuoteTotals(quote)
+  return (
+    <div className="quote-row-wrap">
+    {onToggleSelect ? <input className="quote-select" type="checkbox" checked={Boolean(selected)} aria-label={t('Select quote')} onChange={() => onToggleSelect(quote)} /> : null}
+    <button className="quote-row" onClick={() => onOpen(quote.id)}>
+      <span className="avatar">{initials(quote.clientName)}</span>
+      <span className="quote-row-main">
+        <span className="quote-row-title">
+          <strong>{quote.clientName}</strong>
+          <StatusPill status={quote.status} />
+        </span>
+        <span>{quote.projectTitle}</span>
+        <small>
+          {quote.number} · {t('Valid until')} {formatDate(quote.validUntil, locale)}
+        </small>
+      </span>
+      <span className="quote-row-value">
+        <strong>{money(totals.total)}</strong>
+        <small className={needsAction(quote) ? 'urgent-text' : ''}>{dueLabel(quote, t)}</small>
+      </span>
+      <ChevronRight className="row-chevron" size={20} />
+    </button>
+    {(onArchive || onDelete) ? (
+      <div className="quote-row-actions">
+        {onArchive ? (
+          <button className="icon-button" aria-label={quote.archived ? t('Restore quote') : t('Archive quote')} title={quote.archived ? t('Restore quote') : t('Archive quote')} onClick={() => onArchive(quote)}>
+            {quote.archived ? <ArchiveRestore size={18} /> : <Archive size={18} />}
+          </button>
+        ) : null}
+        {onDelete ? (
+          <button className="icon-button danger" aria-label={t('Delete quote')} title={t('Delete quote')} onClick={() => onDelete(quote)}>
+            <Trash2 size={18} />
+          </button>
+        ) : null}
+      </div>
+    ) : null}
+    </div>
+  )
+}
+
+export function TodayView({
+  state,
+  money,
+  onNew,
+  onOpen,
+  onQuotes,
+  onGoalsChange,
+}: {
+  state: AppState
+  money: MoneyFormatter
+  onNew: () => void
+  onOpen: (id: string) => void
+  onQuotes: () => void
+  onGoalsChange: (monthlyGoal: number, annualGoal: number) => void
+}) {
+  const { t } = useI18n()
+  const openQuotes = state.quotes.filter(isOpen)
+  const actionQuotes = state.quotes
+    .filter(needsAction)
+    .sort((a, b) => {
+      const aTime = a.followUpAt ? new Date(a.followUpAt).getTime() : 0
+      const bTime = b.followUpAt ? new Date(b.followUpAt).getTime() : 0
+      return aTime - bTime
+    })
+  const pipelineValue = openQuotes.reduce(
+    (sum, quote) => sum + calculateQuoteTotals(quote).total,
+    0,
+  )
+  const approved = state.quotes.filter((quote) => quote.status === 'approved')
+  const lost = state.quotes.filter((quote) => quote.status === 'lost')
+  const decided = approved.length + lost.length
+  const closeRate = decided ? Math.round((approved.length / decided) * 100) : 0
+  const approvedValue = approved.reduce(
+    (sum, quote) => sum + calculateQuoteTotals(quote).total,
+    0,
+  )
+  const viewedWaiting = state.quotes.filter((quote) => quote.status === 'viewed')
+  const firstName = state.settings.ownerName.split(' ')[0] || 'there'
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+
+  return (
+    <div className="page">
+      <section className="hero-panel">
+        <div>
+          <p className="eyebrow"><Flame size={15} /> {t('Today’s money moves')}</p>
+          <h1>{t(greeting)}, {firstName}. {t('Here are your results.')}</h1>
+          <p>
+            {actionQuotes.length
+              ? t(
+                  actionQuotes.length === 1
+                    ? '{count} quote needs attention. Start with the hottest one.'
+                    : '{count} quotes need attention. Start with the hottest one.',
+                  { count: actionQuotes.length },
+                )
+              : t('No overdue follow-ups. Build the next proposal while the pipeline is clean.')}
+          </p>
+          <div className="hero-actions">
+            <button className="primary-button" onClick={onNew}>
+              <FilePlus2 size={18} /> {t('New quote')}
+            </button>
+            <button className="ghost-button light" onClick={onQuotes}>
+              {t('View pipeline')} <ArrowRight size={17} />
+            </button>
+          </div>
+        </div>
+        <div className="hero-score">
+          <span>{t('Open pipeline')}</span>
+          <strong>{money(pipelineValue)}</strong>
+          <small>{t('{count} open quotes', { count: openQuotes.length })}</small>
+        </div>
+      </section>
+
+      <section className="metric-grid" aria-label={t('Key metrics')}>
+        <article className="metric-card metric-action">
+          <span><BellRing size={18} /> {t('Needs action')}</span>
+          <strong>{actionQuotes.length}</strong>
+          <small>{t('Drafts, viewed quotes and due follow-ups')}</small>
+        </article>
+        <article className="metric-card metric-viewed">
+          <span><Eye size={18} /> {t('Viewed, not decided')}</span>
+          <strong>{viewedWaiting.length}</strong>
+          <small>{t('The fastest money is usually here')}</small>
+        </article>
+        <article className="metric-card metric-rate">
+          <span><Target size={18} /> {t('Close rate')}</span>
+          <strong>{closeRate}%</strong>
+          <small>{t('{won} won · {lost} lost', { won: approved.length, lost: lost.length })}</small>
+        </article>
+        <article className="metric-card metric-approved">
+          <span><TrendingUp size={18} /> {t('Approved value')}</span>
+          <strong>{money(approvedValue)}</strong>
+          <small>{t('Across approved proposals')}</small>
+        </article>
+      </section>
+
+      <DashboardAnalytics state={state} money={money} onGoalsChange={onGoalsChange} />
+      <MoneyMissions state={state} money={money} onOpen={onOpen} />
+
+      <section className="panel">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow"><CalendarClock size={15} /> {t('Follow-up queue')}</p>
+            <h2>{t('Do these first')}</h2>
+          </div>
+          <button className="text-button" onClick={onQuotes}>{t('All quotes')} <ArrowRight size={16} /></button>
+        </div>
+        {actionQuotes.length ? (
+          <div className="quote-list">
+            {actionQuotes.map((quote) => (
+              <QuoteRow
+                key={quote.id}
+                quote={quote}
+                money={money}
+                locale={state.settings.locale}
+                onOpen={onOpen}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <CircleDollarSign size={34} />
+            <strong>{t('Queue cleared.')}</strong>
+            <p>{t('Create a quote or check the full pipeline.')}</p>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
+const filters: Array<{ value: 'all' | 'open' | 'archived' | QuoteStatus; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'open', label: 'Open' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'sent', label: 'Sent' },
+  { value: 'viewed', label: 'Viewed' },
+  { value: 'follow_up', label: 'Follow-up' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'lost', label: 'Lost' },
+  { value: 'archived', label: 'Archived' },
+]
+
+export function QuotesView({
+  state,
+  money,
+  onNew,
+  onOpen,
+  onDelete,
+  onArchive,
+  onUseTemplate,
+}: {
+  state: AppState
+  money: MoneyFormatter
+  onNew: () => void
+  onOpen: (id: string) => void
+  onDelete: (quote: Quote) => void
+  onArchive: (quote: Quote) => void
+  onUseTemplate?: (templateId: string) => void
+}) {
+  const { t } = useI18n()
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<'all' | 'open' | 'archived' | QuoteStatus>('open')
+  const [pendingDelete, setPendingDelete] = useState<Quote | null>(null)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [pendingBulkDelete, setPendingBulkDelete] = useState(false)
+  const filtered = useMemo(() => {
+    const normalized = query.trim().toLowerCase()
+    return state.quotes
+      .filter((quote) => {
+        if (filter === 'archived') return Boolean(quote.archived)
+        if (quote.archived) return false
+        if (filter === 'open' && !isOpen(quote)) return false
+        if (filter !== 'all' && filter !== 'open' && quote.status !== filter) return false
+        if (!normalized) return true
+        return [quote.clientName, quote.projectTitle, quote.number, quote.address]
+          .join(' ')
+          .toLowerCase()
+          .includes(normalized)
+      })
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+  }, [filter, query, state.quotes])
+
+  return (
+    <div className="page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow"><ListFilter size={15} /> {t('Pipeline')}</p>
+          <h1>{t('Quotes')}</h1>
+          <p>{t('Every opportunity, from first draft to yes.')}</p>
+        </div>
+        <button className="primary-button" onClick={onNew}><Plus size={18} /> {t('New quote')}</button>
+      </div>
+
+      <section className="panel">
+              {state.quoteTemplates?.length ? <div className="quote-templates"><strong>{t('My proposal templates')}</strong><div>{state.quoteTemplates.map((template) => <button key={template.id} className="filter-chip" onClick={() => onUseTemplate?.(template.id)}>{t('Use template')}: {template.name}</button>)}</div></div> : null}
+<div className="toolbar">
+          <label className="search-box">
+            <Search size={18} />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('Search client, project or quote #')}
+            />
+          </label>
+          <div className="filter-chips" aria-label={t('Filter quotes')}>
+            {filters.map((item) => (
+              <button
+                key={item.value}
+                className={filter === item.value ? 'active' : ''}
+                onClick={() => setFilter(item.value)}
+              >
+                {t(item.label)}
+              </button>
+            ))}
+          </div>
+        </div>
+        {filtered.length ? (
+          <div className="bulk-bar">
+            <label>
+              <input
+                type="checkbox"
+                checked={filtered.length > 0 && filtered.every((quote) => selectedIds.includes(quote.id))}
+                onChange={(event) => setSelectedIds(event.target.checked ? filtered.map((quote) => quote.id) : [])}
+              /> {t('Select all')}
+            </label>
+            <span>{t('{count} selected', { count: selectedIds.length })}</span>
+            <button className="secondary-button" disabled={!selectedIds.length} onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id)).forEach(onArchive); setSelectedIds([]) }}>
+              {filter === 'archived' ? <ArchiveRestore size={16} /> : <Archive size={16} />} {filter === 'archived' ? t('Restore selected') : t('Archive selected')}
+            </button>
+            <button className="danger-button" disabled={!selectedIds.length} onClick={() => setPendingBulkDelete(true)}>
+              <Trash2 size={16} /> {t('Delete selected')}
+            </button>
+          </div>
+        ) : null}
+        {filtered.length ? (
+          <div className="quote-list">
+            {filtered.map((quote) => (
+              <QuoteRow
+                key={quote.id}
+                quote={quote}
+                money={money}
+                locale={state.settings.locale}
+                onOpen={onOpen}
+                onDelete={setPendingDelete}
+                onArchive={onArchive}
+                selected={selectedIds.includes(quote.id)}
+                onToggleSelect={(item) => setSelectedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <Search size={32} />
+            <strong>{t('No quotes match.')}</strong>
+            <p>{t('Try another filter or create the next opportunity.')}</p>
+            <button className="primary-button" onClick={onNew}><Plus size={17} /> {t('New quote')}</button>
+          </div>
+        )}
+      </section>
+      {pendingDelete ? (
+        <div className="confirm-backdrop" role="dialog" aria-modal="true" aria-label={t('Delete quote')}>
+          <div className="confirm-card">
+            <Trash2 size={28} />
+            <h2>{t('Are you sure you want to delete this quote?')}</h2>
+            <p>{pendingDelete.number} · {pendingDelete.clientName} · {pendingDelete.projectTitle}</p>
+            <p>{t('This cannot be undone. If you may need it later, archive it instead.')}</p>
+            <div className="confirm-actions">
+              <button className="secondary-button" onClick={() => setPendingDelete(null)}>{t('Cancel')}</button>
+              <button className="secondary-button" onClick={() => { onArchive(pendingDelete); setPendingDelete(null) }}>{t('Archive instead')}</button>
+              <button className="danger-button" onClick={() => { onDelete(pendingDelete); setPendingDelete(null) }}>{t('Yes, delete')}</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {pendingBulkDelete ? (
+        <div className="confirm-backdrop" role="dialog" aria-modal="true" aria-label={t('Delete selected')}>
+          <div className="confirm-card">
+            <Trash2 size={28} />
+            <h2>{t('Are you sure you want to delete {count} quotes?', { count: selectedIds.length })}</h2>
+            <p>{filtered.filter((quote) => selectedIds.includes(quote.id)).map((quote) => `${quote.number} · ${quote.clientName}`).join(' | ')}</p>
+            <p>{t('This cannot be undone. If you may need them later, archive them instead.')}</p>
+            <div className="confirm-actions">
+              <button className="secondary-button" onClick={() => setPendingBulkDelete(false)}>{t('Cancel')}</button>
+              <button className="secondary-button" onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id) && !quote.archived).forEach(onArchive); setSelectedIds([]); setPendingBulkDelete(false) }}>{t('Archive instead')}</button>
+              <button className="danger-button" onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id)).forEach(onDelete); setSelectedIds([]); setPendingBulkDelete(false) }}>{t('Yes, delete')}</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}

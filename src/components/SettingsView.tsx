@@ -1,0 +1,230 @@
+import { useEffect, useState } from 'react'
+import { Building2, Download, ImagePlus, RotateCcw, Save, Settings, Trash2 } from 'lucide-react'
+import type { AppState, CompanySettings } from '../types'
+import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
+import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
+import { TwoFactorSettings } from './TwoFactorSettings'
+import { isOnlineConfigured, supabase } from '../lib/supabase'
+import { uploadImageDataUrl } from '../lib/storage'
+
+export function SettingsView({
+  state,
+  onSave,
+  onReset,
+  onLanguageChange,
+}: {
+  state: AppState
+  onSave: (settings: CompanySettings) => void
+  onReset: () => void
+  onLanguageChange: (locale: SupportedLocale) => void
+}) {
+  const { t } = useI18n()
+  const [settings, setSettings] = useState(state.settings)
+  useEffect(() => {
+    setSettings((current) => ({ ...current, locale: state.settings.locale }))
+  }, [state.settings.locale])
+  const patch = (changes: Partial<CompanySettings>) =>
+    setSettings((current) => ({ ...current, ...changes }))
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'crushthequote-alpha-export.json'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <div className="page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow"><Settings size={15} /> {t('Workspace')}</p>
+          <h1>{t('Settings')}</h1>
+          <p>{t('Your business details and pricing defaults.')}</p>
+        </div>
+        <button className="primary-button" onClick={() => onSave(settings)}>
+          <Save size={17} /> {t('Save settings')}
+        </button>
+      </div>
+
+      <section className="panel">
+        <div className="section-title">
+          <Building2 size={21} />
+          <div><h2>{t('Business profile')}</h2><p>{t('This appears on client proposals.')}</p></div>
+        </div>
+        <div className="logo-settings">
+          <div className="logo-preview">
+            {settings.logoDataUrl ? <img src={settings.logoDataUrl} alt={t('Company logo')} /> : <span>{settings.businessName.slice(0, 2).toUpperCase()}</span>}
+          </div>
+          <div>
+            <strong>{t('Company logo')}</strong>
+            <p>{t('Appears on the client proposal and PDF.')}</p>
+            <div className="inline-actions">
+              <label className="secondary-button logo-upload-button">
+                <ImagePlus size={16} /> {settings.logoDataUrl ? t('Change logo') : t('Add logo')}
+                <input type="file" accept="image/*" onChange={async (event) => {
+                  const file = event.target.files?.[0]
+                  if (!file) return
+                  const dataUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(file) })
+                  const resized = await new Promise<string>((resolve) => {
+                    const image = new Image()
+                    image.onload = () => {
+                      const scale = Math.min(1, 700 / Math.max(image.width, image.height))
+                      if (scale === 1 && file.size < 700000) return resolve(dataUrl)
+                      const canvas = document.createElement('canvas'); canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale)
+                      const context = canvas.getContext('2d'); if (!context) return resolve(dataUrl)
+                      context.drawImage(image, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/png'))
+                    }
+                    image.onerror = () => resolve(dataUrl); image.src = dataUrl
+                  })
+                  patch({ logoDataUrl: (await uploadImageDataUrl(resized, 'logos')) ?? resized }); event.target.value = ''
+                }} />
+              </label>
+              {settings.logoDataUrl ? <button className="secondary-button danger-outline" onClick={() => patch({ logoDataUrl: undefined })}><Trash2 size={16} /> {t('Remove logo')}</button> : null}
+            </div>
+          </div>
+        </div>
+        <div className="form-grid two">
+          <Field label={t('Business name')}>
+            <input value={settings.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
+          </Field>
+          <Field label={t('Owner / contact name')}>
+            <input value={settings.ownerName} onChange={(e) => patch({ ownerName: e.target.value })} />
+          </Field>
+          <Field label={t('Email')}>
+            <input type="email" value={settings.email} onChange={(e) => patch({ email: e.target.value })} />
+          </Field>
+          <Field label={t('Phone')}>
+            <input value={settings.phone} onChange={(e) => patch({ phone: e.target.value })} />
+          </Field>
+          <Field label={t('City / state')}>
+            <input value={settings.cityState} onChange={(e) => patch({ cityState: e.target.value })} />
+          </Field>
+          <Field label={t('Trade')}>
+            <input value={settings.trade} onChange={(e) => patch({ trade: e.target.value })} />
+          </Field>
+          <Field label={t('License / registration')} hint={t('Shown as trust proof on proposals')}>
+            <input value={settings.licenseNumber ?? ''} onChange={(e) => patch({ licenseNumber: e.target.value })} placeholder={t('Example: Licensed & insured')} />
+          </Field>
+          <Field label={t('Warranty')} hint={t('Shown as trust proof on proposals')}>
+            <input value={settings.warrantyText ?? ''} onChange={(e) => patch({ warrantyText: e.target.value })} placeholder={t('Example: Workmanship warranty included')} />
+          </Field>
+          <Field label={t('Reviews')} hint={t('Shown as trust proof on proposals')}>
+            <input value={settings.reviewRating ?? ''} onChange={(e) => patch({ reviewRating: e.target.value })} placeholder={t('Example: 4.9 from happy clients')} />
+          </Field>
+          <Field label={t('Years in business')} hint={t('Shown as trust proof on proposals')}>
+            <input value={settings.yearsInBusiness ?? ''} onChange={(e) => patch({ yearsInBusiness: e.target.value })} placeholder={t('Example: 10+ years in business')} />
+          </Field>
+          <Field label={t('Reusable contract clause')} hint={t('Shown on every proposal. Leave blank to hide it.')} className="span-two">
+            <textarea rows={3} value={settings.contractClause ?? ''} onChange={(e) => patch({ contractClause: e.target.value })} placeholder={t('Example: Changes to scope must be approved in writing before extra work begins.')} />
+          </Field>
+          <Field label={t('Proposal footer phrase')} hint={t('Shown at the end of the client proposal and PDF. Leave blank to hide it.')}>
+            <input value={settings.proposalFooterText ?? t('Clear scope. Clear price. No pressure.')} onChange={(e) => patch({ proposalFooterText: e.target.value })} />
+          </Field>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="section-title">
+          <Settings size={21} />
+          <div><h2>{t('Pricing defaults')}</h2><p>{t('New quotes start here. You can override every quote.')}</p></div>
+        </div>
+        <div className="form-grid four">
+          <Field label={t('Default gross margin %')}>
+            <NumberSelect value={settings.defaultMarginPercent} options={marginOptions} suffix="%" onChange={(defaultMarginPercent) => patch({ defaultMarginPercent })} />
+          </Field>
+          <Field
+            label={t('Taxes in proposals')}
+            hint={t('When off, tax fields and tax lines disappear from quote creation and client proposals.')}
+          >
+            <select
+              value={settings.includeTaxes === false ? 'no' : 'yes'}
+              onChange={(e) =>
+                patch({
+                  includeTaxes: e.target.value === 'yes',
+                  defaultTaxPercent: e.target.value === 'yes' ? settings.defaultTaxPercent : 0,
+                })
+              }
+            >
+              <option value="yes">{t('Include taxes')}</option>
+              <option value="no">{t('Do not include taxes')}</option>
+            </select>
+          </Field>
+          <Field label={t('Default tax %')}>
+            <NumberSelect
+              value={settings.defaultTaxPercent}
+              options={taxOptions}
+              suffix="%"
+              disabled={settings.includeTaxes === false}
+              onChange={(defaultTaxPercent) => patch({ defaultTaxPercent })}
+            />
+          </Field>
+          <Field label={t('Default deposit %')}>
+            <NumberSelect value={settings.defaultDepositPercent} options={depositOptions} suffix="%" onChange={(defaultDepositPercent) => patch({ defaultDepositPercent })} />
+          </Field>
+          <Field label={t('Proposal valid for (days)')}>
+            <NumberSelect value={settings.proposalValidityDays} options={validityOptions} onChange={(proposalValidityDays) => patch({ proposalValidityDays })} />
+          </Field>
+          <Field label={t('Country')}>
+            <select value={settings.country} onChange={(e) => patch({ country: e.target.value, currency: ({ US: 'USD', BR: 'BRL', CA: 'CAD', PT: 'EUR', ES: 'EUR', FR: 'EUR' } as Record<string, string>)[e.target.value] ?? settings.currency })}>
+              <option value="US">{t('United States')}</option>
+              <option value="BR">{t('Brazil')}</option>
+              <option value="CA">{t('Canada')}</option>
+              <option value="PT">{t('Portugal')}</option>
+              <option value="ES">{t('Spain')}</option>
+              <option value="FR">{t('France')}</option>
+            </select>
+          </Field>
+          <Field label={t('Language')}>
+            <select value={normalizeLocale(settings.locale)} onChange={(e) => { patch({ locale: e.target.value }); onLanguageChange(e.target.value as SupportedLocale) }}>
+              <option value="en-US">{t('English (US)')}</option>
+              <option value="pt-BR">Português (BR)</option>
+              <option value="es-ES">Español</option>
+              <option value="fr-FR">Français (France)</option>
+              <option value="fr-CA">Français (Québec)</option>
+            </select>
+          </Field>
+          <Field label={t('Currency')}>
+            <select value={settings.currency} onChange={(e) => patch({ currency: e.target.value })}>
+              <option value="USD">{t('USD — US dollar')}</option>
+              <option value="BRL">{t('BRL — Brazilian real')}</option>
+              <option value="CAD">{t('CAD — Canadian dollar')}</option>
+              <option value="EUR">{t('EUR — Euro')}</option>
+            </select>
+          </Field>
+        </div>
+        <p className="fine-print">{t('Alpha is available in English and Português (BR). Country and currency fields are already prepared for Canada and Europe.')}</p>
+      </section>
+
+      {isOnlineConfigured ? <TwoFactorSettings /> : null}
+      <section className="panel">
+        <h2>{t('Account')}</h2>
+        <p>{isOnlineConfigured ? t('Online account connected to this workspace.') : t('Online login is not configured yet.')}</p>
+        <div className="inline-actions">
+          <a className="secondary-button" href="/login">{t('Sign in')}</a>
+          {isOnlineConfigured ? <button className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button> : null}
+        </div>
+      </section>
+
+      <section className="panel danger-zone">
+        <div>
+          <h2>{t('Your data')}</h2>
+          <p>{t('Export everything or reset the demo workspace.')}</p>
+        </div>
+        <div className="inline-actions">
+          <button className="secondary-button" onClick={exportData}><Download size={16} /> {t('Export JSON')}</button>
+          <button
+            className="secondary-button danger-outline"
+            onClick={() => {
+              if (window.confirm(t('Reset all alpha demo data?'))) onReset()
+            }}
+          >
+            <RotateCcw size={16} /> {t('Reset demo')}
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}

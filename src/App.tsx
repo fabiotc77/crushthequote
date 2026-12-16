@@ -1,0 +1,599 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  BadgeCheck,
+  FileText,
+  LayoutDashboard,
+  Plus,
+  Settings,
+  Wrench,
+} from 'lucide-react'
+import { Onboarding } from './components/Onboarding'
+import { AuthView } from './components/AuthView'
+import { PublicProposal } from './components/PublicProposal'
+import { QuoteDetail, CustomerProposal } from './components/QuoteDetailProposal'
+import { QuoteEditor } from './components/QuoteEditor'
+import { SettingsView } from './components/SettingsView'
+import { QuotesView, TodayView } from './components/TodayQuotes'
+import { ToolsView } from './components/ToolsView'
+import { initials, isOpen, Logo, uid } from './components/shared'
+import { seedState } from './data/seed'
+import { localizeDemoState } from './data/localizeDemo'
+import {
+  createTranslator,
+  I18nProvider,
+  LanguageSwitcher,
+  detectDeviceLocale,
+  normalizeLocale,
+  regionForLocale,
+  type SupportedLocale,
+} from './lib/i18n'
+import { addDays, formatCurrency } from './lib/pricing'
+import { syncQuotesToSupabase } from './lib/quoteSync'
+import type { AppState, CompanySettings, PriceTemplate, Quote, QuoteTemplate } from './types'
+
+const STORAGE_KEY = 'crushthequote-alpha-v1'
+
+type View =
+  | { name: 'today' }
+  | { name: 'quotes' }
+  | { name: 'tools' }
+  | { name: 'settings' }
+  | { name: 'editor'; quoteId?: string }
+  | { name: 'detail'; quoteId: string }
+  | { name: 'proposal'; quoteId: string }
+
+function withDetectedLocale(state: AppState): AppState {
+  if (state.settings.onboardingCompleted || state.settings.onboardingLocaleChosen) {
+    return state
+  }
+  const locale = detectDeviceLocale()
+  return {
+    ...state,
+    settings: { ...state.settings, locale, ...regionForLocale(locale) },
+  }
+}
+
+function loadState(): AppState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return withDetectedLocale(seedState)
+    const parsed = JSON.parse(raw) as AppState
+    if (parsed.version !== 1 || !Array.isArray(parsed.quotes)) {
+      return withDetectedLocale(seedState)
+    }
+    return withDetectedLocale({ ...parsed, templates: parsed.templates ?? seedState.templates })
+  } catch {
+    return withDetectedLocale(seedState)
+  }
+}
+
+function nextQuoteNumber(quotes: Quote[]) {
+  const max = quotes.reduce((highest, quote) => {
+    const numeric = Number(quote.number.replace(/\D/g, ''))
+    return Number.isFinite(numeric) ? Math.max(highest, numeric) : highest
+  }, 1048)
+  return `CTQ-${max + 1}`
+}
+
+function blankQuote(settings: CompanySettings, quotes: Quote[]): Quote {
+  const t = createTranslator(normalizeLocale(settings.locale))
+  const now = new Date()
+  const starter: Record<string, { title: string; scope: string; items: [string, string] }> = {
+    Electrical: { title: t('Electrical panel upgrade'), scope: t('Replace the panel, label circuits, test and clean up.'), items: [t('Panel, breakers and materials'), t('Licensed electrician and helper')] },
+    Plumbing: { title: t('Water heater replacement'), scope: t('Remove the old unit, install the new one, test for leaks and haul away debris.'), items: [t('Water heater and fittings'), t('Plumber and helper')] },
+    HVAC: { title: t('HVAC system replacement'), scope: t('Remove the old system, install the new equipment, test airflow and thermostat.'), items: [t('Equipment and materials'), t('Installation crew')] },
+    Roofing: { title: t('Roof replacement'), scope: t('Tear off, inspect decking, install underlayment and shingles, clean up.'), items: [t('Shingles and roofing materials'), t('Roofing crew')] },
+    Painting: { title: t('Interior painting'), scope: t('Prep, protect floors, patch, prime and paint with two finish coats.'), items: [t('Paint and supplies'), t('Painting crew')] },
+    Landscaping: { title: t('Landscape refresh'), scope: t('Clean beds, trim, install plants and mulch, final cleanup.'), items: [t('Plants, mulch and materials'), t('Landscape crew')] },
+  }
+  const guide = starter[settings.trade]
+  return {
+    id: uid('quote'),
+    number: nextQuoteNumber(quotes),
+    clientName: '',
+    clientEmail: '',
+    clientPhone: '',
+    propertyType: 'residential',
+    address: '',
+    projectTitle: guide?.title ?? '',
+    scope: guide?.scope ?? '',
+    inclusions: '',
+    exclusions: '',
+    status: 'draft',
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+    validUntil: addDays(now, settings.proposalValidityDays),
+    items: [
+      {
+        id: uid('item'),
+        category: 'materials',
+        description: guide?.items[0] ?? '',
+        quantity: 1,
+        unit: 'lot',
+        unitCost: 0,
+        optional: false,
+      },
+      {
+        id: uid('item'),
+        category: 'labor',
+        description: guide?.items[1] ?? '',
+        quantity: 1,
+        unit: 'hr',
+        unitCost: 0,
+        optional: false,
+      },
+    ],
+    pricingMode: 'margin',
+    marginPercent: settings.defaultMarginPercent,
+    markupPercent: 60,
+    contingencyPercent: 5,
+    taxPercent: settings.includeTaxes === false ? 0 : settings.defaultTaxPercent,
+    depositPercent: settings.defaultDepositPercent,
+    currency: settings.currency,
+    paymentTerms: t('{percent}% deposit to reserve the start date. Balance due at completion.', {
+      percent: settings.defaultDepositPercent,
+    }),
+    notes: '',
+    selectedOptionalIds: [],
+    activity: [
+      {
+        id: uid('activity'),
+        type: 'created',
+        label: t('Quote created'),
+        createdAt: now.toISOString(),
+      },
+    ],
+  }
+}
+
+export default function App() {
+  const publicToken = window.location.pathname.match(/^\/p\/([^/]+)/)?.[1]
+  if (publicToken) {
+    return <I18nProvider locale="en-US"><PublicProposal token={decodeURIComponent(publicToken)} /></I18nProvider>
+  }
+  if (window.location.pathname === '/login') {
+    return <I18nProvider locale="en-US"><AuthView /></I18nProvider>
+  }
+  const [state, setState] = useState<AppState>(loadState)
+  const [view, setView] = useState<View>({ name: 'today' })
+  const [templateDraft, setTemplateDraft] = useState<Quote | null>(null)
+  const [toast, setToast] = useState('')
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    // Beta: when signed in with Supabase configured, mirror quotes to the
+    // database. No-op in the local alpha (no env vars / no session).
+    const timer = window.setTimeout(() => {
+      void syncQuotesToSupabase(state)
+    }, 800)
+    return () => window.clearTimeout(timer)
+  }, [state])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(''), 3200)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [view])
+
+  useEffect(() => {
+    const isField = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+
+    const updateKeyboardHeight = () => {
+      const viewport = window.visualViewport
+      const keyboardHeight = viewport
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+        : 0
+      document.documentElement.style.setProperty(
+        '--keyboard-height',
+        `${keyboardHeight}px`,
+      )
+      document.body.classList.toggle('keyboard-open', keyboardHeight > 120)
+    }
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (!isField(event.target)) return
+      document.body.classList.add('keyboard-open')
+      const field = event.target as HTMLElement
+      window.setTimeout(() => {
+        field.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+      }, 320)
+    }
+
+    const onFocusOut = (event: FocusEvent) => {
+      if (!isField(event.target)) return
+      window.setTimeout(() => {
+        if (!isField(document.activeElement)) {
+          document.body.classList.remove('keyboard-open')
+        }
+      }, 80)
+    }
+
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    window.visualViewport?.addEventListener('resize', updateKeyboardHeight)
+    window.visualViewport?.addEventListener('scroll', updateKeyboardHeight)
+    updateKeyboardHeight()
+
+    return () => {
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+      window.visualViewport?.removeEventListener('resize', updateKeyboardHeight)
+      window.visualViewport?.removeEventListener('scroll', updateKeyboardHeight)
+      document.body.classList.remove('keyboard-open')
+    }
+  }, [])
+
+  const locale = normalizeLocale(state.settings.locale)
+  const t = createTranslator(locale)
+  const displayState = useMemo(() => localizeDemoState(state, locale), [locale, state])
+  const money = (value: number) =>
+    formatCurrency(value, state.settings.currency, locale)
+  const moneyForQuote = (quote?: Quote) => (value: number) =>
+    formatCurrency(value, quote?.currency ?? state.settings.currency, locale)
+  const changeLanguage = (nextLocale: SupportedLocale) => {
+    setState((current) => ({
+      ...current,
+      settings: {
+        ...current.settings,
+        locale: nextLocale,
+        onboardingLocaleChosen: current.settings.onboardingCompleted
+          ? current.settings.onboardingLocaleChosen
+          : true,
+      },
+    }))
+  }
+
+  const updateQuote = (
+    quote: Quote,
+    activityLabel?: string,
+    activityType: Quote['activity'][number]['type'] = 'updated',
+  ) => {
+    const now = new Date().toISOString()
+    const nextQuote: Quote = {
+      ...quote,
+      updatedAt: now,
+      activity: activityLabel
+        ? [
+            ...quote.activity,
+            {
+              id: uid('activity'),
+              type: activityType,
+              label: activityLabel,
+              createdAt: now,
+            },
+          ]
+        : quote.activity,
+    }
+    setState((current) => {
+      const exists = current.quotes.some((item) => item.id === nextQuote.id)
+      return {
+        ...current,
+        quotes: exists
+          ? current.quotes.map((item) => (item.id === nextQuote.id ? nextQuote : item))
+          : [nextQuote, ...current.quotes],
+      }
+    })
+    return nextQuote
+  }
+
+  const selectedQuote =
+    view.name === 'detail' || view.name === 'proposal'
+      ? displayState.quotes.find((quote) => quote.id === view.quoteId)
+      : undefined
+  const editingQuote =
+    view.name === 'editor' && view.quoteId
+      ? displayState.quotes.find((quote) => quote.id === view.quoteId)
+      : undefined
+
+  if (!state.settings.onboardingCompleted) {
+    return (
+      <Onboarding
+        settings={displayState.settings}
+        onComplete={(settings) => {
+          setState((current) => ({ ...current, settings }))
+          setView({ name: 'editor' })
+        }}
+      />
+    )
+  }
+
+  return (
+    <I18nProvider locale={locale}>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <Logo />
+        <p className="tagline">{t('Price it. Send it. Close it.')}</p>
+        <nav className="side-nav" aria-label={t('Main navigation')}>
+          <button
+            className={view.name === 'today' ? 'active' : ''}
+            onClick={() => setView({ name: 'today' })}
+          >
+            <LayoutDashboard size={19} /> {t('Today')}
+          </button>
+          <button
+            className={view.name === 'quotes' ? 'active' : ''}
+            onClick={() => setView({ name: 'quotes' })}
+          >
+            <FileText size={19} /> {t('Quotes')}
+            <span className="nav-count">{state.quotes.filter(isOpen).length}</span>
+          </button>
+          <button
+            className={view.name === 'tools' ? 'active' : ''}
+            onClick={() => setView({ name: 'tools' })}
+          >
+            <Wrench size={19} /> {t('Tools')}
+          </button>
+          <button
+            className={view.name === 'settings' ? 'active' : ''}
+            onClick={() => setView({ name: 'settings' })}
+          >
+            <Settings size={19} /> {t('Settings')}
+          </button>
+        </nav>
+        <button
+          className="primary-button sidebar-cta"
+          onClick={() => setView({ name: 'editor' })}
+        >
+          <Plus size={19} /> {t('New quote')}
+        </button>
+        <div className="alpha-card">
+          <span className="alpha-badge">ALPHA</span>
+          <strong>{t('Built to close, not to clutter.')}</strong>
+          <p>{t('Demo data is saved in this browser while we shape the real product.')}</p>
+        </div>
+        <LanguageSwitcher locale={locale} onChange={changeLanguage} />
+        <div className="sidebar-user">
+          <span className="avatar">{initials(state.settings.ownerName)}</span>
+          <span>
+            <strong>{state.settings.ownerName}</strong>
+            <small>{state.settings.businessName}</small>
+          </span>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="mobile-header">
+          <Logo />
+          <button
+            className="icon-button"
+            onClick={() => setView({ name: 'settings' })}
+            aria-label={t('Settings')}
+          >
+            <Settings size={20} />
+          </button>
+        </header>
+
+        {view.name === 'today' && (
+          <TodayView
+            state={{ ...displayState, quotes: displayState.quotes.filter((quote) => !quote.archived) }}
+            money={money}
+            onNew={() => setView({ name: 'editor' })}
+            onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
+            onQuotes={() => setView({ name: 'quotes' })}
+            onGoalsChange={(monthlyRevenueGoal, annualRevenueGoal) =>
+              setState((current) => ({
+                ...current,
+                settings: { ...current.settings, monthlyRevenueGoal, annualRevenueGoal },
+              }))
+            }
+          />
+        )}
+
+        {view.name === 'quotes' && (
+          <QuotesView
+            state={displayState}
+            money={money}
+            onNew={() => setView({ name: 'editor' })}
+            onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
+            onDelete={(quote) => {
+              setState((current) => ({ ...current, quotes: current.quotes.filter((item) => item.id !== quote.id) }))
+              setToast(t('Quote deleted.'))
+            }}
+            onUseTemplate={(templateId) => {
+              const template = state.quoteTemplates?.find((item) => item.id === templateId)
+              if (!template) return
+              const now = new Date()
+              setTemplateDraft({ ...template.quote, id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
+              setView({ name: 'editor' })
+            }}
+            onArchive={(quote) => {
+              setState((current) => ({ ...current, quotes: current.quotes.map((item) => item.id === quote.id ? { ...item, archived: !item.archived, updatedAt: new Date().toISOString() } : item) }))
+              setToast(quote.archived ? t('Quote restored.') : t('Quote archived. Find it in Archived.'))
+            }}
+          />
+        )}
+
+        {view.name === 'tools' && (
+          <ToolsView
+            state={{ ...displayState, quotes: displayState.quotes.filter((quote) => !quote.archived) }}
+            money={money}
+            onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
+            onTemplatesChange={(templates: PriceTemplate[]) =>
+              setState((current) => ({ ...current, templates }))
+            }
+          />
+        )}
+
+        {view.name === 'editor' && (
+          <QuoteEditor
+            key={editingQuote?.id ?? templateDraft?.id ?? 'new-quote'}
+            initialQuote={editingQuote ?? templateDraft ?? blankQuote(displayState.settings, displayState.quotes)}
+            settings={displayState.settings}
+            templates={displayState.templates ?? []}
+            onTemplatesChange={(templates: PriceTemplate[]) => setState((current) => ({ ...current, templates }))}
+            photoLibrary={displayState.photoLibrary ?? []}
+            onPhotoLibraryChange={(photoLibrary) => setState((current) => ({ ...current, photoLibrary }))}
+            money={money}
+            onCancel={() =>
+              editingQuote
+                ? setView({ name: 'detail', quoteId: editingQuote.id })
+                : setView({ name: 'quotes' })
+            }
+            onSave={(quote, destination) => {
+              const saved = updateQuote(
+                quote,
+                quote.status === 'sent'
+                  ? t('Proposal sent to {name}', { name: quote.clientName || t('Client') })
+                  : undefined,
+                quote.status === 'sent' ? 'sent' : 'updated',
+              )
+              setToast(
+                quote.status === 'sent' ? t('Proposal marked as sent.') : t('Draft saved.'),
+              )
+              setView(
+                destination === 'proposal'
+                  ? { name: 'proposal', quoteId: saved.id }
+                  : { name: 'detail', quoteId: saved.id },
+              )
+            }}
+          />
+        )}
+
+        {view.name === 'detail' && selectedQuote && (
+          <QuoteDetail
+            quote={selectedQuote}
+            settings={displayState.settings}
+            money={moneyForQuote(selectedQuote)}
+            onBack={() => setView({ name: 'quotes' })}
+            onEdit={() => setView({ name: 'editor', quoteId: selectedQuote.id })}
+            onProposal={() => setView({ name: 'proposal', quoteId: selectedQuote.id })}
+            onUpdate={(quote, label, type) => {
+              updateQuote(quote, label, type)
+              if (label) setToast(label)
+            }}
+            onDuplicate={() => {
+              const now = new Date()
+              const copy: Quote = {
+                ...selectedQuote,
+                id: uid('quote'),
+                number: nextQuoteNumber(state.quotes),
+                status: 'draft',
+                createdAt: now.toISOString(),
+                updatedAt: now.toISOString(),
+                sentAt: undefined,
+                viewedAt: undefined,
+                followUpAt: undefined,
+                validUntil: addDays(now, state.settings.proposalValidityDays),
+                lostReason: undefined,
+                selectedOptionalIds: [],
+                activity: [
+                  {
+                    id: uid('activity'),
+                    type: 'created',
+                    label: t('Duplicated from {number}', { number: selectedQuote.number }),
+                    createdAt: now.toISOString(),
+                  },
+                ],
+              }
+              updateQuote(copy)
+              setToast(t('Quote duplicated as a new draft.'))
+              setView({ name: 'editor', quoteId: copy.id })
+            }}
+            onSaveTemplate={() => {
+              const template: QuoteTemplate = { id: uid('qtemplate'), name: selectedQuote.projectTitle || selectedQuote.number, createdAt: new Date().toISOString(), quote: { ...selectedQuote, clientName: '', clientEmail: '', clientPhone: '', address: '', signatureName: undefined, signedAt: undefined } }
+              setState((current) => ({ ...current, quoteTemplates: [template, ...(current.quoteTemplates ?? [])] }))
+              setToast(t('Template saved. Use it from Quotes.'))
+            }}
+            onChangeOrder={() => {
+              const now = new Date()
+              const copy: Quote = { ...selectedQuote, id: uid('quote'), number: nextQuoteNumber(state.quotes), projectTitle: `${t('Change order')} — ${selectedQuote.projectTitle}`, status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, activity: [{ id: uid('activity'), type: 'created', label: t('Change order from {number}', { number: selectedQuote.number }), createdAt: now.toISOString() }] }
+              updateQuote(copy)
+              setToast(t('Change order created as a new draft.'))
+              setView({ name: 'editor', quoteId: copy.id })
+            }}
+            onDelete={() => {
+              setState((current) => ({
+                ...current,
+                quotes: current.quotes.filter((quote) => quote.id !== selectedQuote.id),
+              }))
+              setToast(t('Quote deleted.'))
+              setView({ name: 'quotes' })
+            }}
+          />
+        )}
+
+        {view.name === 'proposal' && selectedQuote && (
+          <CustomerProposal
+            quote={selectedQuote}
+            settings={displayState.settings}
+            money={moneyForQuote(selectedQuote)}
+            onBack={() => setView({ name: 'detail', quoteId: selectedQuote.id })}
+            onUpdate={(quote, label, type) => {
+              updateQuote(quote, label, type)
+              if (label) setToast(label)
+            }}
+          />
+        )}
+
+        {view.name === 'settings' && (
+          <SettingsView
+            state={displayState}
+            onLanguageChange={changeLanguage}
+            onSave={(settings) => {
+              setState((current) => ({ ...current, settings }))
+              setToast(t('Settings saved.'))
+            }}
+            onReset={() => {
+              setState({
+                ...seedState,
+                settings: {
+                  ...seedState.settings,
+                  locale,
+                  country: state.settings.country,
+                  currency: state.settings.currency,
+                  onboardingCompleted: true,
+                },
+              })
+              setView({ name: 'today' })
+              setToast(t('Demo data reset.'))
+            }}
+          />
+        )}
+      </main>
+
+      <nav className="mobile-nav" aria-label={t('Mobile navigation')}>
+        <button
+          className={view.name === 'today' ? 'active' : ''}
+          onClick={() => setView({ name: 'today' })}
+        >
+          <LayoutDashboard size={20} />
+          <span>{t('Today')}</span>
+        </button>
+        <button
+          className={view.name === 'quotes' ? 'active' : ''}
+          onClick={() => setView({ name: 'quotes' })}
+        >
+          <FileText size={20} />
+          <span>{t('Quotes')}</span>
+        </button>
+        <button
+          className="mobile-new"
+          onClick={() => setView({ name: 'editor' })}
+          aria-label={t('New quote')}
+        >
+          <Plus size={24} />
+        </button>
+        <button
+          className={view.name === 'tools' ? 'active' : ''}
+          onClick={() => setView({ name: 'tools' })}
+        >
+          <Wrench size={20} />
+          <span>{t('Tools')}</span>
+        </button>
+      </nav>
+
+      {toast ? (
+        <div className="toast" role="status">
+          <BadgeCheck size={18} /> {toast}
+        </div>
+      ) : null}
+    </div>
+    </I18nProvider>
+  )
+}

@@ -1,0 +1,153 @@
+export type QuoteStatus =
+  | 'draft'
+  | 'sent'
+  | 'viewed'
+  | 'follow_up'
+  | 'approved'
+  | 'lost'
+
+export type PropertyType = 'residential' | 'commercial' | 'industrial'
+export type PricingMode = 'margin' | 'markup'
+export type LineItemCategory = 'materials' | 'labor' | 'other'
+export type LostReason =
+  | 'price'
+  | 'timing'
+  | 'competitor'
+  | 'no_response'
+  | 'scope'
+  | 'other'
+
+export interface CompanySettings {
+  businessName: string
+  ownerName: string
+  email: string
+  phone: string
+  cityState: string
+  trade: string
+  country: string
+  locale: string
+  currency: string
+  defaultMarginPercent: number
+  defaultTaxPercent: number
+  includeTaxes?: boolean
+  defaultDepositPercent: number
+  proposalValidityDays: number
+  monthlyRevenueGoal?: number
+  annualRevenueGoal?: number
+  onboardingCompleted?: boolean
+  onboardingLocaleChosen?: boolean
+  licenseNumber?: string
+  insured?: boolean
+  warrantyText?: string
+  reviewRating?: string
+  yearsInBusiness?: string
+  logoDataUrl?: string
+  proposalFooterText?: string
+  contractClause?: string
+}
+
+export interface LineItem {
+  id: string
+  category: LineItemCategory
+  description: string
+  quantity: number
+  unit: string
+  unitCost: number
+  optional: boolean
+  section?: string
+  /** Internal only — never shown in the client proposal or PDF. */
+  internalNotes?: string
+}
+
+export interface QuoteActivity {
+  id: string
+  type: 'created' | 'updated' | 'sent' | 'viewed' | 'follow_up' | 'approved' | 'lost' | 'note'
+  label: string
+  createdAt: string
+}
+
+export interface Quote {
+  id: string
+  number: string
+  clientName: string
+  clientEmail: string
+  clientPhone: string
+  propertyType: PropertyType
+  address: string
+  projectTitle: string
+  scope: string
+  inclusions: string
+  exclusions: string
+  status: QuoteStatus
+  createdAt: string
+  updatedAt: string
+  sentAt?: string
+  viewedAt?: string
+  followUpAt?: string
+  validUntil: string
+  items: LineItem[]
+  pricingMode: PricingMode
+  marginPercent: number
+  markupPercent: number
+  contingencyPercent: number
+  taxPercent: number
+  depositPercent: number
+  currency?: string
+  paymentTerms: string
+  notes: string
+  lostReason?: LostReason
+  selectedOptionalIds: string[]
+  photos?: ProposalPhoto[]
+  paymentPlan?: {
+    cashDiscountPercent: number
+    installments: number
+    interestFree: boolean
+    method: 'card' | 'bank_transfer' | 'financing' | 'check'
+    cashPrice?: number
+    installmentTotal?: number
+    secondOptionText?: string
+  }
+  selectedPackage?: 'essential' | 'recommended' | 'premium'
+  signatureName?: string
+  signedAt?: string
+  actualCost?: number
+  archived?: boolean
+  visitChecklist?: string[]
+  paymentSchedule?: { label: string; percent: number }[]
+  clientView?: { showItemPrices?: boolean; showQuantities?: boolean; groupBySection?: boolean }
+  activity: QuoteActivity[]
+}
+
+export interface PriceTemplate {
+  id: string
+  name: string
+  category: LineItemCategory
+  unit: string
+  unitCost: number
+  updatedAt?: string
+  /** What the client sees when this template is inserted (defaults to name). */
+  publicDescription?: string
+  /** Internal only — never sent to the client. */
+  internalNotes?: string
+  /** Default proposal section when inserted. */
+  section?: string
+}
+
+export interface ProposalPhoto {
+  id: string
+  dataUrl: string
+  caption: string
+  kind: 'reference' | 'inspiration' | 'before' | 'after'
+  itemId?: string
+}
+
+export interface AppState {
+  version: 1
+  settings: CompanySettings
+  quotes: Quote[]
+  templates?: PriceTemplate[]
+  quoteTemplates?: QuoteTemplate[]
+  photoLibrary?: ProposalPhoto[]
+}
+
+export interface QuoteTemplate { id: string; name: string; createdAt: string; quote: Quote }
