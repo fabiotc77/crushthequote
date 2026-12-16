@@ -22,7 +22,7 @@
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 22px;
   min-height: 68px;
   padding: 10px clamp(20px, 4vw, 48px);
   background: rgba(247, 248, 244, .9);
@@ -33,7 +33,7 @@
 .mkt-footer .logo strong { color: var(--lime-dark); }
 .mkt-nav {
   display: flex;
-  gap: 28px;
+  gap: 22px;
   margin-left: auto;
   font-size: .94rem;
   font-weight: 700;
@@ -45,32 +45,34 @@
 .mkt-nav a:hover,
 .mkt-login:hover,
 .mkt-footer nav a:hover { color: var(--ink); }
-.mkt-header-actions { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+.mkt-header-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
 .mkt-nav + .mkt-header-actions { margin-left: 0; }
 .mkt-login { font-weight: 800; color: var(--ink-2); white-space: nowrap; }
 .mkt-cta-small { min-height: 42px; padding-inline: 18px; white-space: nowrap; box-shadow: none; }
 .mkt-lang {
   display: flex;
   align-items: center;
-  gap: 3px;
-  min-height: 32px;
-  padding: 0 2px;
-  border: 0;
-  background: transparent;
-  color: var(--muted, #667085);
-  opacity: .72;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(16, 24, 40, .14);
+  border-radius: 999px;
+  background: rgba(255,255,255,.75);
+  color: var(--ink-2);
+  flex: 0 0 auto;
 }
 .mkt-lang select {
   border: 0;
   outline: 0;
   background: transparent;
   font: inherit;
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  color: inherit;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  color: var(--ink);
   cursor: pointer;
-  width: 46px; min-width: 46px;
+  width: 42px; min-width: 42px;
+  padding: 0;
 }
 
 .mkt main {
@@ -499,7 +501,7 @@
   .mkt-header-actions { gap: 12px; }
   .mkt-cta-small { display: none; }
   .mkt-lang { padding-left: 9px; }
-  .mkt-lang select { width: 46px; min-width: 46px; font-size: .78rem; }
+  .mkt-lang select { width: 42px; min-width: 42px; font-size: .82rem; }
   .mkt-login { font-size: .92rem; }
   .mkt main { padding-inline: 18px; }
   .mkt-hero { gap: 44px; padding-top: 48px; }
