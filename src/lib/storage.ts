@@ -20,9 +20,14 @@ export async function uploadImageDataUrl(dataUrl: string, folder: 'logos' | 'pho
     const userId = sessionData.session?.user.id
     if (!userId) return null
     const blob = dataUrlToBlob(dataUrl)
-    if (!blob || blob.size > 2_000_000) return null
-    const ext = blob.type.includes('png') ? 'png' : 'jpg'
-    const path = `${userId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+    const allowedTypes: Record<string, string> = {
+      'image/png': 'png',
+      'image/jpeg': 'jpg',
+      'image/webp': 'webp',
+    }
+    const ext = blob ? allowedTypes[blob.type] : undefined
+    if (!blob || !ext || blob.size > 2_000_000) return null
+    const path = `${userId}/${folder}/${crypto.randomUUID()}.${ext}`
     const { error } = await supabase.storage.from('proposal-assets').upload(path, blob, { contentType: blob.type, upsert: false })
     if (error) return null
     return supabase.storage.from('proposal-assets').getPublicUrl(path).data.publicUrl

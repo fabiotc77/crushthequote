@@ -22,26 +22,59 @@ export function AuthView() {
   async function submit() {
     if (!supabase) { setMessage(t('Online login is not configured yet.')); return }
     setBusy(true); setMessage('')
-    if (mode === 'reset') {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/login` })
-      setBusy(false); setMessage(error ? error.message : t('Password recovery email sent.')); return
-    }
-    if (mode === 'forgotEmail') {
-      const { data, error } = await supabase.functions.invoke('masked-email-hint', { body: { phone } })
+    const cleanEmail = email.trim().toLowerCase()
+    try {
+      if (mode === 'reset') {
+        // Always answer the same way so this form cannot be used to probe
+        // which emails have accounts.
+        await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo: `${window.location.origin}/login` })
+        setMessage(t('If an account exists for this email, a password recovery link is on its way.'))
+        return
+      }
+      if (mode === 'forgotEmail') {
+        const { data, error } = await supabase.functions.invoke('masked-email-hint', { body: { phone } })
+        const masked = (data as { maskedEmail?: string | null } | null)?.maskedEmail
+        setMessage(!error && masked
+          ? t('Your email looks like {email}', { email: masked })
+          : t('If an account matches this phone number, try signing in or recovering your password.'))
+        return
+      }
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: { data: { username: username.trim(), phone: phone.trim() } },
+        })
+        if (error || !data.user) {
+          // Generic on purpose: never confirm whether the email is taken.
+          setMessage(t('We could not create the account with these details. Check the email and use a password with at least 10 characters, or sign in if you already have an account.'))
+          return
+        }
+        // Only write the profile at signup, and never overwrite an existing
+        // one (sign-in must not blank username/phone).
+        if (data.session) {
+          await supabase.from('profiles').insert({
+            user_id: data.user.id,
+            username: username.trim() || null,
+            phone: phone.trim() || null,
+          })
+          window.location.assign('/')
+          return
+        }
+        setMessage(t('Check your email to confirm your account.'))
+        return
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
+      if (error || !data.session) {
+        setMessage(t('Email or password not recognized. Check both and try again.'))
+        return
+      }
+      window.location.assign('/')
+    } catch {
+      setMessage(t('Something went wrong. Please try again in a moment.'))
+    } finally {
       setBusy(false)
-      const masked = (data as { maskedEmail?: string | null } | null)?.maskedEmail
-      setMessage(error || !masked ? t('No account found for this phone number.') : t('Your email looks like {email}', { email: masked })); return
     }
-    const result = mode === 'signup'
-      ? await supabase.auth.signUp({ email, password, options: { data: { username, phone } } })
-      : await supabase.auth.signInWithPassword({ email, password })
-    if (!result.error && result.data.user) {
-      await supabase.from('profiles').upsert({ user_id: result.data.user.id, username: username || null, phone: phone || null })
-    }
-    setBusy(false)
-    if (result.error) setMessage(result.error.message)
-    else if (result.data.session) window.location.assign('/')
-    else setMessage(t('Check your email to confirm your account.'))
   }
 
   return (
@@ -64,7 +97,7 @@ export function AuthView() {
           <label>{t('Password')}<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></label>
         ) : null}
         {message ? <p className="form-message">{message}</p> : null}
-        <button className="primary-button" disabled={busy || (mode === 'forgotEmail' ? phone.replace(/\D/g, '').length < 8 : !email) || ((mode === 'signup' || mode === 'signin') && password.length < 6)} onClick={() => void submit()}>
+        <button className="primary-button" disabled={busy || (mode === 'forgotEmail' ? phone.replace(/\D/g, '').length < 8 : !email) || (mode === 'signup' ? password.length < 10 : mode === 'signin' && password.length < 1)} onClick={() => void submit()}>
           {mode === 'signup' ? t('Create account') : mode === 'reset' ? t('Send recovery email') : mode === 'forgotEmail' ? t('Show email hint') : t('Sign in')}
         </button>
         <button className="link-button" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}>

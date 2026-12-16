@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { BadgeCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { I18nProvider, normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
-import { calculateQuoteTotals, formatCurrency, formatDate } from '../lib/pricing'
+import { formatCurrency, formatDate } from '../lib/pricing'
 import { paymentPlanForQuote } from '../lib/paymentOptions'
 import type { CompanySettings, Quote } from '../types'
 import { ProposalPhotoGallery } from './ProposalPhotos'
@@ -24,12 +24,20 @@ interface PublicData {
   valid_until?: string
   company_name?: string
   payload?: PublicPayload
+  // Totals are computed server-side: costs/margin never reach the client.
+  totals?: {
+    tax_amount?: number
+    total?: number
+    deposit_due?: number
+    balance_due?: number
+    selected_optional_total?: number
+    grand_total?: number
+  }
   items?: Array<{
     category?: string
     description?: string
     quantity?: number
     unit?: string
-    unit_cost?: number
     optional?: boolean
   }>
 }
@@ -140,7 +148,15 @@ function PublicProposalBody({
     }
   }
 
-  const totals = quote ? calculateQuoteTotals(quote) : null
+  const totals = data.totals
+    ? {
+        taxAmount: data.totals.tax_amount ?? 0,
+        depositDue: data.totals.deposit_due ?? 0,
+        balanceDue: data.totals.balance_due ?? 0,
+        selectedOptionalTotal: data.totals.selected_optional_total ?? 0,
+        grandTotalWithSelectedOptions: data.totals.grand_total ?? data.totals.total ?? 0,
+      }
+    : null
   const plan = quote && totals ? paymentPlanForQuote(quote, totals.grandTotalWithSelectedOptions, settings?.country) : null
 
   return (
@@ -233,7 +249,6 @@ function PublicProposalBody({
                   <span>
                     {item.description || t('Item')} · {item.quantity ?? 1} {item.unit ?? ''}
                   </span>
-                  <strong>{money((item.quantity ?? 1) * (item.unit_cost ?? 0))}</strong>
                 </li>
               ))}
             </ul>

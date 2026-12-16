@@ -3,10 +3,10 @@ export type SiteLocale = 'en-US' | 'pt-BR' | 'es-ES' | 'fr-FR'
 export function detectSiteLocale(): SiteLocale {
   try {
     const path = window.location.pathname.toLowerCase()
-    if (path === '/en/' || path === '/en') return 'en-US'
-    if (path === '/pt-br/' || path === '/pt-br') return 'pt-BR'
-    if (path === '/es/' || path === '/es') return 'es-ES'
-    if (path === '/fr/' || path === '/fr') return 'fr-FR'
+    if (path === '/en/' || path === '/en' || path === '/en/prices/' || path === '/en/prices' || path === '/prices/' || path === '/prices') return 'en-US'
+    if (path === '/pt-br/' || path === '/pt-br' || path === '/pt-br/prices/' || path === '/pt-br/prices') return 'pt-BR'
+    if (path === '/es/' || path === '/es' || path === '/es/prices/' || path === '/es/prices') return 'es-ES'
+    if (path === '/fr/' || path === '/fr' || path === '/fr/prices/' || path === '/fr/prices') return 'fr-FR'
   } catch { /* no window */ }
   try {
     const param = new URLSearchParams(window.location.search).get('lang')?.toLowerCase() ?? ''
@@ -326,4 +326,290 @@ const fr: MarketingCopy = {
 
 export const marketingCopy: Record<SiteLocale, MarketingCopy> = {
   'en-US': en, 'pt-BR': pt, 'es-ES': es, 'fr-FR': fr,
+}
+
+export type PricingCell = boolean | string
+export interface PricingPageCopy {
+  kicker: string; title: string; sub: string; annualSave: string
+  compareTitle: string; compareSub: string; feature: string
+  included: string; notIncluded: string
+  groups: { title: string; rows: { label: string; values: [PricingCell, PricingCell, PricingCell] }[] }[]
+  noteTitle: string; notes: string[]
+  faqTitle: string; faqs: { q: string; a: string }[]
+}
+
+const pricingEn: PricingPageCopy = {
+  kicker: 'Pricing', title: 'Simple pricing. Serious closing tools.',
+  sub: 'Start lean, upgrade when quoting becomes your growth engine. Beta founding prices, in US dollars, with the follow-up and rescue tools included where they matter.',
+  annualSave: 'Annual = about 2 months free',
+  compareTitle: 'Compare every plan', compareSub: 'No per-message fees. No automatic SMS or WhatsApp charges. You stay in control of every send.',
+  feature: 'Feature', included: 'Included', notIncluded: 'Not included',
+  groups: [
+    { title: 'Proposals', rows: [
+      { label: 'Clients & projects', values: [true, true, true] },
+      { label: 'Quotes', values: ['Reasonable limit', 'Unlimited (fair use)', 'Unlimited (fair use)'] },
+      { label: 'Cost, contingency, margin/markup & tax calculator', values: [true, true, true] },
+      { label: 'Proposal secure link & PDF', values: [true, true, true] },
+      { label: 'Email proposal from server with PDF + link', values: [true, true, true] },
+      { label: 'WhatsApp / SMS ready from your phone', values: [true, true, true] },
+      { label: 'Photos, optional upgrades & Good / Better / Best', values: [false, true, true] },
+      { label: 'Sections & client-view controls', values: [false, true, true] },
+      { label: 'Price book & full proposal templates', values: [false, true, 'Shared with team'] },
+      { label: 'Payment schedule & reusable clauses', values: [false, true, 'Shared clauses'] },
+      { label: 'Logo & trust proof on proposal', values: [true, true, true] },
+    ]},
+    { title: 'Closing', rows: [
+      { label: 'Approval tracking & typed signature', values: [true, true, true] },
+      { label: 'Proposal view tracking', values: [false, true, true] },
+      { label: '1-3-7-14 day follow-up cadence', values: [false, true, true] },
+      { label: 'Ready-to-send follow-up messages', values: [false, true, true] },
+      { label: 'Rescue list & heat score', values: [false, true, true] },
+      { label: 'Closing coach & objection scripts', values: [false, true, true] },
+      { label: 'Review & referral request', values: [false, true, true] },
+      { label: 'Change orders / add-ons', values: [false, true, true] },
+    ]},
+    { title: 'Productivity', rows: [
+      { label: 'Dashboard', values: ['Basic', 'Full', 'Full'] },
+      { label: 'Goals, money leaks & close-rate metrics', values: [false, true, true] },
+      { label: 'Archive, search & duplicate quotes', values: [true, true, true] },
+      { label: 'Price-book CSV import / export', values: [false, true, true] },
+      { label: 'Data export', values: [true, true, true] },
+      { label: 'Languages EN / PT-BR / ES / FR', values: [true, true, true] },
+      { label: 'Currencies USD / BRL / EUR / CAD', values: [true, true, true] },
+      { label: 'Configurable taxes (including no tax)', values: [true, true, true] },
+    ]},
+    { title: 'Team & support', rows: [
+      { label: 'Users included', values: ['1', '1', 'Up to 5'] },
+      { label: 'Permissions by role', values: [false, false, true] },
+      { label: 'Hide costs & margin from staff', values: [false, false, true] },
+      { label: 'Shared price book, templates & clauses', values: [false, false, true] },
+      { label: 'Pipeline by owner', values: [false, false, true] },
+      { label: 'Reports by service, owner & margin', values: [false, false, true] },
+      { label: 'Beta product updates', values: [true, true, true] },
+    ]},
+  ],
+  noteTitle: 'Honest beta notes',
+  notes: [
+    'Prices are shown in US dollars (USD). Taxes may vary by country or region and are not included unless stated at checkout.',
+    'These are beta founding prices. Plans, limits and features may evolve before public launch; founding members keep their price while subscribed.',
+    'Cancel anytime. No refund or money-back guarantee is promised on this page.',
+    'CrushTheQuote does not sell leads, does not send automatic SMS/WhatsApp, and the closing coach is rule-based guidance — not generative AI.',
+  ],
+  faqTitle: 'Pricing questions',
+  faqs: [
+    { q: 'Why are prices in US dollars?', a: 'CrushTheQuote launches first for the US market, so beta founding pricing is in USD for every country. Inside the app you can still quote in USD, BRL, EUR or CAD.' },
+    { q: 'What does annual billing save?', a: 'Annual is roughly two months free: Starter US$99/year, Pro US$149/year and Business US$299/year, compared with paying monthly for twelve months.' },
+    { q: 'Can I cancel anytime?', a: 'Yes. Cancel anytime to stop future renewals. This page does not promise a refund or money-back guarantee.' },
+    { q: 'Are there per-message fees?', a: 'No. Email is sent from our server, and WhatsApp/SMS open ready from your own phone. There is no automatic SMS or WhatsApp sending and no per-message charge from us.' },
+    { q: 'Which plan should I start with?', a: 'Starter if you quote occasionally and work solo. Pro if you quote every week and want follow-up, rescue, photos, options and templates. Business when a small team quotes together and needs permissions and shared tools.' },
+    { q: 'Will founding prices change?', a: 'Plans and limits may evolve before public launch, but founding members keep their beta price while subscribed.' },
+  ],
+}
+
+const pricingPt: PricingPageCopy = {
+  kicker: 'Preços', title: 'Preço simples. Ferramentas sérias para fechar.',
+  sub: 'Comece enxuto e suba de plano quando orçar virar seu motor de crescimento. Preços de fundador no beta, em dólares americanos, com follow-up e resgate incluídos onde importam.',
+  annualSave: 'Anual = cerca de 2 meses grátis',
+  compareTitle: 'Compare todos os planos', compareSub: 'Sem taxa por mensagem. Sem custo de SMS ou WhatsApp automático. Você controla cada envio.',
+  feature: 'Recurso', included: 'Incluído', notIncluded: 'Não incluído',
+  groups: [
+    { title: 'Propostas', rows: [
+      { label: 'Clientes e projetos', values: [true, true, true] },
+      { label: 'Orçamentos', values: ['Limite razoável', 'Ilimitados (uso justo)', 'Ilimitados (uso justo)'] },
+      { label: 'Calculadora de custo, contingência, margem/markup e imposto', values: [true, true, true] },
+      { label: 'Link seguro da proposta e PDF', values: [true, true, true] },
+      { label: 'E-mail pelo servidor com PDF + link', values: [true, true, true] },
+      { label: 'WhatsApp / SMS prontos no seu celular', values: [true, true, true] },
+      { label: 'Fotos, upgrades opcionais e Essencial / Recomendado / Premium', values: [false, true, true] },
+      { label: 'Seções e controle do que o cliente vê', values: [false, true, true] },
+      { label: 'Tabela de preços e modelos completos', values: [false, true, 'Compartilhados'] },
+      { label: 'Cronograma de pagamento e cláusulas reutilizáveis', values: [false, true, 'Cláusulas compartilhadas'] },
+      { label: 'Logotipo e prova de confiança na proposta', values: [true, true, true] },
+    ]},
+    { title: 'Fechamento', rows: [
+      { label: 'Acompanhamento de aprovação e assinatura digitada', values: [true, true, true] },
+      { label: 'Registro de visualização da proposta', values: [false, true, true] },
+      { label: 'Cadência de follow-up 1-3-7-14 dias', values: [false, true, true] },
+      { label: 'Mensagens de follow-up prontas', values: [false, true, true] },
+      { label: 'Lista de resgate e pontuação de calor', values: [false, true, true] },
+      { label: 'Coach de fechamento e roteiros de objeção', values: [false, true, true] },
+      { label: 'Pedido de avaliação e indicação', values: [false, true, true] },
+      { label: 'Aditivos / change orders', values: [false, true, true] },
+    ]},
+    { title: 'Produtividade', rows: [
+      { label: 'Dashboard', values: ['Básico', 'Completo', 'Completo'] },
+      { label: 'Metas, vazamentos e taxa de fechamento', values: [false, true, true] },
+      { label: 'Arquivar, buscar e duplicar orçamentos', values: [true, true, true] },
+      { label: 'Importar / exportar tabela em CSV', values: [false, true, true] },
+      { label: 'Exportação de dados', values: [true, true, true] },
+      { label: 'Idiomas EN / PT-BR / ES / FR', values: [true, true, true] },
+      { label: 'Moedas USD / BRL / EUR / CAD', values: [true, true, true] },
+      { label: 'Impostos configuráveis (inclusive sem imposto)', values: [true, true, true] },
+    ]},
+    { title: 'Equipe e suporte', rows: [
+      { label: 'Usuários incluídos', values: ['1', '1', 'Até 5'] },
+      { label: 'Permissões por função', values: [false, false, true] },
+      { label: 'Ocultar custos e margem da equipe', values: [false, false, true] },
+      { label: 'Tabela, modelos e cláusulas compartilhados', values: [false, false, true] },
+      { label: 'Pipeline por responsável', values: [false, false, true] },
+      { label: 'Relatórios por serviço, responsável e margem', values: [false, false, true] },
+      { label: 'Atualizações do produto no beta', values: [true, true, true] },
+    ]},
+  ],
+  noteTitle: 'Notas honestas do beta',
+  notes: [
+    'Preços exibidos em dólares americanos (USD). Impostos podem variar por país ou região e não estão incluídos, salvo indicação no checkout.',
+    'São preços de fundador no beta. Planos, limites e recursos podem evoluir antes do lançamento público; fundadores mantêm o preço enquanto assinarem.',
+    'Cancele quando quiser. Nenhuma garantia de reembolso é prometida nesta página.',
+    'O CrushTheQuote não vende leads, não envia SMS/WhatsApp automático e o coach de fechamento é orientação por regras — não IA generativa.',
+  ],
+  faqTitle: 'Perguntas sobre preços',
+  faqs: [
+    { q: 'Por que os preços estão em dólares?', a: 'O CrushTheQuote lança primeiro para o mercado dos EUA, então o preço de fundador no beta é em USD para todos os países. Dentro do app você ainda pode orçar em USD, BRL, EUR ou CAD.' },
+    { q: 'Quanto economiza no anual?', a: 'O anual equivale a cerca de dois meses grátis: Starter US$ 99/ano, Pro US$ 149/ano e Business US$ 299/ano, comparado a pagar mensal por doze meses.' },
+    { q: 'Posso cancelar quando quiser?', a: 'Sim. Cancele quando quiser para parar renovações futuras. Esta página não promete reembolso nem garantia de devolução.' },
+    { q: 'Tem taxa por mensagem?', a: 'Não. O e-mail sai do nosso servidor e WhatsApp/SMS abrem prontos no seu celular. Não há envio automático de SMS ou WhatsApp nem cobrança nossa por mensagem.' },
+    { q: 'Com qual plano devo começar?', a: 'Starter se você orça de vez em quando e trabalha sozinho. Pro se orça toda semana e quer follow-up, resgate, fotos, opções e modelos. Business quando uma equipe pequena orça junta e precisa de permissões e ferramentas compartilhadas.' },
+    { q: 'O preço de fundador vai mudar?', a: 'Planos e limites podem evoluir antes do lançamento público, mas fundadores mantêm o preço do beta enquanto assinarem.' },
+  ],
+}
+
+const pricingEs: PricingPageCopy = {
+  kicker: 'Precios', title: 'Precio simple. Herramientas serias para cerrar.',
+  sub: 'Empieza ligero y sube de plan cuando presupuestar sea tu motor de crecimiento. Precios fundador en beta, en dólares estadounidenses, con seguimiento y rescate incluidos donde importan.',
+  annualSave: 'Anual = unos 2 meses gratis',
+  compareTitle: 'Compara todos los planes', compareSub: 'Sin costo por mensaje. Sin SMS ni WhatsApp automático. Tú controlas cada envío.',
+  feature: 'Función', included: 'Incluido', notIncluded: 'No incluido',
+  groups: [
+    { title: 'Propuestas', rows: [
+      { label: 'Clientes y proyectos', values: [true, true, true] },
+      { label: 'Presupuestos', values: ['Límite razonable', 'Ilimitados (uso justo)', 'Ilimitados (uso justo)'] },
+      { label: 'Calculadora de costo, contingencia, margen/markup e impuestos', values: [true, true, true] },
+      { label: 'Enlace seguro de propuesta y PDF', values: [true, true, true] },
+      { label: 'Email desde el servidor con PDF + enlace', values: [true, true, true] },
+      { label: 'WhatsApp / SMS listos en tu teléfono', values: [true, true, true] },
+      { label: 'Fotos, mejoras opcionales y Esencial / Recomendado / Premium', values: [false, true, true] },
+      { label: 'Secciones y control de lo que ve el cliente', values: [false, true, true] },
+      { label: 'Lista de precios y plantillas completas', values: [false, true, 'Compartidas'] },
+      { label: 'Cronograma de pago y cláusulas reutilizables', values: [false, true, 'Cláusulas compartidas'] },
+      { label: 'Logo y prueba de confianza en la propuesta', values: [true, true, true] },
+    ]},
+    { title: 'Cierre', rows: [
+      { label: 'Seguimiento de aprobación y firma escrita', values: [true, true, true] },
+      { label: 'Registro de vistas de la propuesta', values: [false, true, true] },
+      { label: 'Cadencia de seguimiento 1-3-7-14 días', values: [false, true, true] },
+      { label: 'Mensajes de seguimiento listos', values: [false, true, true] },
+      { label: 'Lista de rescate y puntuación de interés', values: [false, true, true] },
+      { label: 'Coach de cierre y guiones de objeciones', values: [false, true, true] },
+      { label: 'Solicitud de reseña y recomendación', values: [false, true, true] },
+      { label: 'Aditivos / órdenes de cambio', values: [false, true, true] },
+    ]},
+    { title: 'Productividad', rows: [
+      { label: 'Panel', values: ['Básico', 'Completo', 'Completo'] },
+      { label: 'Metas, fugas de dinero y tasa de cierre', values: [false, true, true] },
+      { label: 'Archivar, buscar y duplicar presupuestos', values: [true, true, true] },
+      { label: 'Importar / exportar lista en CSV', values: [false, true, true] },
+      { label: 'Exportación de datos', values: [true, true, true] },
+      { label: 'Idiomas EN / PT-BR / ES / FR', values: [true, true, true] },
+      { label: 'Monedas USD / BRL / EUR / CAD', values: [true, true, true] },
+      { label: 'Impuestos configurables (incluido sin impuestos)', values: [true, true, true] },
+    ]},
+    { title: 'Equipo y soporte', rows: [
+      { label: 'Usuarios incluidos', values: ['1', '1', 'Hasta 5'] },
+      { label: 'Permisos por rol', values: [false, false, true] },
+      { label: 'Ocultar costos y margen al equipo', values: [false, false, true] },
+      { label: 'Lista, plantillas y cláusulas compartidas', values: [false, false, true] },
+      { label: 'Pipeline por responsable', values: [false, false, true] },
+      { label: 'Informes por servicio, responsable y margen', values: [false, false, true] },
+      { label: 'Actualizaciones del producto en beta', values: [true, true, true] },
+    ]},
+  ],
+  noteTitle: 'Notas honestas de la beta',
+  notes: [
+    'Precios mostrados en dólares estadounidenses (USD). Los impuestos pueden variar por país o región y no están incluidos salvo indicación en el checkout.',
+    'Son precios fundador en beta. Planes, límites y funciones pueden evolucionar antes del lanzamiento público; los fundadores mantienen su precio mientras estén suscritos.',
+    'Cancela cuando quieras. En esta página no se promete reembolso ni garantía de devolución.',
+    'CrushTheQuote no vende leads, no envía SMS/WhatsApp automático y el coach de cierre es guía por reglas, no IA generativa.',
+  ],
+  faqTitle: 'Preguntas sobre precios',
+  faqs: [
+    { q: '¿Por qué los precios están en dólares?', a: 'CrushTheQuote se lanza primero para el mercado de EE. UU., así que el precio fundador en beta es en USD para todos los países. Dentro de la app puedes presupuestar en USD, BRL, EUR o CAD.' },
+    { q: '¿Cuánto ahorra el plan anual?', a: 'El anual equivale a unos dos meses gratis: Starter US$99/año, Pro US$149/año y Business US$299/año, frente a pagar mensual durante doce meses.' },
+    { q: '¿Puedo cancelar cuando quiera?', a: 'Sí. Cancela cuando quieras para detener renovaciones futuras. Esta página no promete reembolso ni garantía de devolución.' },
+    { q: '¿Hay costo por mensaje?', a: 'No. El email sale de nuestro servidor y WhatsApp/SMS se abren listos en tu teléfono. No hay envío automático de SMS o WhatsApp ni cobro nuestro por mensaje.' },
+    { q: '¿Con qué plan debería empezar?', a: 'Starter si presupuestas de vez en cuando y trabajas solo. Pro si presupuestas cada semana y quieres seguimiento, rescate, fotos, opciones y plantillas. Business cuando un equipo pequeño presupuesta junto y necesita permisos y herramientas compartidas.' },
+    { q: '¿Cambiará el precio fundador?', a: 'Planes y límites pueden evolucionar antes del lanzamiento público, pero los fundadores mantienen su precio beta mientras estén suscritos.' },
+  ],
+}
+
+const pricingFr: PricingPageCopy = {
+  kicker: 'Tarifs', title: 'Un prix simple. Des outils sérieux pour signer.',
+  sub: 'Commencez léger, montez en gamme quand chiffrer devient votre moteur de croissance. Tarifs fondateurs en bêta, en dollars américains, avec relances et sauvetage inclus là où ça compte.',
+  annualSave: 'Annuel = environ 2 mois gratuits',
+  compareTitle: 'Comparez tous les forfaits', compareSub: 'Aucun frais par message. Aucun SMS ni WhatsApp automatique. Vous contrôlez chaque envoi.',
+  feature: 'Fonction', included: 'Inclus', notIncluded: 'Non inclus',
+  groups: [
+    { title: 'Propositions', rows: [
+      { label: 'Clients et projets', values: [true, true, true] },
+      { label: 'Devis', values: ['Limite raisonnable', 'Illimités (usage équitable)', 'Illimités (usage équitable)'] },
+      { label: 'Calculateur coût, imprévus, marge/markup et taxes', values: [true, true, true] },
+      { label: 'Lien sécurisé de proposition et PDF', values: [true, true, true] },
+      { label: 'Courriel depuis le serveur avec PDF + lien', values: [true, true, true] },
+      { label: 'WhatsApp / SMS prêts sur votre téléphone', values: [true, true, true] },
+      { label: 'Photos, améliorations optionnelles et Essentiel / Recommandé / Premium', values: [false, true, true] },
+      { label: 'Sections et contrôle de ce que voit le client', values: [false, true, true] },
+      { label: 'Liste de prix et modèles complets', values: [false, true, 'Partagés'] },
+      { label: 'Échéancier de paiement et clauses réutilisables', values: [false, true, 'Clauses partagées'] },
+      { label: 'Logo et preuve de confiance sur la proposition', values: [true, true, true] },
+    ]},
+    { title: 'Signature', rows: [
+      { label: 'Suivi d’approbation et signature tapée', values: [true, true, true] },
+      { label: 'Suivi des consultations de la proposition', values: [false, true, true] },
+      { label: 'Cadence de relance 1-3-7-14 jours', values: [false, true, true] },
+      { label: 'Messages de relance prêts à envoyer', values: [false, true, true] },
+      { label: 'Liste de sauvetage et score d’intérêt', values: [false, true, true] },
+      { label: 'Coach de signature et scripts d’objections', values: [false, true, true] },
+      { label: 'Demande d’avis et de recommandation', values: [false, true, true] },
+      { label: 'Avenants / ordres de changement', values: [false, true, true] },
+    ]},
+    { title: 'Productivité', rows: [
+      { label: 'Tableau de bord', values: ['De base', 'Complet', 'Complet'] },
+      { label: 'Objectifs, fuites d’argent et taux de signature', values: [false, true, true] },
+      { label: 'Archiver, chercher et dupliquer des devis', values: [true, true, true] },
+      { label: 'Import / export CSV de la liste de prix', values: [false, true, true] },
+      { label: 'Export des données', values: [true, true, true] },
+      { label: 'Langues EN / PT-BR / ES / FR', values: [true, true, true] },
+      { label: 'Devises USD / BRL / EUR / CAD', values: [true, true, true] },
+      { label: 'Taxes configurables (y compris sans taxe)', values: [true, true, true] },
+    ]},
+    { title: 'Équipe et support', rows: [
+      { label: 'Utilisateurs inclus', values: ['1', '1', 'Jusqu’à 5'] },
+      { label: 'Permissions par rôle', values: [false, false, true] },
+      { label: 'Masquer coûts et marge à l’équipe', values: [false, false, true] },
+      { label: 'Liste, modèles et clauses partagés', values: [false, false, true] },
+      { label: 'Pipeline par responsable', values: [false, false, true] },
+      { label: 'Rapports par service, responsable et marge', values: [false, false, true] },
+      { label: 'Mises à jour du produit en bêta', values: [true, true, true] },
+    ]},
+  ],
+  noteTitle: 'Notes honnêtes sur la bêta',
+  notes: [
+    'Prix affichés en dollars américains (USD). Les taxes peuvent varier selon le pays ou la région et ne sont pas incluses sauf indication au paiement.',
+    'Ce sont des tarifs fondateurs en bêta. Forfaits, limites et fonctions peuvent évoluer avant le lancement public ; les fondateurs gardent leur prix tant qu’ils sont abonnés.',
+    'Annulez à tout moment. Aucun remboursement ni garantie de remboursement n’est promis sur cette page.',
+    'CrushTheQuote ne vend pas de leads, n’envoie pas de SMS/WhatsApp automatique et le coach de signature est une guidance par règles — pas de l’IA générative.',
+  ],
+  faqTitle: 'Questions sur les tarifs',
+  faqs: [
+    { q: 'Pourquoi les prix sont-ils en dollars américains ?', a: 'CrushTheQuote se lance d’abord sur le marché américain, donc le tarif fondateur en bêta est en USD pour tous les pays. Dans l’app, vous pouvez chiffrer en USD, BRL, EUR ou CAD.' },
+    { q: 'Combien économise l’annuel ?', a: 'L’annuel équivaut à environ deux mois gratuits : Starter 99 $ US/an, Pro 149 $ US/an et Business 299 $ US/an, comparé au mensuel pendant douze mois.' },
+    { q: 'Puis-je annuler à tout moment ?', a: 'Oui. Annulez à tout moment pour arrêter les renouvellements futurs. Cette page ne promet ni remboursement ni garantie de remboursement.' },
+    { q: 'Y a-t-il des frais par message ?', a: 'Non. Le courriel part de notre serveur et WhatsApp/SMS s’ouvrent prêts sur votre téléphone. Aucun envoi automatique SMS ou WhatsApp, aucun frais par message de notre part.' },
+    { q: 'Par quel forfait commencer ?', a: 'Starter si vous chiffrez à l’occasion et travaillez seul. Pro si vous chiffrez chaque semaine et voulez relances, sauvetage, photos, options et modèles. Business quand une petite équipe chiffre ensemble et a besoin de permissions et d’outils partagés.' },
+    { q: 'Le tarif fondateur va-t-il changer ?', a: 'Forfaits et limites peuvent évoluer avant le lancement public, mais les fondateurs gardent leur prix bêta tant qu’ils sont abonnés.' },
+  ],
+}
+
+export const pricingCopy: Record<SiteLocale, PricingPageCopy> = {
+  'en-US': pricingEn, 'pt-BR': pricingPt, 'es-ES': pricingEs, 'fr-FR': pricingFr,
 }

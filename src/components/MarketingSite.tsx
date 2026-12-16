@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import {
   ArrowRight, BadgeCheck, BellRing, Calculator, Check, ClipboardList,
-  Globe2, Images, LayoutDashboard, Link2, ShieldCheck, Sparkles, X,
+  Globe2, Images, LayoutDashboard, Link2, Minus, ShieldCheck, X,
 } from 'lucide-react'
 import { Logo } from './shared'
-import { appAuthUrl, LOCALE_PATHS } from '../lib/siteRouting'
-import { detectSiteLocale, marketingCopy, type SiteLocale } from './marketingContent'
+import { appAuthUrl, isPricingPath, LOCALE_PATHS, PRICING_PATHS } from '../lib/siteRouting'
+import { detectSiteLocale, marketingCopy, pricingCopy, type PricingCell, type SiteLocale } from './marketingContent'
 import './marketing.css'
 
 
@@ -14,6 +14,13 @@ const seoMeta: Record<SiteLocale, { title: string; description: string; ogLocale
   'pt-BR': { title: 'Software de orçamentos para prestadores | CrushTheQuote', description: 'Orce com margem real, envie propostas que o cliente abre e faça follow-up até assinar. Software de orçamentos para pequenos prestadores, a partir de US$ 9,99/mês.', ogLocale: 'pt_BR' },
   'es-ES': { title: 'Software de presupuestos para contratistas | CrushTheQuote', description: 'Presupuesta con margen real, envía propuestas que el cliente abre y haz seguimiento hasta firmar. Para pequeños contratistas en España y más, desde US$9.99/mes.', ogLocale: 'es_ES' },
   'fr-FR': { title: 'Logiciel de devis pour artisans et entrepreneurs | CrushTheQuote', description: 'Chiffrez avec une vraie marge, envoyez des propositions que le client ouvre et relancez jusqu’à la signature. Logiciel de devis pour artisans en France et au Canada, dès 9,99 $ US/mois.', ogLocale: 'fr_FR' },
+}
+
+const pricingSeoMeta: Record<SiteLocale, { title: string; description: string; ogLocale: string }> = {
+  'en-US': { title: 'Contractor Quote Software Pricing | CrushTheQuote', description: 'Compare CrushTheQuote Starter, Pro and Business beta founding plans from US$9.99/month: proposals, follow-up, rescue, templates and team tools for small contractors.', ogLocale: 'en_US' },
+  'pt-BR': { title: 'Preços do software de orçamentos | CrushTheQuote', description: 'Compare Starter, Pro e Business do CrushTheQuote a partir de US$ 9,99/mês: propostas, follow-up, resgate, modelos e ferramentas para equipes pequenas.', ogLocale: 'pt_BR' },
+  'es-ES': { title: 'Precios del software de presupuestos | CrushTheQuote', description: 'Compara Starter, Pro y Business de CrushTheQuote desde US$9.99/mes: propuestas, seguimiento, rescate, plantillas y herramientas para equipos pequeños.', ogLocale: 'es_ES' },
+  'fr-FR': { title: 'Tarifs du logiciel de devis | CrushTheQuote', description: 'Comparez Starter, Pro et Business de CrushTheQuote dès 9,99 $ US/mois : propositions, relances, sauvetage, modèles et outils pour petites équipes.', ogLocale: 'fr_FR' },
 }
 
 function setMeta(selector: string, attr: string, value: string) {
@@ -25,7 +32,9 @@ const featureIcons = [Calculator, Images, Link2, BellRing, ClipboardList, Layout
 export function MarketingSite() {
   const [locale, setLocale] = useState<SiteLocale>(detectSiteLocale)
   const [annual, setAnnual] = useState(false)
+  const [page] = useState<'home' | 'pricing'>(() => isPricingPath(window.location.pathname) ? 'pricing' : 'home')
   const copy = marketingCopy[locale]
+  const pricing = pricingCopy[locale]
   const hostname = window.location.hostname
   const signupUrl = appAuthUrl(hostname, 'signup')
   const loginUrl = appAuthUrl(hostname, 'signin')
@@ -33,7 +42,7 @@ export function MarketingSite() {
   useEffect(() => {
     document.documentElement.lang = locale
     try { window.localStorage.setItem('ctq-site-locale', locale) } catch { /* ignore */ }
-    const meta = seoMeta[locale]
+    const meta = page === 'pricing' ? pricingSeoMeta[locale] : seoMeta[locale]
     document.title = meta.title
     setMeta('meta[name="description"]', 'content', meta.description)
     setMeta('meta[property="og:title"]', 'content', meta.title)
@@ -41,7 +50,13 @@ export function MarketingSite() {
     setMeta('meta[property="og:locale"]', 'content', meta.ogLocale)
     setMeta('meta[name="twitter:title"]', 'content', meta.title)
     setMeta('meta[name="twitter:description"]', 'content', meta.description)
-    const canonical = `https://crushthequote.com${LOCALE_PATHS[locale]}`
+    const canonical = `https://crushthequote.com${page === 'pricing' ? PRICING_PATHS[locale] : LOCALE_PATHS[locale]}`
+    const alternates = page === 'pricing' ? PRICING_PATHS : LOCALE_PATHS
+    setMeta('link[hreflang="en"]', 'href', `https://crushthequote.com${alternates['en-US']}`)
+    setMeta('link[hreflang="pt-BR"]', 'href', `https://crushthequote.com${alternates['pt-BR']}`)
+    setMeta('link[hreflang="es"]', 'href', `https://crushthequote.com${alternates['es-ES']}`)
+    setMeta('link[hreflang="fr"]', 'href', `https://crushthequote.com${alternates['fr-FR']}`)
+    setMeta('link[hreflang="x-default"]', 'href', page === 'pricing' ? 'https://crushthequote.com/prices/' : 'https://crushthequote.com/')
     setMeta('link[rel="canonical"]', 'href', canonical)
     setMeta('meta[property="og:url"]', 'content', canonical)
     const script = document.getElementById('ctq-jsonld')
@@ -52,31 +67,68 @@ export function MarketingSite() {
           name: 'CrushTheQuote', applicationCategory: 'BusinessApplication',
           operatingSystem: 'Web', url: canonical, inLanguage: locale,
           description: meta.description,
-          offers: copy.plans.map((plan) => ({ '@type': 'Offer', name: plan.name, price: plan.monthly, priceCurrency: 'USD' })),
+          offers: copy.plans.flatMap((plan) => [{ '@type': 'Offer', name: `${plan.name} monthly`, price: plan.monthly, priceCurrency: 'USD' }, { '@type': 'Offer', name: `${plan.name} annual`, price: plan.annual, priceCurrency: 'USD' }]),
         },
         {
           '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: locale,
-          mainEntity: copy.faqs.map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
+          mainEntity: (page === 'pricing' ? pricing.faqs : copy.faqs).map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
         },
       ])
     }
-  }, [locale, copy])
+  }, [locale, copy, page, pricing])
+
+  const homePath = LOCALE_PATHS[locale]
+  const pricingPath = PRICING_PATHS[locale]
+  const anchor = (id: string) => page === 'pricing' ? `${homePath}#${id}` : `#${id}`
+  const changeLocale = (next: SiteLocale) => {
+    setLocale(next)
+    window.history.pushState(null, '', page === 'pricing' ? PRICING_PATHS[next] : LOCALE_PATHS[next])
+  }
+  const renderCell = (value: PricingCell) => {
+    if (value === true) return <><Check size={17} aria-hidden="true" /><span className="sr-only">{pricing.included}</span></>
+    if (value === false) return <><Minus size={17} aria-hidden="true" /><span className="sr-only">{pricing.notIncluded}</span></>
+    return value
+  }
+  const planCards = (
+    <>
+      <div className="mkt-toggle" role="group" aria-label={copy.pricingKicker}>
+        <button type="button" className={!annual ? 'active' : ''} onClick={() => setAnnual(false)}>{copy.monthly}</button>
+        <button type="button" className={annual ? 'active' : ''} onClick={() => setAnnual(true)}>{copy.annual}</button>
+      </div>
+      {page === 'pricing' && <p className="mkt-annual-note">{pricing.annualSave}</p>}
+      <div className="mkt-grid-3 mkt-plans">
+        {copy.plans.map((plan, index) => (
+          <article key={plan.name} className={`mkt-plan ${index === 1 ? 'featured' : ''}`}>
+            {index === 1 && <span className="mkt-popular">{copy.mostPopular}</span>}
+            <h3>{plan.name}</h3>
+            <p className="mkt-plan-blurb">{plan.blurb}</p>
+            <p className="mkt-price">US${annual ? plan.annual : plan.monthly}<small>{annual ? copy.perYear : copy.perMonth}</small></p>
+            <ul>
+              {plan.features.map((feature) => <li key={feature}><Check size={16} /> {feature}</li>)}
+            </ul>
+            <a className={index === 1 ? 'primary-button' : 'secondary-button'} href={signupUrl}>{copy.cta}</a>
+          </article>
+        ))}
+      </div>
+      <p className="mkt-beta-note">{copy.betaNote}</p>
+    </>
+  )
 
   return (
     <div className="mkt">
       <header className="mkt-header">
-        <a href="#top" aria-label="CrushTheQuote"><Logo /></a>
+        <a href={homePath} aria-label="CrushTheQuote"><Logo /></a>
         <nav className="mkt-nav" aria-label="Main">
-          <a href="#features">{copy.navFeatures}</a>
-          <a href="#how">{copy.navHow}</a>
-          <a href="#pricing">{copy.navPricing}</a>
-          <a href="#faq">{copy.navFaq}</a>
+          <a href={anchor('features')}>{copy.navFeatures}</a>
+          <a href={anchor('how')}>{copy.navHow}</a>
+          <a href={pricingPath} aria-current={page === 'pricing' ? 'page' : undefined}>{copy.navPricing}</a>
+          <a href={anchor('faq')}>{copy.navFaq}</a>
         </nav>
         <div className="mkt-header-actions">
           <label className="mkt-lang">
             <Globe2 size={16} aria-hidden="true" />
             <span className="sr-only">{copy.language}</span>
-            <select aria-label={copy.language} value={locale} onChange={(e) => { const next = e.target.value as SiteLocale; setLocale(next); window.history.pushState(null, '', LOCALE_PATHS[next]) }}>
+            <select aria-label={copy.language} value={locale} onChange={(e) => changeLocale(e.target.value as SiteLocale)}>
               <option value="en-US">English</option>
               <option value="pt-BR">Português (BR)</option>
               <option value="es-ES">Español</option>
@@ -88,33 +140,98 @@ export function MarketingSite() {
         </div>
       </header>
 
+      {page === 'pricing' ? (
+      <main id="top" className="mkt-pricing-page">
+        <section className="mkt-pricing-hero" aria-labelledby="pricing-page-title">
+          <p className="mkt-kicker">{pricing.kicker}</p>
+          <h1 id="pricing-page-title">{pricing.title}</h1>
+          <p className="mkt-section-sub">{pricing.sub}</p>
+          {planCards}
+        </section>
+
+        <section className="mkt-section" aria-labelledby="plan-compare-title">
+          <h2 id="plan-compare-title">{pricing.compareTitle}</h2>
+          <p className="mkt-section-sub">{pricing.compareSub}</p>
+          <div className="mkt-table-wrap mkt-plan-table-wrap">
+            <table className="mkt-table mkt-plan-table">
+              <caption className="sr-only">{pricing.compareTitle}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{pricing.feature}</th>
+                  {copy.plans.map((plan, index) => (
+                    <th scope="col" key={plan.name} className={index === 1 ? 'mkt-plan-col-featured' : ''}>
+                      {plan.name}<small>US${annual ? plan.annual : plan.monthly}{annual ? copy.perYear : copy.perMonth}</small>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              {pricing.groups.map((group) => (
+                <tbody key={group.title}>
+                  <tr className="mkt-plan-group"><th scope="colgroup" colSpan={4}>{group.title}</th></tr>
+                  {group.rows.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row">{row.label}</th>
+                      {row.values.map((value, index) => (
+                        <td key={index} className={index === 1 ? 'mkt-us' : ''}>{renderCell(value)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+        </section>
+
+        <section className="mkt-section mkt-pricing-notes" aria-labelledby="pricing-notes-title">
+          <h2 id="pricing-notes-title">{pricing.noteTitle}</h2>
+          <ul>
+            {pricing.notes.map((note) => <li key={note}><ShieldCheck size={17} /> {note}</li>)}
+          </ul>
+        </section>
+
+        <section className="mkt-section" aria-labelledby="pricing-faq-title">
+          <p className="mkt-kicker">{copy.faqKicker}</p>
+          <h2 id="pricing-faq-title">{pricing.faqTitle}</h2>
+          <div className="mkt-faqs">
+            {pricing.faqs.map((faq) => (
+              <details key={faq.q}><summary>{faq.q}</summary><p>{faq.a}</p></details>
+            ))}
+          </div>
+        </section>
+
+        <section className="mkt-final">
+          <h2>{copy.finalTitle}</h2>
+          <p>{copy.finalSub}</p>
+          <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+        </section>
+      </main>
+      ) : (
       <main id="top">
         <section className="mkt-hero">
           <div className="mkt-hero-copy">
-            <span className="mkt-badge"><Sparkles size={15} /> {copy.badge}</span>
+            <span className="mkt-badge">{copy.badge}</span>
             <h1>{copy.heroTitle} <span>{copy.heroAccent}</span></h1>
             <p>{copy.heroSub}</p>
             <div className="mkt-hero-actions">
               <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
-              <a className="secondary-button large" href="#how">{copy.heroSecondary}</a>
+              <a className="mkt-text-link" href="#how">{copy.heroSecondary} <ArrowRight size={16} /></a>
             </div>
             <small className="mkt-hero-note"><ShieldCheck size={15} /> {copy.heroNote}</small>
           </div>
 
           <div className="mkt-mock" aria-hidden="true">
-            <div className="mkt-mock-card mkt-mock-dash">
-              <div className="mkt-mock-head"><span>{copy.mockPipeline}</span><strong>$48,250</strong></div>
-              <div className="mkt-bars"><i style={{ height: '38%' }} /><i style={{ height: '55%' }} /><i style={{ height: '46%' }} /><i style={{ height: '72%' }} /><i className="hot" style={{ height: '92%' }} /></div>
-              <div className="mkt-mock-row"><span className="dot amber" />{copy.mockOpen}<strong>4</strong></div>
-              <div className="mkt-mock-row"><span className="dot blue" />{copy.mockViewed}<strong>$12,400</strong></div>
-              <div className="mkt-mock-row"><span className="dot green" />{copy.mockCloseRate}<strong>46%</strong></div>
-            </div>
-            <div className="mkt-mock-card mkt-mock-proposal">
+            <div className="mkt-mock-card">
+              <div className="mkt-mock-top"><span /><span /><span /></div>
               <div className="mkt-mock-head"><span>{copy.mockProposal}</span><span className="mkt-approved"><BadgeCheck size={14} /> {copy.mockApproved}</span></div>
               <strong className="mkt-mock-price">$18,940</strong>
-              <div className="mkt-mock-row"><span className="dot green" />{copy.mockMargin}<strong>38%</strong></div>
-              <div className="mkt-mock-row"><span className="dot amber" />{copy.mockFollow}<strong>3</strong></div>
+              <div className="mkt-mock-progress"><i /></div>
+              <div className="mkt-mock-stats">
+                <span>{copy.mockMargin}<strong>38%</strong></span>
+                <span>{copy.mockCloseRate}<strong>46%</strong></span>
+                <span>{copy.mockPipeline}<strong>$48,250</strong></span>
+              </div>
             </div>
+            <div className="mkt-mock-chip"><span className="dot amber" />{copy.mockFollow}<strong>3</strong></div>
           </div>
         </section>
 
@@ -176,25 +293,8 @@ export function MarketingSite() {
           <p className="mkt-kicker">{copy.pricingKicker}</p>
           <h2 id="pricing-title">{copy.pricingTitle}</h2>
           <p className="mkt-section-sub">{copy.pricingSub}</p>
-          <div className="mkt-toggle" role="group" aria-label={copy.pricingKicker}>
-            <button type="button" className={!annual ? 'active' : ''} onClick={() => setAnnual(false)}>{copy.monthly}</button>
-            <button type="button" className={annual ? 'active' : ''} onClick={() => setAnnual(true)}>{copy.annual}</button>
-          </div>
-          <div className="mkt-grid-3 mkt-plans">
-            {copy.plans.map((plan, index) => (
-              <article key={plan.name} className={`mkt-plan ${index === 1 ? 'featured' : ''}`}>
-                {index === 1 && <span className="mkt-popular">{copy.mostPopular}</span>}
-                <h3>{plan.name}</h3>
-                <p className="mkt-plan-blurb">{plan.blurb}</p>
-                <p className="mkt-price">US${annual ? plan.annual : plan.monthly}<small>{annual ? copy.perYear : copy.perMonth}</small></p>
-                <ul>
-                  {plan.features.map((feature) => <li key={feature}><Check size={16} /> {feature}</li>)}
-                </ul>
-                <a className={index === 1 ? 'primary-button' : 'secondary-button'} href={signupUrl}>{copy.cta}</a>
-              </article>
-            ))}
-          </div>
-          <p className="mkt-beta-note">{copy.betaNote}</p>
+          {planCards}
+          <p className="mkt-pricing-more"><a className="mkt-text-link" href={pricingPath}>{pricing.compareTitle} <ArrowRight size={16} /></a></p>
         </section>
 
         <section className="mkt-section" id="faq" aria-labelledby="faq-title">
@@ -213,19 +313,20 @@ export function MarketingSite() {
           <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
         </section>
       </main>
+      )}
 
       <footer className="mkt-footer">
         <Logo />
         <p><strong>{copy.footerTagline}</strong><br />{copy.footerNote}</p>
         <nav aria-label="Footer">
-          <a href="#features">{copy.navFeatures}</a>
-          <a href="#pricing">{copy.navPricing}</a>
-          <a href="#faq">{copy.navFaq}</a>
+          <a href={anchor('features')}>{copy.navFeatures}</a>
+          <a href={pricingPath}>{copy.navPricing}</a>
+          <a href={anchor('faq')}>{copy.navFaq}</a>
           <a href={loginUrl}>{copy.login}</a>
-          <a href="/en/" hrefLang="en">English</a>
-          <a href="/pt-br/" hrefLang="pt-BR">Português (BR)</a>
-          <a href="/es/" hrefLang="es">Español</a>
-          <a href="/fr/" hrefLang="fr">Français</a>
+          <a href={page === 'pricing' ? PRICING_PATHS['en-US'] : LOCALE_PATHS['en-US']} hrefLang="en">English</a>
+          <a href={page === 'pricing' ? PRICING_PATHS['pt-BR'] : LOCALE_PATHS['pt-BR']} hrefLang="pt-BR">Português (BR)</a>
+          <a href={page === 'pricing' ? PRICING_PATHS['es-ES'] : LOCALE_PATHS['es-ES']} hrefLang="es">Español</a>
+          <a href={page === 'pricing' ? PRICING_PATHS['fr-FR'] : LOCALE_PATHS['fr-FR']} hrefLang="fr">Français</a>
         </nav>
       </footer>
     </div>

@@ -40,4 +40,44 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
   </url>
+  <url>
+    <loc>https://crushthequote.com/prices/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/prices/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/prices/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/prices/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/prices/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/prices/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/prices/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/prices/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/prices/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/prices/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/prices/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/prices/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/prices/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/prices/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/prices/" />
+  </url>
 </urlset>

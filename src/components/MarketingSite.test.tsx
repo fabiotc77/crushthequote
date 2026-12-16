@@ -45,6 +45,26 @@ describe('marketing website', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Signez plus de devis/i })).toBeTruthy()
   })
 
+  it('links header pricing to the localized pricing page', () => {
+    render(<MarketingSite />)
+    const pricingLinks = screen.getAllByRole('link', { name: /^Pricing$/i })
+    expect(pricingLinks[0].getAttribute('href')).toBe('/en/prices/')
+  })
+
+  it('renders localized pricing comparison and switches pricing locale', () => {
+    window.history.replaceState(null, '', '/pt-br/prices/')
+    render(<MarketingSite />)
+    expect(screen.getByRole('heading', { level: 1, name: /Preço simples/i })).toBeTruthy()
+    expect(screen.getByRole('table', { name: /Compare todos os planos/i })).toBeTruthy()
+    expect(screen.getByText('Lista de resgate e pontuação de calor')).toBeTruthy()
+    expect(screen.getByText(/Impostos podem variar/i)).toBeTruthy()
+    expect(document.title).toMatch(/Preços do software de orçamentos/i)
+    fireEvent.change(screen.getByLabelText(/Idioma/i), { target: { value: 'fr-FR' } })
+    expect(window.location.pathname).toBe('/fr/prices/')
+    expect(screen.getByRole('heading', { level: 1, name: /Un prix simple/i })).toBeTruthy()
+    expect(document.title).toMatch(/Tarifs du logiciel de devis/i)
+  })
+
   it('detects fr-CA browsers as the single Français', () => {
     Object.defineProperty(window.navigator, 'language', { value: 'fr-CA', configurable: true })
     Object.defineProperty(window.navigator, 'languages', { value: ['fr-CA'], configurable: true })

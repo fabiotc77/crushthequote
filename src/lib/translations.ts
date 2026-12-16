@@ -1,4 +1,9 @@
 export const esES: Record<string, string> = {
+  'If an account exists for this email, a password recovery link is on its way.': 'Si existe una cuenta con este correo, el enlace de recuperación va en camino.',
+  'If an account matches this phone number, try signing in or recovering your password.': 'Si existe una cuenta con este teléfono, intenta iniciar sesión o recuperar tu contraseña.',
+  'We could not create the account with these details. Check the email and use a password with at least 10 characters, or sign in if you already have an account.': 'No pudimos crear la cuenta con estos datos. Revisa el correo, usa una contraseña de al menos 10 caracteres o inicia sesión si ya tienes cuenta.',
+  'Email or password not recognized. Check both and try again.': 'Correo o contraseña no reconocidos. Revisa ambos e inténtalo de nuevo.',
+  'Something went wrong. Please try again in a moment.': 'Algo salió mal. Inténtalo de nuevo en un momento.',
   'Price it. Send it. Close it.': 'Cotiza. Envía. Cierra.',
   'Main navigation': 'Navegación principal',
   Today: 'Hoy',
@@ -418,6 +423,11 @@ export const esES: Record<string, string> = {
 }
 
 export const frFR: Record<string, string> = {
+  'If an account exists for this email, a password recovery link is on its way.': 'Si un compte existe avec cet e-mail, le lien de récupération est en route.',
+  'If an account matches this phone number, try signing in or recovering your password.': 'Si un compte correspond à ce numéro, essayez de vous connecter ou de récupérer votre mot de passe.',
+  'We could not create the account with these details. Check the email and use a password with at least 10 characters, or sign in if you already have an account.': 'Impossible de créer le compte avec ces informations. Vérifiez l’e-mail, utilisez un mot de passe d’au moins 10 caractères, ou connectez-vous si vous avez déjà un compte.',
+  'Email or password not recognized. Check both and try again.': 'E-mail ou mot de passe non reconnu. Vérifiez les deux et réessayez.',
+  'Something went wrong. Please try again in a moment.': 'Une erreur est survenue. Réessayez dans un instant.',
   'Price it. Send it. Close it.': 'Chiffrez. Envoyez. Signez.',
   'Main navigation': 'Navigation principale',
   Today: "Aujourd'hui",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appAuthUrl, localeFromPath, shouldShowMarketingSite } from './siteRouting'
+import { appAuthUrl, isPricingPath, localeFromPath, PRICING_PATHS, shouldShowMarketingSite } from './siteRouting'
 
 describe('site routing', () => {
   it('shows the website on the root domain and www', () => {
@@ -27,6 +27,21 @@ describe('site routing', () => {
     expect(localeFromPath('/login')).toBeNull()
     expect(shouldShowMarketingSite('crushthequote.com', '/pt-br/')).toBe(true)
     expect(shouldShowMarketingSite('www.crushthequote.com', '/fr/')).toBe(true)
+  })
+
+  it('serves localized pricing routes and English x-default', () => {
+    expect(PRICING_PATHS).toEqual({
+      'en-US': '/en/prices/', 'pt-BR': '/pt-br/prices/',
+      'es-ES': '/es/prices/', 'fr-FR': '/fr/prices/',
+    })
+    expect(localeFromPath('/prices/')).toBe('en-US')
+    expect(localeFromPath('/pt-br/prices/')).toBe('pt-BR')
+    expect(localeFromPath('/es/prices')).toBe('es-ES')
+    expect(localeFromPath('/fr/prices/')).toBe('fr-FR')
+    expect(isPricingPath('/en/prices/')).toBe(true)
+    expect(isPricingPath('/en/')).toBe(false)
+    expect(shouldShowMarketingSite('crushthequote.com', '/prices/')).toBe(true)
+    expect(shouldShowMarketingSite('www.crushthequote.com', '/fr/prices/')).toBe(true)
   })
 
   it('sends auth CTAs to the app subdomain', () => {

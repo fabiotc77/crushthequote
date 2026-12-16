@@ -34,29 +34,22 @@ export async function ensureCompanyId(state: AppState): Promise<string | null> {
     return cachedCompanyId
   }
 
-  const { data: company, error } = await supabase
-    .from('companies')
-    .insert({
-      name: state.settings.businessName || 'CrushTheQuote',
-      owner_name: state.settings.ownerName || null,
-      email: user.email ?? state.settings.email ?? null,
-      phone: state.settings.phone || null,
-      city: state.settings.cityState || null,
-      country_code: state.settings.country || 'US',
-      locale: state.settings.locale,
-      currency_code: state.settings.currency,
-      trade: state.settings.trade || null,
-    })
-    .select('id')
-    .single()
-  if (error || !company) return null
-
-  const { error: memberError } = await supabase.from('company_members').insert({
-    company_id: company.id,
-    user_id: user.id,
-    role: 'owner',
+  // Atomic RPC: creates the company and the owner membership together.
+  // Direct inserts into companies/company_members are blocked by RLS so a
+  // signed-in user can never add themselves to someone else's company.
+  const { data: companyId, error } = await supabase.rpc('create_company', {
+    company_name: state.settings.businessName || 'CrushTheQuote',
+    owner_name: state.settings.ownerName || null,
+    company_email: user.email ?? state.settings.email ?? null,
+    company_phone: state.settings.phone || null,
+    company_city: state.settings.cityState || null,
+    company_country_code: state.settings.country || 'US',
+    company_locale: state.settings.locale,
+    company_currency_code: state.settings.currency,
+    company_trade: state.settings.trade || null,
   })
-  if (memberError) return null
+  if (error || !companyId) return null
+  const company = { id: companyId as string }
 
   cachedCompanyId = company.id as string
   return cachedCompanyId
