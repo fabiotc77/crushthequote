@@ -129,10 +129,10 @@ export function MarketingSite() {
             <Globe2 size={16} aria-hidden="true" />
             <span className="sr-only">{copy.language}</span>
             <select aria-label={copy.language} value={locale} onChange={(e) => changeLocale(e.target.value as SiteLocale)}>
-              <option value="en-US">English</option>
-              <option value="pt-BR">Português (BR)</option>
-              <option value="es-ES">Español</option>
-              <option value="fr-FR">Français</option>
+              <option value="en-US">US</option>
+              <option value="pt-BR">PT</option>
+              <option value="es-ES">ES</option>
+              <option value="fr-FR">FR</option>
             </select>
           </label>
           <a className="mkt-login" href={loginUrl}>{copy.login}</a>
