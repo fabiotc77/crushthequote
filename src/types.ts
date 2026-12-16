@@ -17,6 +17,8 @@ export type LostReason =
   | 'scope'
   | 'other'
 
+export type SelectedPlan = 'trial' | 'starter' | 'pro' | 'business'
+
 export interface CompanySettings {
   businessName: string
   ownerName: string
@@ -36,6 +38,14 @@ export interface CompanySettings {
   annualRevenueGoal?: number
   onboardingCompleted?: boolean
   onboardingLocaleChosen?: boolean
+  onboardingAccountId?: string
+  teamSize?: string
+  mainGoal?: string
+  selectedPlan?: SelectedPlan
+  billingPeriod?: 'trial' | 'monthly' | 'annual'
+  planSelectedAt?: string
+  trialStartedAt?: string
+  trialEndsAt?: string
   licenseNumber?: string
   insured?: boolean
   warrantyText?: string

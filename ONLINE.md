@@ -73,3 +73,9 @@ Still pending before beta:
 - Botão aparece quando online configurado.
 - Edge Function exige usuário logado e acesso ao orçamento via RLS.
 - Envia via Resend com PDF anexado e link seguro, registra evento e marca enviado.
+
+## Onboarding pós-confirmação e planos (2026-12-16)
+- Conta logada nova (ou conta diferente da que concluiu onboarding neste navegador) passa por perguntas curtas e depois escolha de plano antes do app.
+- Free Trial: US$0 por 15 dias com Business completo liberado, sem cartão. Depois, assina plano pago ou para de usar.
+- Planos pagos exibidos: Starter US$9.99/mês ou US$99/ano, Pro US$14.99/mês ou US$149/ano, Business US$29.99/mês ou US$299/ano.
+- Por enquanto `selectedPlan`, `billingPeriod`, `planSelectedAt`, `trialStartedAt` e `trialEndsAt` ficam nas settings locais. Não há cobrança nem auto-upgrade no Supabase; amanhã a API de pagamento deve criar assinatura/trial autoritativos no servidor e só então liberar plano pago.

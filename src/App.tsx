@@ -32,6 +32,7 @@ import {
 } from './lib/i18n'
 import { addDays, formatCurrency } from './lib/pricing'
 import { syncQuotesToSupabase } from './lib/quoteSync'
+import { supabase } from './lib/supabase'
 import type { AppState, CompanySettings, PriceTemplate, Quote, QuoteTemplate } from './types'
 
 const STORAGE_KEY = 'crushthequote-alpha-v1'
@@ -164,6 +165,19 @@ export default function App() {
   const [view, setView] = useState<View>({ name: 'today' })
   const [templateDraft, setTemplateDraft] = useState<Quote | null>(null)
   const [toast, setToast] = useState('')
+  const [authUserId, setAuthUserId] = useState<string | null>(null)
+  const [authChecked, setAuthChecked] = useState(() => !supabase || !Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token')))
+
+  useEffect(() => {
+    if (!supabase) return
+    let active = true
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return
+      setAuthUserId(data.session?.user.id ?? null)
+      setAuthChecked(true)
+    }).catch(() => { if (active) setAuthChecked(true) })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
@@ -297,13 +311,20 @@ export default function App() {
       ? displayState.quotes.find((quote) => quote.id === view.quoteId)
       : undefined
 
-  if (!state.settings.onboardingCompleted) {
+  const accountNeedsOnboarding = Boolean(authUserId && state.settings.onboardingAccountId !== authUserId)
+  if (!authChecked) {
+    return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
+  }
+  if (!state.settings.onboardingCompleted || accountNeedsOnboarding) {
+    const onboardingSettings = accountNeedsOnboarding
+      ? { ...displayState.settings, onboardingCompleted: false, selectedPlan: undefined, billingPeriod: undefined, planSelectedAt: undefined, trialStartedAt: undefined, trialEndsAt: undefined }
+      : displayState.settings
     return (
       <Onboarding
-        settings={displayState.settings}
+        settings={onboardingSettings}
         onComplete={(settings) => {
-          setState((current) => ({ ...current, settings }))
-          setView({ name: 'editor' })
+          setState((current) => ({ ...current, settings: { ...settings, onboardingAccountId: authUserId ?? settings.onboardingAccountId } }))
+          setView({ name: 'today' })
         }}
       />
     )

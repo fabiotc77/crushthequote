@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 function completeOnboarding() {
-  fireEvent.click(screen.getByRole('button', { name: /Create my first quote/i }))
-  fireEvent.click(screen.getAllByRole('button', { name: /Today/i })[0])
+  fireEvent.click(screen.getByRole('button', { name: /Continue to plans/i }))
+  expect(screen.getByText(/Choose your plan/i)).toBeTruthy()
+  expect(screen.getByText(/Full Business access for 15 days/i)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /Start free Business trial/i }))
 }
 
 describe('CrushTheQuote alpha', () => {
@@ -25,7 +27,7 @@ describe('CrushTheQuote alpha', () => {
 
   it('asks for language, country and currency on first access', () => {
     render(<App />)
-    expect(screen.getByText(/Set up your workspace/i)).toBeTruthy()
+    expect(screen.getByText(/A few quick questions/i)).toBeTruthy()
     expect(screen.getByLabelText(/Country/i)).toBeTruthy()
     expect(screen.getByLabelText(/Workspace currency/i)).toBeTruthy()
     const language = screen.getByLabelText(/Language/i) as HTMLSelectElement
@@ -68,8 +70,9 @@ describe('CrushTheQuote alpha', () => {
     fireEvent.change(screen.getByLabelText(/Language/i), { target: { value: 'pt-BR' } })
     fireEvent.change(screen.getByLabelText(/País/i), { target: { value: 'BR' } })
     expect((screen.getByLabelText(/Moeda do espaço de trabalho/i) as HTMLSelectElement).value).toBe('BRL')
-    fireEvent.click(screen.getByRole('button', { name: /Criar meu primeiro orçamento/i }))
-    fireEvent.click(screen.getAllByRole('button', { name: /Hoje/i })[0])
+    fireEvent.click(screen.getByRole('button', { name: /Continuar para os planos/i }))
+    expect(screen.getByText(/Business completo por 15 dias/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Começar Business grátis/i }))
     expect(screen.getAllByText('Hoje').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Novo orçamento').length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Reforma de cozinha/i).length).toBeGreaterThan(0)
@@ -96,14 +99,14 @@ describe('CrushTheQuote alpha', () => {
       configurable: true,
     })
     render(<App />)
-    expect(screen.getByText(/Configurez votre espace de travail/i)).toBeTruthy()
+    expect(screen.getByText(/Quelques questions rapides/i)).toBeTruthy()
     expect((screen.getByLabelText(/Langue/i) as HTMLSelectElement).value).toBe('fr-FR')
     expect((screen.getByLabelText(/Pays/i) as HTMLSelectElement).value).toBe('CA')
     expect(
       (screen.getByLabelText(/Devise de l’espace de travail/i) as HTMLSelectElement).value,
     ).toBe('CAD')
     fireEvent.change(screen.getByLabelText(/Langue/i), { target: { value: 'es-ES' } })
-    expect(screen.getByText(/Configura tu espacio de trabajo/i)).toBeTruthy()
+    expect(screen.getByText(/Algunas preguntas rápidas/i)).toBeTruthy()
     expect((screen.getByLabelText(/País/i) as HTMLSelectElement).value).toBe('ES')
   })
 
