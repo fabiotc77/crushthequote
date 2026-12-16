@@ -52,24 +52,25 @@
 .mkt-lang {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 8px 0 11px;
-  border: 1px solid rgba(16, 24, 40, .12);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .72);
-  color: var(--ink-2);
+  gap: 3px;
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #667085);
+  opacity: .72;
 }
 .mkt-lang select {
   border: 0;
   outline: 0;
   background: transparent;
   font: inherit;
-  font-size: .9rem;
-  font-weight: 750;
-  color: var(--ink);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: inherit;
   cursor: pointer;
-  max-width: 128px;
+  max-width: 54px;
 }
 
 .mkt main {

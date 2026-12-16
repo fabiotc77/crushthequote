@@ -125,6 +125,8 @@ export function MarketingSite() {
           <a href={anchor('faq')}>{copy.navFaq}</a>
         </nav>
         <div className="mkt-header-actions">
+          <a className="mkt-login" href={loginUrl}>{copy.login}</a>
+          <a className="primary-button mkt-cta-small" href={signupUrl}>{copy.cta}</a>
           <label className="mkt-lang">
             <Globe2 size={16} aria-hidden="true" />
             <span className="sr-only">{copy.language}</span>
@@ -135,8 +137,6 @@ export function MarketingSite() {
               <option value="fr-FR">FR</option>
             </select>
           </label>
-          <a className="mkt-login" href={loginUrl}>{copy.login}</a>
-          <a className="primary-button mkt-cta-small" href={signupUrl}>{copy.cta}</a>
         </div>
       </header>
 

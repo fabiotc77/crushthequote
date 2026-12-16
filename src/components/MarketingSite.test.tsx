@@ -23,7 +23,7 @@ describe('marketing website', () => {
       .toBe('https://app.crushthequote.com/login?mode=signin')
     const language = screen.getByLabelText(/Language/i) as HTMLSelectElement
     expect(Array.from(language.options).map((option) => option.text)).toEqual([
-      'English', 'Português (BR)', 'Español', 'Français',
+      'US', 'PT', 'ES', 'FR',
     ])
   })
 
