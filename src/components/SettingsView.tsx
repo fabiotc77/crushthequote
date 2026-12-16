@@ -4,6 +4,8 @@ import type { AppState, CompanySettings } from '../types'
 import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
 import { TwoFactorSettings } from './TwoFactorSettings'
+import { PhoneInput } from './PhoneInput'
+import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { isOnlineConfigured, supabase } from '../lib/supabase'
 import { uploadImageDataUrl } from '../lib/storage'
 
@@ -97,7 +99,7 @@ export function SettingsView({
             <input type="email" value={settings.email} onChange={(e) => patch({ email: e.target.value })} />
           </Field>
           <Field label={t('Phone')}>
-            <input value={settings.phone} onChange={(e) => patch({ phone: e.target.value })} />
+            <PhoneInput value={settings.phone} onChange={(phone) => patch({ phone })} defaultCountry={defaultPhoneCountry(settings.locale, settings.country) as PhoneCountryCode} ariaLabel={t('Phone')} />
           </Field>
           <Field label={t('City / state')}>
             <input value={settings.cityState} onChange={(e) => patch({ cityState: e.target.value })} />

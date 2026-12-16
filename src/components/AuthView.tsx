@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Phone, Rotate
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 import { Logo } from './shared'
+import { PhoneInput } from './PhoneInput'
 
 type AuthMode = 'signin' | 'signup' | 'reset' | 'forgotEmail'
 
@@ -224,7 +225,7 @@ export function AuthView() {
         <form className="auth-form" onSubmit={(event) => void submit(event)}>
           {mode === 'forgotEmail' ? (
             <AuthField label={t('Mobile phone')} icon={<Phone size={18} />}>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+1 512 555 0148" />
+              <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} placeholder="512 555 0148" />
             </AuthField>
           ) : (
             <AuthField label={t('Email')} icon={<Mail size={18} />}>
@@ -238,7 +239,7 @@ export function AuthView() {
                 <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
               </AuthField>
               <AuthField label={t('Mobile phone')} icon={<Phone size={18} />}>
-                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+1 512 555 0148" />
+                <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} placeholder="512 555 0148" />
               </AuthField>
             </div>
           ) : null}

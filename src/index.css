@@ -811,3 +811,14 @@ html, body { overflow-x: clip; }
 .payment-schedule{display:grid;gap:8px}.schedule-row{display:grid;grid-template-columns:1fr 130px 40px;gap:8px}.proposal-schedule div{display:flex;justify-content:space-between}.contract-clause{font-size:13px;color:var(--muted)}
 
 .photo-library{margin:12px 0}.photo-library>div{display:flex;gap:8px;flex-wrap:wrap}.library-photo{width:96px}.library-photo img{width:100%;height:64px;object-fit:cover;border-radius:8px}.proposal-item-photo{display:block;width:180px;max-width:100%;border-radius:10px;margin-top:8px}
+
+/* Phone input with country/DDI selector */
+.phone-input{display:flex;align-items:stretch;gap:8px;min-width:0;width:100%}
+.phone-input>input{flex:1 1 auto;min-width:0}
+.phone-country{position:relative;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:0 9px;border:1px solid #d0d5dd;border-radius:12px;background:#fff;color:var(--ink-2);font-size:.88rem;font-weight:750;cursor:pointer}
+.phone-country:focus-within{border-color:#84cc16;box-shadow:0 0 0 4px rgba(183,240,74,.28)}
+.phone-country select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.phone-flag{font-size:1.05rem;line-height:1}
+.auth-login-card .phone-input>input{padding-left:15px}
+.auth-login-card .phone-country{border-radius:15px;min-height:54px}
+@media(max-width:620px){.phone-country{padding:0 7px}.phone-dial{font-size:.82rem}}

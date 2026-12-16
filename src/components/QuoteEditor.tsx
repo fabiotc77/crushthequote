@@ -38,6 +38,8 @@ import {
   type MoneyFormatter,
 } from './shared'
 import { SendProposalButtons } from './SendProposalButtons'
+import { PhoneInput } from './PhoneInput'
+import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { ProposalPhotoManager } from './ProposalPhotos'
 import { paymentPlanForQuote, paymentPreset } from '../lib/paymentOptions'
 import { templateToLineItem } from '../lib/priceBookCsv'
@@ -195,7 +197,7 @@ export function QuoteEditor({
                   <input value={draft.clientName} onChange={(e) => patch({ clientName: e.target.value })} placeholder="Sarah Mitchell" autoFocus />
                 </Field>
                 <Field label={t('Phone')}>
-                  <input value={draft.clientPhone} onChange={(e) => patch({ clientPhone: e.target.value })} placeholder="(512) 555-0148" />
+                  <PhoneInput value={draft.clientPhone} onChange={(clientPhone) => patch({ clientPhone })} defaultCountry={defaultPhoneCountry(undefined, settings.country) as PhoneCountryCode} ariaLabel={t('Phone')} placeholder="(512) 555-0148" />
                 </Field>
                 <Field label={t('Email')}>
                   <input type="email" value={draft.clientEmail} onChange={(e) => patch({ clientEmail: e.target.value })} placeholder="client@example.com" />
