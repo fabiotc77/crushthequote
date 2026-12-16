@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Phone, RotateCw, UserRound } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, RotateCw, UserRound } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 import { Logo } from './shared'
@@ -39,7 +39,7 @@ function AuthField({
   error,
 }: {
   label: string
-  icon: ReactNode
+  icon?: ReactNode
   children: ReactNode
   hint?: string
   error?: string
@@ -48,7 +48,7 @@ function AuthField({
     <label className="auth-field">
       <span>{label}</span>
       <span className={`auth-input-wrap${error ? ' has-error' : ''}`}>
-        <span className="auth-input-icon" aria-hidden="true">{icon}</span>
+        {icon ? <span className="auth-input-icon" aria-hidden="true">{icon}</span> : null}
         {children}
       </span>
       {error ? <small className="auth-field-error" role="alert">{error}</small> : hint ? <small>{hint}</small> : null}
@@ -224,7 +224,7 @@ export function AuthView() {
 
         <form className="auth-form" onSubmit={(event) => void submit(event)}>
           {mode === 'forgotEmail' ? (
-            <AuthField label={t('Mobile phone')} icon={<Phone size={18} />}>
+            <AuthField label={t('Mobile phone')}>
               <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} placeholder="512 555 0148" />
             </AuthField>
           ) : (
@@ -234,14 +234,14 @@ export function AuthView() {
           )}
 
           {mode === 'signup' ? (
-            <div className="auth-field-grid">
+            <>
               <AuthField label={t('Username')} icon={<UserRound size={18} />}>
                 <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
               </AuthField>
-              <AuthField label={t('Mobile phone')} icon={<Phone size={18} />}>
+              <AuthField label={t('Mobile phone')}>
                 <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} placeholder="512 555 0148" />
               </AuthField>
-            </div>
+            </>
           ) : null}
 
           {mode === 'signup' || mode === 'signin' ? (
