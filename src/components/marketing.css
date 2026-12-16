@@ -70,7 +70,7 @@
   letter-spacing: .04em;
   color: inherit;
   cursor: pointer;
-  max-width: 54px;
+  width: 46px; min-width: 46px;
 }
 
 .mkt main {
@@ -499,7 +499,7 @@
   .mkt-header-actions { gap: 12px; }
   .mkt-cta-small { display: none; }
   .mkt-lang { padding-left: 9px; }
-  .mkt-lang select { max-width: 92px; font-size: .86rem; }
+  .mkt-lang select { width: 46px; min-width: 46px; font-size: .78rem; }
   .mkt-login { font-size: .92rem; }
   .mkt main { padding-inline: 18px; }
   .mkt-hero { gap: 44px; padding-top: 48px; }
