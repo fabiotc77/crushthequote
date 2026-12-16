@@ -748,7 +748,38 @@ html, body { overflow-x: clip; }
 
 .channel-gmail{order:2;text-decoration:none}.send-actions.country-US .channel-gmail,.send-actions.country-CA .channel-gmail{order:2}
 
-.auth-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}.auth-card{width:min(440px,100%);display:grid;gap:16px}.auth-card label{display:grid;gap:6px;font-weight:700}.auth-card input{padding:13px 14px;border:1px solid var(--line);border-radius:12px}.link-button{background:none;border:0;color:var(--accent);font-weight:800;cursor:pointer}
+.auth-page{min-height:100svh;display:grid;place-items:center;padding:32px 20px;background:radial-gradient(circle at 88% 8%,rgba(183,240,74,.28),transparent 30rem),radial-gradient(circle at 8% 92%,rgba(23,92,211,.16),transparent 26rem),linear-gradient(145deg,#0c1424 0%,var(--navy) 52%,#16243a 100%)}
+.auth-card{width:min(440px,100%);display:grid;gap:16px}
+.auth-login-card{width:min(560px,100%);gap:0;padding:clamp(28px,5vw,44px);border:1px solid rgba(255,255,255,.72);border-radius:30px;background:rgba(255,255,255,.985);box-shadow:0 32px 90px rgba(0,0,0,.34),0 4px 18px rgba(0,0,0,.16)}
+.auth-brand{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}
+.auth-brand>span{color:var(--muted);font-size:.82rem;font-weight:750;text-align:right}
+.auth-heading{margin-bottom:28px}
+.auth-heading h1{font-size:clamp(2.15rem,6vw,3.15rem);line-height:1.02;letter-spacing:-.052em;white-space:nowrap;margin-bottom:10px}
+.auth-heading p{color:var(--muted);font-size:1.02rem;line-height:1.5;margin:0}
+.auth-form{display:grid;gap:17px}
+.auth-field{display:grid;gap:7px;min-width:0;color:var(--ink-2);font-size:.9rem;font-weight:800}
+.auth-field>small{color:var(--muted);font-size:.8rem;font-weight:650}
+.auth-field>.auth-field-error{color:var(--red)}
+.auth-input-wrap{position:relative;display:flex;align-items:center;min-width:0}
+.auth-input-icon{position:absolute;left:15px;display:grid;place-items:center;color:#98a2b3;pointer-events:none}
+.auth-login-card input{width:100%;min-width:0;min-height:54px;padding:13px 46px 13px 45px;border:1px solid #d0d5dd;border-radius:15px;background:#fff;color:var(--ink);outline:0;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.auth-login-card input::placeholder{color:#98a2b3}
+.auth-login-card input:focus{border-color:#84cc16;box-shadow:0 0 0 4px rgba(183,240,74,.28)}
+.auth-input-wrap.has-error input{border-color:#f04438;box-shadow:0 0 0 4px rgba(240,68,56,.12)}
+.auth-password-toggle{position:absolute;right:8px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:11px;background:transparent;color:var(--muted)}
+.auth-password-toggle:hover{background:var(--surface-2);color:var(--ink)}
+.auth-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.auth-message{display:flex;align-items:flex-start;gap:9px;margin:0;padding:13px 15px;border:1px solid #d9f99d;border-radius:15px;background:#f7fee7;color:#365314;line-height:1.45}
+.auth-message svg{flex:0 0 auto;margin-top:1px;color:var(--lime-dark)}
+.auth-resend{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 15px;border:1px solid var(--border);border-radius:16px;background:var(--surface-2);color:var(--ink-2);font-size:.9rem;font-weight:700}
+.auth-resend .secondary-button{flex:0 0 auto;min-height:42px;border-radius:12px}
+.auth-submit{width:100%;min-height:56px;border-radius:16px;font-size:1rem}
+.auth-links{display:grid;justify-items:center;gap:9px;margin-top:24px;padding-top:21px;border-top:1px solid var(--border)}
+.link-button{background:none;border:0;color:var(--lime-dark);font-weight:800;cursor:pointer;padding:3px 2px}
+.link-button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.auth-link-primary{color:var(--ink);font-size:.96rem}
+.auth-link-row{display:flex;align-items:center;gap:8px;color:#98a2b3;font-size:.9rem}
+@media(max-width:620px){.auth-page{padding:16px 12px;align-items:start}.auth-login-card{padding:26px 20px;border-radius:24px}.auth-brand{align-items:flex-start;margin-bottom:28px}.auth-brand>span{display:none}.auth-heading h1{font-size:clamp(1.85rem,9vw,2.35rem);white-space:normal}.auth-field-grid{grid-template-columns:1fr}.auth-resend{align-items:stretch;flex-direction:column}.auth-resend .secondary-button{width:100%}}
 .bulk-bar input[type="checkbox"],.quote-select input[type="checkbox"]{width:18px;height:18px;min-width:18px;padding:0;margin:0;accent-color:#65a30d;cursor:pointer}
 
 /* Public proposal page (/p/:token) */
