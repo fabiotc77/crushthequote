@@ -280,7 +280,6 @@ const dictionaries: Partial<Record<SupportedLocale, Record<string, string>>> = {
   'pt-BR': demoPtBR,
   'es-ES': demoEsES,
   'fr-FR': demoFr,
-  'fr-CA': demoFr,
 }
 
 export function localizeDemoState(state: AppState, locale: SupportedLocale): AppState {

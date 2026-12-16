@@ -34,8 +34,7 @@ describe('CrushTheQuote alpha', () => {
       'English',
       'Português (BR)',
       'Español',
-      'Français (France)',
-      'Français (Québec)',
+      'Français',
     ])
     completeOnboarding()
     expect(screen.getByText(/Here are your results/i)).toBeTruthy()
@@ -87,7 +86,7 @@ describe('CrushTheQuote alpha', () => {
     expect(screen.getByRole('button', { name: /Baixar PDF/i })).toBeTruthy()
   })
 
-  it('detects Québec French from the device on first access', () => {
+  it('detects French (fr-CA) as the single Français, suggesting Canada/CAD', () => {
     Object.defineProperty(window.navigator, 'language', {
       value: 'fr-CA',
       configurable: true,
@@ -98,7 +97,7 @@ describe('CrushTheQuote alpha', () => {
     })
     render(<App />)
     expect(screen.getByText(/Configurez votre espace de travail/i)).toBeTruthy()
-    expect((screen.getByLabelText(/Langue/i) as HTMLSelectElement).value).toBe('fr-CA')
+    expect((screen.getByLabelText(/Langue/i) as HTMLSelectElement).value).toBe('fr-FR')
     expect((screen.getByLabelText(/Pays/i) as HTMLSelectElement).value).toBe('CA')
     expect(
       (screen.getByLabelText(/Devise de l’espace de travail/i) as HTMLSelectElement).value,

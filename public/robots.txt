@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /p/
+
+Sitemap: https://crushthequote.com/sitemap.xml

@@ -345,7 +345,7 @@ export const esES: Record<string, string> = {
   'CAD — Canadian dollar': 'CAD — dólar canadiense',
   'EUR — Euro': 'EUR — euro',
   'Alpha is available in English and Português (BR). Country and currency fields are already prepared for Canada and Europe.':
-    'El alfa está disponible en inglés, portugués (BR), español, francés de Francia y francés de Quebec.',
+    'El alfa está disponible en inglés, portugués (BR), español y francés.',
   'Your data': 'Tus datos',
   'Export everything or reset the demo workspace.':
     'Exporta todo o restablece el espacio de demostración.',
@@ -764,7 +764,7 @@ export const frFR: Record<string, string> = {
   'CAD — Canadian dollar': 'CAD — dollar canadien',
   'EUR — Euro': 'EUR — euro',
   'Alpha is available in English and Português (BR). Country and currency fields are already prepared for Canada and Europe.':
-    'L’alpha est disponible en anglais, portugais (BR), espagnol, français de France et français du Québec.',
+    'L’alpha est disponible en anglais, portugais (BR), espagnol et français.',
   'Your data': 'Vos données',
   'Export everything or reset the demo workspace.':
     'Exportez tout ou réinitialisez l’espace de démonstration.',

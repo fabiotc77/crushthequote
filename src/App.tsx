@@ -8,6 +8,8 @@ import {
   Wrench,
 } from 'lucide-react'
 import { Onboarding } from './components/Onboarding'
+import { MarketingSite } from './components/MarketingSite'
+import { shouldShowMarketingSite } from './lib/siteRouting'
 import { AuthView } from './components/AuthView'
 import { PublicProposal } from './components/PublicProposal'
 import { QuoteDetail, CustomerProposal } from './components/QuoteDetailProposal'
@@ -23,6 +25,7 @@ import {
   I18nProvider,
   LanguageSwitcher,
   detectDeviceLocale,
+  detectDeviceRegion,
   normalizeLocale,
   regionForLocale,
   type SupportedLocale,
@@ -49,7 +52,7 @@ function withDetectedLocale(state: AppState): AppState {
   const locale = detectDeviceLocale()
   return {
     ...state,
-    settings: { ...state.settings, locale, ...regionForLocale(locale) },
+    settings: { ...state.settings, locale, ...(detectDeviceRegion() ?? regionForLocale(locale)) },
   }
 }
 
@@ -61,7 +64,7 @@ function loadState(): AppState {
     if (parsed.version !== 1 || !Array.isArray(parsed.quotes)) {
       return withDetectedLocale(seedState)
     }
-    return withDetectedLocale({ ...parsed, templates: parsed.templates ?? seedState.templates })
+    return withDetectedLocale({ ...parsed, settings: { ...parsed.settings, locale: normalizeLocale(parsed.settings.locale) }, templates: parsed.templates ?? seedState.templates })
   } catch {
     return withDetectedLocale(seedState)
   }
@@ -147,6 +150,9 @@ function blankQuote(settings: CompanySettings, quotes: Quote[]): Quote {
 }
 
 export default function App() {
+  if (shouldShowMarketingSite(window.location.hostname, window.location.pathname)) {
+    return <MarketingSite />
+  }
   const publicToken = window.location.pathname.match(/^\/p\/([^/]+)/)?.[1]
   if (publicToken) {
     return <I18nProvider locale="en-US"><PublicProposal token={decodeURIComponent(publicToken)} /></I18nProvider>

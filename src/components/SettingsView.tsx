@@ -182,8 +182,7 @@ export function SettingsView({
               <option value="en-US">{t('English (US)')}</option>
               <option value="pt-BR">Português (BR)</option>
               <option value="es-ES">Español</option>
-              <option value="fr-FR">Français (France)</option>
-              <option value="fr-CA">Français (Québec)</option>
+              <option value="fr-FR">Français</option>
             </select>
           </Field>
           <Field label={t('Currency')}>

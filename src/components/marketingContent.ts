@@ -1,0 +1,329 @@
+export type SiteLocale = 'en-US' | 'pt-BR' | 'es-ES' | 'fr-FR'
+
+export function detectSiteLocale(): SiteLocale {
+  try {
+    const path = window.location.pathname.toLowerCase()
+    if (path === '/en/' || path === '/en') return 'en-US'
+    if (path === '/pt-br/' || path === '/pt-br') return 'pt-BR'
+    if (path === '/es/' || path === '/es') return 'es-ES'
+    if (path === '/fr/' || path === '/fr') return 'fr-FR'
+  } catch { /* no window */ }
+  try {
+    const param = new URLSearchParams(window.location.search).get('lang')?.toLowerCase() ?? ''
+    if (param.startsWith('pt')) return 'pt-BR'
+    if (param.startsWith('es')) return 'es-ES'
+    if (param.startsWith('fr')) return 'fr-FR'
+    if (param.startsWith('en')) return 'en-US'
+  } catch { /* no window */ }
+  try {
+    const saved = window.localStorage.getItem('ctq-site-locale')
+    if (saved === 'en-US' || saved === 'pt-BR' || saved === 'es-ES' || saved === 'fr-FR') return saved
+  } catch { /* private mode */ }
+  const languages = typeof navigator === 'undefined' ? [] : [...(navigator.languages ?? []), navigator.language].filter(Boolean)
+  for (const language of languages) {
+    const value = language.toLowerCase()
+    if (value.startsWith('pt')) return 'pt-BR'
+    if (value.startsWith('es')) return 'es-ES'
+    if (value.startsWith('fr')) return 'fr-FR' // fr-CA included: one French for everyone
+    if (value.startsWith('en')) return 'en-US'
+  }
+  return 'en-US'
+}
+
+export interface MarketingCopy {
+  navFeatures: string; navHow: string; navPricing: string; navFaq: string
+  login: string; cta: string; language: string
+  badge: string; heroTitle: string; heroAccent: string; heroSub: string
+  heroNote: string; heroSecondary: string
+  mockPipeline: string; mockOpen: string; mockViewed: string; mockCloseRate: string
+  mockProposal: string; mockApproved: string; mockMargin: string; mockFollow: string
+  painKicker: string; painTitle: string; pains: { title: string; text: string }[]
+  howKicker: string; howTitle: string; steps: { title: string; text: string }[]
+  featuresKicker: string; featuresTitle: string; featuresSub: string
+  features: { title: string; text: string }[]
+  compareKicker: string; compareTitle: string; compareSub: string
+  compareCols: [string, string, string]; compareRows: [string, string, string][]
+  pricingKicker: string; pricingTitle: string; pricingSub: string
+  monthly: string; annual: string; perMonth: string; perYear: string
+  mostPopular: string; betaNote: string
+  plans: { name: string; blurb: string; monthly: string; annual: string; features: string[] }[]
+  faqKicker: string; faqTitle: string; faqs: { q: string; a: string }[]
+  finalTitle: string; finalSub: string
+  footerTagline: string; footerNote: string
+}
+
+const en: MarketingCopy = {
+  navFeatures: 'Features', navHow: 'How it works', navPricing: 'Pricing', navFaq: 'FAQ',
+  login: 'Log in', cta: 'Create my first quote', language: 'Language',
+  badge: 'Built for small contractors · Beta founding pricing',
+  heroTitle: 'Price it. Send it.', heroAccent: 'Close more of it.',
+  heroSub: 'CrushTheQuote is contractor quote software that turns the jobs you already quoted into signed work — with real margins, a proposal clients actually open, and follow-up that never slips. No bloated CRM. No lead-selling. Just closing.',
+  heroNote: 'Set up in minutes · Short onboarding · Cancel anytime',
+  heroSecondary: 'See how it works',
+  mockPipeline: 'Open pipeline', mockOpen: 'Needs action', mockViewed: 'Viewed, not decided',
+  mockCloseRate: 'Close rate', mockProposal: 'Kitchen remodel proposal', mockApproved: 'Approved',
+  mockMargin: 'Gross margin protected', mockFollow: 'Follow-up due today',
+  painKicker: 'The leak', painTitle: 'You do the hard part. Then the quote goes quiet.',
+  pains: [
+    { title: 'Sent and forgotten', text: 'The estimate goes out, life gets busy, and nobody follows up. The client hires whoever called back.' },
+    { title: 'Priced on gut feel', text: 'Materials, labor, contingency, margin — guessed in your head, so profit leaks before the job even starts.' },
+    { title: 'A PDF nobody reads', text: 'A plain document with one number gives the client nothing to say yes to: no photos, no options, no easy approval.' },
+  ],
+  howKicker: 'How it works', howTitle: 'From first quote to signed job in three steps',
+  steps: [
+    { title: 'Price with your margin showing', text: 'Add materials, labor and other costs. Contingency, margin or markup, tax and deposit are calculated live — you see the profit before you send.' },
+    { title: 'Send a proposal worth opening', text: 'Photos, clear scope, Good / Better / Best options and payment terms, delivered by email with a secure link and PDF. WhatsApp and SMS open ready to send from your phone.' },
+    { title: 'Follow up until it closes', text: 'See who viewed, who went quiet and who is due a nudge. Ready-made messages and a rescue list turn “maybe” into booked work.' },
+  ],
+  featuresKicker: 'Tools that pay for themselves', featuresTitle: 'Everything a small crew needs to close. Nothing it doesn’t.',
+  featuresSub: 'Every tool exists for one reason: more signed jobs, less time quoting, margin protected.',
+  features: [
+    { title: 'Live price & margin', text: 'Costs, contingency, margin/markup, tax, deposit and a discount simulator — know exactly what a price cut does to your profit.' },
+    { title: 'Proposals with photos & options', text: 'Before/after photos, optional upgrades and Good / Better / Best packages, so clients choose a level instead of choosing a competitor.' },
+    { title: 'Secure approval link', text: 'Clients open one link, review, pick options and approve with their name. You see views and approvals as they happen.' },
+    { title: 'Follow-up & rescue', text: 'A 1-3-7-14 day cadence, heat score per quote, objection scripts and a rescue list for viewed-but-quiet proposals.' },
+    { title: 'Price book & templates', text: 'Save your real costs once, reuse them forever. Full proposal templates per job type, with CSV import/export.' },
+    { title: 'Dashboard & goals', text: 'Open pipeline, close rate, money leaks and monthly goals on one screen — start the day knowing exactly who to call.' },
+  ],
+  compareKicker: 'Honest comparison', compareTitle: 'Not another heavy CRM',
+  compareSub: 'Big field-service platforms are built for dispatching fleets. CrushTheQuote is built for one job: closing the quotes you already have.',
+  compareCols: ['', 'CrushTheQuote', 'Typical all-in-one CRM'],
+  compareRows: [
+    ['Focus', 'Closing proposals & protecting margin', 'Scheduling, dispatch, GPS, invoicing…'],
+    ['Setup', 'Minutes, 3 questions', 'Long onboarding, training, migration'],
+    ['Price', 'Friendly beta pricing from US$9.99/mo', 'Often several times more, plus add-ons'],
+    ['Follow-up & rescue', 'Core of the product', 'Locked in higher tiers or add-ons'],
+    ['Learning curve', 'Built for the owner on a phone', 'Built for office teams'],
+  ],
+  pricingKicker: 'Pricing', pricingTitle: 'Friendly pricing while we build with you',
+  pricingSub: 'Beta founding prices in US dollars. No per-message fees, no surprise add-ons for the tools that close jobs.',
+  monthly: 'Monthly', annual: 'Annual', perMonth: '/month', perYear: '/year',
+  mostPopular: 'Most popular',
+  betaNote: 'Beta founding pricing — plans and limits may evolve before public launch. Founding members keep their price while subscribed.',
+  plans: [
+    { name: 'Starter', blurb: 'For solo operators getting organized.', monthly: '9.99', annual: '99', features: ['1 user', 'Clients & projects', 'Cost + margin calculator', 'Proposal link & PDF', 'Approval tracking', 'Basic dashboard'] },
+    { name: 'Pro', blurb: 'For contractors who quote every week.', monthly: '14.99', annual: '149', features: ['Everything in Starter', 'Unlimited quotes (fair use)', 'Price book & templates', 'Photos, options & upgrades', 'View tracking & follow-up cadence', 'Rescue list & closing coach', 'Full metrics & goals'] },
+    { name: 'Business', blurb: 'For small teams that quote together.', monthly: '29.99', annual: '299', features: ['Everything in Pro', 'Up to 5 users & permissions', 'Hide costs/margin from staff', 'Shared price book & clauses', 'Pipeline by owner', 'Reports by service & margin', 'Import / export'] },
+  ],
+  faqKicker: 'FAQ', faqTitle: 'Straight answers',
+  faqs: [
+    { q: 'Does CrushTheQuote bring me leads?', a: 'No — and that is the point. It helps you close more of the opportunities you already have, instead of selling you more leads to lose.' },
+    { q: 'Do I need to replace my CRM or accounting?', a: 'No. CrushTheQuote sits before the job starts: quoting, proposing, following up and getting approval. Keep whatever you use after that.' },
+    { q: 'How do clients receive the proposal?', a: 'By email from our server with a PDF attached and a secure link, or through WhatsApp/SMS from your own phone with the message ready. Clients approve right on the link.' },
+    { q: 'Is follow-up automatic?', a: 'The app tells you who to contact, when, and gives you the message ready to send. You press send — no automatic SMS or WhatsApp charges.' },
+    { q: 'Which languages and currencies?', a: 'English, Português (BR), Español and Français, with USD, BRL, EUR and CAD, configurable taxes and local payment wording.' },
+    { q: 'What does beta mean for pricing?', a: 'You get founding prices while we finish the public launch with real contractors. Prices shown are in US dollars.' },
+  ],
+  finalTitle: 'Your next job is already in your sent folder.',
+  finalSub: 'Create your account, answer three questions, and send your first quote today.',
+  footerTagline: 'Price it. Send it. Close it.',
+  footerNote: 'Built for small contractors. Beta — founding pricing in USD.',
+}
+
+const pt: MarketingCopy = {
+  navFeatures: 'Ferramentas', navHow: 'Como funciona', navPricing: 'Preços', navFaq: 'Perguntas',
+  login: 'Entrar', cta: 'Criar meu primeiro orçamento', language: 'Idioma',
+  badge: 'Feito para pequenos prestadores · Preço de fundador no beta',
+  heroTitle: 'Precifique. Envie.', heroAccent: 'Feche mais propostas.',
+  heroSub: 'O CrushTheQuote é um software de orçamentos para prestadores que transforma os orçamentos que você já fez em trabalho assinado — com margem real, proposta que o cliente abre e follow-up que não escapa. Sem CRM inchado. Sem vender leads. Só fechar.',
+  heroNote: 'Configuração em minutos · Cadastro curto · Cancele quando quiser',
+  heroSecondary: 'Ver como funciona',
+  mockPipeline: 'Pipeline aberto', mockOpen: 'Precisa de ação', mockViewed: 'Viu e não decidiu',
+  mockCloseRate: 'Taxa de fechamento', mockProposal: 'Proposta de reforma de cozinha', mockApproved: 'Aprovada',
+  mockMargin: 'Margem bruta protegida', mockFollow: 'Follow-up para hoje',
+  painKicker: 'O vazamento', painTitle: 'Você faz a parte difícil. Depois o orçamento fica em silêncio.',
+  pains: [
+    { title: 'Enviado e esquecido', text: 'O orçamento sai, a rotina aperta e ninguém faz follow-up. O cliente contrata quem ligou de volta.' },
+    { title: 'Preço no achismo', text: 'Materiais, mão de obra, contingência e margem chutados de cabeça — o lucro vaza antes da obra começar.' },
+    { title: 'Um PDF que ninguém lê', text: 'Um documento simples com um número só não dá motivo para dizer sim: sem fotos, sem opções, sem aprovação fácil.' },
+  ],
+  howKicker: 'Como funciona', howTitle: 'Do primeiro orçamento ao trabalho assinado em três passos',
+  steps: [
+    { title: 'Precifique vendo sua margem', text: 'Lance materiais, mão de obra e outros custos. Contingência, margem ou markup, imposto e entrada calculados ao vivo — você vê o lucro antes de enviar.' },
+    { title: 'Envie uma proposta que vale abrir', text: 'Fotos, escopo claro, opções Essencial / Recomendado / Premium e condições de pagamento, por e-mail com link seguro e PDF. WhatsApp e SMS abrem prontos no seu celular.' },
+    { title: 'Faça follow-up até fechar', text: 'Veja quem visualizou, quem sumiu e quem precisa de um empurrão. Mensagens prontas e lista de resgate transformam “talvez” em trabalho fechado.' },
+  ],
+  featuresKicker: 'Ferramentas que se pagam', featuresTitle: 'Tudo que uma equipe pequena precisa para fechar. Nada além disso.',
+  featuresSub: 'Cada ferramenta existe por um motivo: mais trabalhos assinados, menos tempo orçando, margem protegida.',
+  features: [
+    { title: 'Preço e margem ao vivo', text: 'Custos, contingência, margem/markup, imposto, entrada e simulador de desconto — saiba exatamente o que um desconto faz com seu lucro.' },
+    { title: 'Propostas com fotos e opções', text: 'Fotos de antes/depois, upgrades opcionais e pacotes Essencial / Recomendado / Premium, para o cliente escolher um nível em vez de escolher o concorrente.' },
+    { title: 'Link seguro de aprovação', text: 'O cliente abre um link, revisa, escolhe opções e aprova com o nome. Você vê visualizações e aprovações quando acontecem.' },
+    { title: 'Follow-up e resgate', text: 'Cadência de 1-3-7-14 dias, pontuação de calor por orçamento, roteiros para objeções e lista de resgate das propostas vistas e paradas.' },
+    { title: 'Tabela de preços e modelos', text: 'Salve seus custos reais uma vez e reutilize para sempre. Modelos completos por tipo de serviço, com importar/exportar CSV.' },
+    { title: 'Dashboard e metas', text: 'Pipeline aberto, taxa de fechamento, vazamentos de dinheiro e metas mensais numa tela — comece o dia sabendo exatamente para quem ligar.' },
+  ],
+  compareKicker: 'Comparação honesta', compareTitle: 'Não é outro CRM pesado',
+  compareSub: 'Plataformas grandes são feitas para despachar frotas. O CrushTheQuote é feito para uma coisa: fechar os orçamentos que você já tem.',
+  compareCols: ['', 'CrushTheQuote', 'CRM tudo-em-um típico'],
+  compareRows: [
+    ['Foco', 'Fechar propostas e proteger margem', 'Agenda, despacho, GPS, faturamento…'],
+    ['Configuração', 'Minutos, 3 perguntas', 'Onboarding longo, treinamento, migração'],
+    ['Preço', 'Preço camarada de beta a partir de US$ 9,99/mês', 'Muitas vezes bem mais caro, mais adicionais'],
+    ['Follow-up e resgate', 'Coração do produto', 'Preso em planos altos ou adicionais'],
+    ['Curva de aprendizado', 'Feito para o dono no celular', 'Feito para equipes de escritório'],
+  ],
+  pricingKicker: 'Preços', pricingTitle: 'Preço camarada enquanto construímos com você',
+  pricingSub: 'Preços de fundador no beta, em dólares americanos. Sem taxa por mensagem, sem adicional surpresa nas ferramentas que fecham trabalho.',
+  monthly: 'Mensal', annual: 'Anual', perMonth: '/mês', perYear: '/ano',
+  mostPopular: 'Mais popular',
+  betaNote: 'Preços de fundador no beta — planos e limites podem evoluir antes do lançamento público. Fundadores mantêm o preço enquanto assinarem.',
+  plans: [
+    { name: 'Starter', blurb: 'Para quem trabalha sozinho e quer se organizar.', monthly: '9.99', annual: '99', features: ['1 usuário', 'Clientes e projetos', 'Calculadora de custo + margem', 'Link da proposta e PDF', 'Acompanhamento de aprovação', 'Dashboard básico'] },
+    { name: 'Pro', blurb: 'Para quem faz orçamento toda semana.', monthly: '14.99', annual: '149', features: ['Tudo do Starter', 'Orçamentos ilimitados (uso justo)', 'Tabela de preços e modelos', 'Fotos, opções e upgrades', 'Visualização e cadência de follow-up', 'Lista de resgate e coach de fechamento', 'Métricas completas e metas'] },
+    { name: 'Business', blurb: 'Para equipes pequenas que orçam juntas.', monthly: '29.99', annual: '299', features: ['Tudo do Pro', 'Até 5 usuários e permissões', 'Ocultar custos/margem da equipe', 'Tabela e cláusulas compartilhadas', 'Pipeline por responsável', 'Relatórios por serviço e margem', 'Importar / exportar'] },
+  ],
+  faqKicker: 'Perguntas frequentes', faqTitle: 'Respostas diretas',
+  faqs: [
+    { q: 'O CrushTheQuote traz leads para mim?', a: 'Não — e esse é o ponto. Ele ajuda você a fechar mais das oportunidades que já tem, em vez de vender mais leads para perder.' },
+    { q: 'Preciso trocar meu CRM ou contabilidade?', a: 'Não. O CrushTheQuote atua antes da obra começar: orçar, propor, fazer follow-up e conseguir aprovação. Mantenha o que você já usa depois disso.' },
+    { q: 'Como o cliente recebe a proposta?', a: 'Por e-mail do nosso servidor com PDF anexado e link seguro, ou por WhatsApp/SMS do seu celular com a mensagem pronta. O cliente aprova direto no link.' },
+    { q: 'O follow-up é automático?', a: 'O app mostra quem contatar, quando, e entrega a mensagem pronta. Você aperta enviar — sem custo de SMS ou WhatsApp automático.' },
+    { q: 'Quais idiomas e moedas?', a: 'English, Português (BR), Español e Français, com USD, BRL, EUR e CAD, impostos configuráveis e textos de pagamento locais.' },
+    { q: 'O que o beta significa para o preço?', a: 'Você garante preço de fundador enquanto terminamos o lançamento público com prestadores reais. Preços exibidos em dólares americanos.' },
+  ],
+  finalTitle: 'Seu próximo trabalho já está na sua caixa de enviados.',
+  finalSub: 'Crie sua conta, responda três perguntas e envie seu primeiro orçamento hoje.',
+  footerTagline: 'Precifique. Envie. Feche.',
+  footerNote: 'Feito para pequenos prestadores. Beta — preços de fundador em USD.',
+}
+
+const es: MarketingCopy = {
+  navFeatures: 'Herramientas', navHow: 'Cómo funciona', navPricing: 'Precios', navFaq: 'Preguntas',
+  login: 'Iniciar sesión', cta: 'Crear mi primer presupuesto', language: 'Idioma',
+  badge: 'Hecho para pequeños contratistas · Precio fundador en beta',
+  heroTitle: 'Pon el precio. Envíalo.', heroAccent: 'Cierra más propuestas.',
+  heroSub: 'CrushTheQuote es un software de presupuestos para contratistas que convierte los presupuestos que ya hiciste en trabajo firmado — con margen real, una propuesta que el cliente abre y seguimiento que no se escapa. Sin CRM pesado. Sin vender leads. Solo cerrar.',
+  heroNote: 'Configuración en minutos · Registro corto · Cancela cuando quieras',
+  heroSecondary: 'Ver cómo funciona',
+  mockPipeline: 'Pipeline abierto', mockOpen: 'Necesita acción', mockViewed: 'Visto, sin decidir',
+  mockCloseRate: 'Tasa de cierre', mockProposal: 'Propuesta de reforma de cocina', mockApproved: 'Aprobada',
+  mockMargin: 'Margen bruto protegido', mockFollow: 'Seguimiento para hoy',
+  painKicker: 'La fuga', painTitle: 'Haces la parte difícil. Luego el presupuesto queda en silencio.',
+  pains: [
+    { title: 'Enviado y olvidado', text: 'El presupuesto sale, la rutina aprieta y nadie hace seguimiento. El cliente contrata a quien devolvió la llamada.' },
+    { title: 'Precio a ojo', text: 'Materiales, mano de obra, contingencia y margen estimados de memoria: la ganancia se fuga antes de empezar la obra.' },
+    { title: 'Un PDF que nadie lee', text: 'Un documento simple con un solo número no da razones para decir sí: sin fotos, sin opciones, sin aprobación fácil.' },
+  ],
+  howKicker: 'Cómo funciona', howTitle: 'Del primer presupuesto al trabajo firmado en tres pasos',
+  steps: [
+    { title: 'Pon el precio viendo tu margen', text: 'Carga materiales, mano de obra y otros costos. Contingencia, margen o markup, impuestos y anticipo calculados en vivo: ves la ganancia antes de enviar.' },
+    { title: 'Envía una propuesta que vale la pena abrir', text: 'Fotos, alcance claro, opciones Esencial / Recomendado / Premium y condiciones de pago, por email con enlace seguro y PDF. WhatsApp y SMS se abren listos en tu teléfono.' },
+    { title: 'Haz seguimiento hasta cerrar', text: 'Mira quién lo vio, quién desapareció y quién necesita un empujón. Mensajes listos y lista de rescate convierten el “quizás” en trabajo cerrado.' },
+  ],
+  featuresKicker: 'Herramientas que se pagan solas', featuresTitle: 'Todo lo que un equipo pequeño necesita para cerrar. Nada más.',
+  featuresSub: 'Cada herramienta existe por una razón: más trabajos firmados, menos tiempo presupuestando, margen protegido.',
+  features: [
+    { title: 'Precio y margen en vivo', text: 'Costos, contingencia, margen/markup, impuestos, anticipo y simulador de descuento: sabe exactamente qué hace un descuento con tu ganancia.' },
+    { title: 'Propuestas con fotos y opciones', text: 'Fotos de antes/después, mejoras opcionales y paquetes Esencial / Recomendado / Premium, para que el cliente elija un nivel en vez de elegir a la competencia.' },
+    { title: 'Enlace seguro de aprobación', text: 'El cliente abre un enlace, revisa, elige opciones y aprueba con su nombre. Tú ves las vistas y aprobaciones cuando ocurren.' },
+    { title: 'Seguimiento y rescate', text: 'Cadencia de 1-3-7-14 días, puntuación de interés por presupuesto, guiones para objeciones y lista de rescate de propuestas vistas y paradas.' },
+    { title: 'Lista de precios y plantillas', text: 'Guarda tus costos reales una vez y reutilízalos siempre. Plantillas completas por tipo de trabajo, con importar/exportar CSV.' },
+    { title: 'Panel y metas', text: 'Pipeline abierto, tasa de cierre, fugas de dinero y metas mensuales en una pantalla: empieza el día sabiendo exactamente a quién llamar.' },
+  ],
+  compareKicker: 'Comparación honesta', compareTitle: 'No es otro CRM pesado',
+  compareSub: 'Las plataformas grandes están hechas para despachar flotas. CrushTheQuote está hecho para una cosa: cerrar los presupuestos que ya tienes.',
+  compareCols: ['', 'CrushTheQuote', 'CRM todo-en-uno típico'],
+  compareRows: [
+    ['Enfoque', 'Cerrar propuestas y proteger el margen', 'Agenda, despacho, GPS, facturación…'],
+    ['Configuración', 'Minutos, 3 preguntas', 'Onboarding largo, formación, migración'],
+    ['Precio', 'Precio amable de beta desde US$9.99/mes', 'A menudo mucho más, más extras'],
+    ['Seguimiento y rescate', 'El corazón del producto', 'Bloqueado en planes altos o extras'],
+    ['Curva de aprendizaje', 'Hecho para el dueño en el teléfono', 'Hecho para equipos de oficina'],
+  ],
+  pricingKicker: 'Precios', pricingTitle: 'Precio amable mientras construimos contigo',
+  pricingSub: 'Precios fundador en beta, en dólares estadounidenses. Sin costo por mensaje, sin extras sorpresa en las herramientas que cierran trabajos.',
+  monthly: 'Mensual', annual: 'Anual', perMonth: '/mes', perYear: '/año',
+  mostPopular: 'El más popular',
+  betaNote: 'Precios fundador en beta: los planes y límites pueden evolucionar antes del lanzamiento público. Los fundadores mantienen su precio mientras estén suscritos.',
+  plans: [
+    { name: 'Starter', blurb: 'Para quien trabaja solo y quiere organizarse.', monthly: '9.99', annual: '99', features: ['1 usuario', 'Clientes y proyectos', 'Calculadora de costo + margen', 'Enlace de propuesta y PDF', 'Seguimiento de aprobación', 'Panel básico'] },
+    { name: 'Pro', blurb: 'Para quien presupuesta cada semana.', monthly: '14.99', annual: '149', features: ['Todo lo de Starter', 'Presupuestos ilimitados (uso justo)', 'Lista de precios y plantillas', 'Fotos, opciones y mejoras', 'Vistas y cadencia de seguimiento', 'Lista de rescate y coach de cierre', 'Métricas completas y metas'] },
+    { name: 'Business', blurb: 'Para equipos pequeños que presupuestan juntos.', monthly: '29.99', annual: '299', features: ['Todo lo de Pro', 'Hasta 5 usuarios y permisos', 'Ocultar costos/margen al equipo', 'Lista y cláusulas compartidas', 'Pipeline por responsable', 'Informes por servicio y margen', 'Importar / exportar'] },
+  ],
+  faqKicker: 'Preguntas frecuentes', faqTitle: 'Respuestas directas',
+  faqs: [
+    { q: '¿CrushTheQuote me trae leads?', a: 'No, y ese es el punto. Te ayuda a cerrar más de las oportunidades que ya tienes, en vez de venderte más leads para perder.' },
+    { q: '¿Necesito cambiar mi CRM o contabilidad?', a: 'No. CrushTheQuote actúa antes de que empiece la obra: presupuestar, proponer, hacer seguimiento y lograr la aprobación. Mantén lo que ya usas después.' },
+    { q: '¿Cómo recibe el cliente la propuesta?', a: 'Por email desde nuestro servidor con PDF adjunto y enlace seguro, o por WhatsApp/SMS desde tu teléfono con el mensaje listo. El cliente aprueba en el enlace.' },
+    { q: '¿El seguimiento es automático?', a: 'La app te dice a quién contactar, cuándo, y te da el mensaje listo. Tú presionas enviar: sin costo de SMS o WhatsApp automático.' },
+    { q: '¿Qué idiomas y monedas?', a: 'English, Português (BR), Español y Français, con USD, BRL, EUR y CAD, impuestos configurables y textos de pago locales.' },
+    { q: '¿Qué significa beta para el precio?', a: 'Aseguras precio fundador mientras terminamos el lanzamiento público con contratistas reales. Precios mostrados en dólares estadounidenses.' },
+  ],
+  finalTitle: 'Tu próximo trabajo ya está en tu carpeta de enviados.',
+  finalSub: 'Crea tu cuenta, responde tres preguntas y envía tu primer presupuesto hoy.',
+  footerTagline: 'Pon el precio. Envíalo. Ciérralo.',
+  footerNote: 'Hecho para pequeños contratistas. Beta: precios fundador en USD.',
+}
+
+const fr: MarketingCopy = {
+  navFeatures: 'Outils', navHow: 'Comment ça marche', navPricing: 'Tarifs', navFaq: 'Questions',
+  login: 'Se connecter', cta: 'Créer mon premier devis', language: 'Langue',
+  badge: 'Conçu pour les petits entrepreneurs · Tarif fondateur en bêta',
+  heroTitle: 'Chiffrez. Envoyez.', heroAccent: 'Signez plus de devis.',
+  heroSub: 'CrushTheQuote est un logiciel de devis pour artisans et entrepreneurs qui transforme les devis que vous avez déjà faits en chantiers signés — avec une vraie marge, une proposition que le client ouvre et des relances qui ne tombent jamais. Pas de CRM lourd. Pas de vente de leads. Juste signer.',
+  heroNote: 'Installation en minutes · Inscription courte · Annulez à tout moment',
+  heroSecondary: 'Voir comment ça marche',
+  mockPipeline: 'Pipeline ouvert', mockOpen: 'À traiter', mockViewed: 'Vu, pas décidé',
+  mockCloseRate: 'Taux de signature', mockProposal: 'Proposition de rénovation de cuisine', mockApproved: 'Approuvée',
+  mockMargin: 'Marge brute protégée', mockFollow: 'Relance prévue aujourd’hui',
+  painKicker: 'La fuite', painTitle: 'Vous faites la partie difficile. Puis le devis reste sans réponse.',
+  pains: [
+    { title: 'Envoyé et oublié', text: 'Le devis part, le quotidien reprend, et personne ne relance. Le client embauche celui qui a rappelé.' },
+    { title: 'Prix au feeling', text: 'Matériaux, main-d’œuvre, imprévus et marge estimés de tête : le profit fuit avant même le début du chantier.' },
+    { title: 'Un PDF que personne ne lit', text: 'Un document simple avec un seul chiffre ne donne aucune raison de dire oui : pas de photos, pas d’options, pas d’approbation facile.' },
+  ],
+  howKicker: 'Comment ça marche', howTitle: 'Du premier devis au chantier signé en trois étapes',
+  steps: [
+    { title: 'Chiffrez en voyant votre marge', text: 'Ajoutez matériaux, main-d’œuvre et autres coûts. Imprévus, marge ou markup, taxes et acompte calculés en direct : vous voyez le profit avant d’envoyer.' },
+    { title: 'Envoyez une proposition qui donne envie d’ouvrir', text: 'Photos, périmètre clair, options Essentiel / Recommandé / Premium et conditions de paiement, par courriel avec lien sécurisé et PDF. WhatsApp et SMS s’ouvrent prêts sur votre téléphone.' },
+    { title: 'Relancez jusqu’à la signature', text: 'Voyez qui a consulté, qui a disparu et qui a besoin d’un coup de pouce. Messages prêts et liste de sauvetage transforment le « peut-être » en chantier signé.' },
+  ],
+  featuresKicker: 'Des outils qui se remboursent', featuresTitle: 'Tout ce qu’une petite équipe doit avoir pour signer. Rien de plus.',
+  featuresSub: 'Chaque outil existe pour une raison : plus de chantiers signés, moins de temps à chiffrer, marge protégée.',
+  features: [
+    { title: 'Prix et marge en direct', text: 'Coûts, imprévus, marge/markup, taxes, acompte et simulateur de rabais : sachez exactement ce qu’un rabais fait à votre profit.' },
+    { title: 'Propositions avec photos et options', text: 'Photos avant/après, améliorations optionnelles et forfaits Essentiel / Recommandé / Premium, pour que le client choisisse un niveau plutôt qu’un concurrent.' },
+    { title: 'Lien d’approbation sécurisé', text: 'Le client ouvre un lien, révise, choisit ses options et approuve avec son nom. Vous voyez les consultations et approbations en temps réel.' },
+    { title: 'Relances et sauvetage', text: 'Cadence de 1-3-7-14 jours, score d’intérêt par devis, scripts d’objections et liste de sauvetage des propositions vues mais en attente.' },
+    { title: 'Liste de prix et modèles', text: 'Enregistrez vos vrais coûts une fois, réutilisez-les pour toujours. Modèles complets par type de chantier, avec import/export CSV.' },
+    { title: 'Tableau de bord et objectifs', text: 'Pipeline ouvert, taux de signature, fuites d’argent et objectifs mensuels sur un écran : commencez la journée en sachant exactement qui appeler.' },
+  ],
+  compareKicker: 'Comparaison honnête', compareTitle: 'Pas un autre CRM lourd',
+  compareSub: 'Les grandes plateformes sont faites pour dispatcher des flottes. CrushTheQuote est fait pour une chose : signer les devis que vous avez déjà.',
+  compareCols: ['', 'CrushTheQuote', 'CRM tout-en-un typique'],
+  compareRows: [
+    ['Objectif', 'Signer des propositions et protéger la marge', 'Horaire, dispatch, GPS, facturation…'],
+    ['Installation', 'Minutes, 3 questions', 'Long onboarding, formation, migration'],
+    ['Prix', 'Tarif bêta abordable dès 9,99 $ US/mois', 'Souvent beaucoup plus, plus les extras'],
+    ['Relances et sauvetage', 'Au cœur du produit', 'Réservés aux forfaits élevés ou en extra'],
+    ['Apprentissage', 'Conçu pour le patron sur son téléphone', 'Conçu pour les équipes de bureau'],
+  ],
+  pricingKicker: 'Tarifs', pricingTitle: 'Un prix abordable pendant qu’on construit avec vous',
+  pricingSub: 'Tarifs fondateurs en bêta, en dollars américains. Aucun frais par message, aucun extra surprise sur les outils qui signent des chantiers.',
+  monthly: 'Mensuel', annual: 'Annuel', perMonth: '/mois', perYear: '/an',
+  mostPopular: 'Le plus populaire',
+  betaNote: 'Tarifs fondateurs en bêta : les forfaits et limites peuvent évoluer avant le lancement public. Les fondateurs gardent leur prix tant qu’ils sont abonnés.',
+  plans: [
+    { name: 'Starter', blurb: 'Pour les travailleurs autonomes qui s’organisent.', monthly: '9.99', annual: '99', features: ['1 utilisateur', 'Clients et projets', 'Calculateur coût + marge', 'Lien de proposition et PDF', 'Suivi d’approbation', 'Tableau de bord de base'] },
+    { name: 'Pro', blurb: 'Pour ceux qui chiffrent chaque semaine.', monthly: '14.99', annual: '149', features: ['Tout Starter', 'Devis illimités (usage équitable)', 'Liste de prix et modèles', 'Photos, options et améliorations', 'Consultations et cadence de relance', 'Liste de sauvetage et coach de signature', 'Métriques complètes et objectifs'] },
+    { name: 'Business', blurb: 'Pour les petites équipes qui chiffrent ensemble.', monthly: '29.99', annual: '299', features: ['Tout Pro', 'Jusqu’à 5 utilisateurs et permissions', 'Masquer coûts/marge à l’équipe', 'Liste et clauses partagées', 'Pipeline par responsable', 'Rapports par service et marge', 'Import / export'] },
+  ],
+  faqKicker: 'Questions fréquentes', faqTitle: 'Des réponses directes',
+  faqs: [
+    { q: 'CrushTheQuote m’apporte-t-il des leads ?', a: 'Non, et c’est le but. Il vous aide à signer plus des occasions que vous avez déjà, au lieu de vous vendre plus de leads à perdre.' },
+    { q: 'Dois-je changer mon CRM ou ma comptabilité ?', a: 'Non. CrushTheQuote agit avant le chantier : chiffrer, proposer, relancer et obtenir l’approbation. Gardez ce que vous utilisez ensuite.' },
+    { q: 'Comment le client reçoit-il la proposition ?', a: 'Par courriel depuis notre serveur avec PDF joint et lien sécurisé, ou par WhatsApp/SMS depuis votre téléphone avec le message prêt. Le client approuve sur le lien.' },
+    { q: 'Les relances sont-elles automatiques ?', a: 'L’app vous dit qui contacter, quand, et vous donne le message prêt. Vous appuyez sur envoyer : aucun frais de SMS ou WhatsApp automatique.' },
+    { q: 'Quelles langues et devises ?', a: 'English, Português (BR), Español et Français, avec USD, BRL, EUR et CAD, taxes configurables et textes de paiement locaux.' },
+    { q: 'Que signifie bêta pour le prix ?', a: 'Vous bloquez le tarif fondateur pendant qu’on termine le lancement public avec de vrais entrepreneurs. Prix affichés en dollars américains.' },
+  ],
+  finalTitle: 'Votre prochain chantier est déjà dans vos courriels envoyés.',
+  finalSub: 'Créez votre compte, répondez à trois questions et envoyez votre premier devis aujourd’hui.',
+  footerTagline: 'Chiffrez. Envoyez. Signez.',
+  footerNote: 'Conçu pour les petits entrepreneurs. Bêta : tarifs fondateurs en USD.',
+}
+
+export const marketingCopy: Record<SiteLocale, MarketingCopy> = {
+  'en-US': en, 'pt-BR': pt, 'es-ES': es, 'fr-FR': fr,
+}

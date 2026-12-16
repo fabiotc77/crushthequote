@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://crushthequote.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
+  </url>
+</urlset>

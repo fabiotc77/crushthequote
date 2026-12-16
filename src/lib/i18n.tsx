@@ -1,15 +1,14 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { Globe2 } from 'lucide-react'
-import { esES, frCA, frFR } from './translations'
+import { esES, frFR } from './translations'
 
-export type SupportedLocale = 'en-US' | 'pt-BR' | 'es-ES' | 'fr-FR' | 'fr-CA'
+export type SupportedLocale = 'en-US' | 'pt-BR' | 'es-ES' | 'fr-FR'
 export type Translator = (text: string, vars?: Record<string, string | number>) => string
 
 export function normalizeLocale(locale?: string): SupportedLocale {
   const value = locale?.toLowerCase() ?? ''
   if (value.startsWith('pt')) return 'pt-BR'
   if (value.startsWith('es')) return 'es-ES'
-  if (value.startsWith('fr-ca') || value === 'fr_ca') return 'fr-CA'
   if (value.startsWith('fr')) return 'fr-FR'
   return 'en-US'
 }
@@ -34,11 +33,23 @@ export function regionForLocale(locale: SupportedLocale) {
       return { country: 'ES', currency: 'EUR' }
     case 'fr-FR':
       return { country: 'FR', currency: 'EUR' }
-    case 'fr-CA':
-      return { country: 'CA', currency: 'CAD' }
     default:
       return { country: 'US', currency: 'USD' }
   }
+}
+
+/** Region suggested by the device tag itself, so fr-CA/en-CA still suggest Canada/CAD with the single French. */
+export function detectDeviceRegion(): { country: string; currency: string } | null {
+  const languages =
+    typeof navigator === 'undefined'
+      ? []
+      : [...(navigator.languages ?? []), navigator.language].filter(Boolean)
+  for (const language of languages) {
+    const value = language.toLowerCase()
+    if (/^(en|fr)-ca($|-)/.test(value)) return { country: 'CA', currency: 'CAD' }
+    if (/^(en|pt|es|fr)(-|$)/.test(value)) return null
+  }
+  return null
 }
 
 const ptBR: Record<string, string> = {
@@ -468,8 +479,7 @@ const ptBR: Record<string, string> = {
   Spain: 'Espanha',
   France: 'França',
   'Español': 'Español',
-  'Français (France)': 'Français (France)',
-  'Français (Québec)': 'Français (Québec)',
+  'Français (France)': 'Français',
   'Taxes in proposals': 'Impostos nas propostas',
   'Include taxes': 'Incluir impostos',
   'Do not include taxes': 'Não incluir impostos',
@@ -897,9 +907,7 @@ export function createTranslator(locale: SupportedLocale): Translator {
           ? esES
           : locale === 'fr-FR'
             ? frFR
-            : locale === 'fr-CA'
-              ? frCA
-              : undefined
+            : undefined
     let translated = dictionary?.[text] ?? text
     if (vars) {
       for (const [key, value] of Object.entries(vars)) {
@@ -960,8 +968,7 @@ export function LanguageSwitcher({
         <option value="en-US">English</option>
         <option value="pt-BR">Português (BR)</option>
         <option value="es-ES">Español</option>
-        <option value="fr-FR">Français (France)</option>
-        <option value="fr-CA">Français (Québec)</option>
+        <option value="fr-FR">Français</option>
       </select>
     </label>
   )

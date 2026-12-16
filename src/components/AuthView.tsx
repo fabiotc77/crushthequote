@@ -6,7 +6,7 @@ export function AuthView() {
   const { t } = useI18n()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [mode, setMode] = useState<'signin' | 'signup' | 'reset' | 'forgotEmail'>('signup')
+  const [mode, setMode] = useState<'signin' | 'signup' | 'reset' | 'forgotEmail'>(() => new URLSearchParams(window.location.search).get('mode') === 'signin' ? 'signin' : 'signup')
   const [phone, setPhone] = useState('')
   const [username, setUsername] = useState('')
   const [message, setMessage] = useState('')
