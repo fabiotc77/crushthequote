@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { MarketingSite } from './MarketingSite'
 
+function chooseLanguage(label: RegExp, optionName: RegExp) {
+  fireEvent.click(screen.getByRole('button', { name: label }))
+  fireEvent.click(screen.getByRole('option', { name: optionName }))
+}
+
 describe('marketing website', () => {
   afterEach(() => cleanup())
 
@@ -21,10 +26,16 @@ describe('marketing website', () => {
     for (const cta of ctas) expect(cta.getAttribute('href')).toBe('https://app.crushthequote.com/login')
     expect(screen.getAllByRole('link', { name: /Log in/i })[0].getAttribute('href'))
       .toBe('https://app.crushthequote.com/login?mode=signin')
-    const language = screen.getByLabelText(/Language/i) as HTMLSelectElement
-    expect(Array.from(language.options).map((option) => option.text)).toEqual([
-      'US', 'PT', 'ES', 'FR',
+    const language = screen.getByRole('button', { name: /Language: EN English/i })
+    expect(language.textContent).toContain('EN')
+    expect(language.querySelector('svg.country-flag')).toBeTruthy()
+    fireEvent.click(language)
+    expect(screen.getAllByRole('option').map((option) => option.getAttribute('aria-label'))).toEqual([
+      'EN English', 'PT Português', 'ES Español', 'FR Français',
     ])
+    for (const option of screen.getAllByRole('option')) {
+      expect(option.querySelector('svg.country-flag')).toBeTruthy()
+    }
   })
 
   it('toggles monthly/annual pricing without converting currency', () => {
@@ -36,12 +47,12 @@ describe('marketing website', () => {
 
   it('translates the whole page when switching language', () => {
     render(<MarketingSite />)
-    fireEvent.change(screen.getByLabelText(/Language/i), { target: { value: 'pt-BR' } })
+    chooseLanguage(/Language: EN English/i, /PT Português/i)
     expect(screen.getByRole('heading', { level: 1, name: /Feche mais propostas/i })).toBeTruthy()
     expect(screen.getAllByRole('link', { name: /Criar meu primeiro orçamento/i }).length).toBeGreaterThan(1)
     expect(document.title).toMatch(/Software de orçamentos para prestadores/i)
     expect(window.location.pathname).toBe('/pt-br/')
-    fireEvent.change(screen.getByLabelText(/Idioma/i), { target: { value: 'fr-FR' } })
+    chooseLanguage(/Idioma: PT Português/i, /FR Français/i)
     expect(screen.getByRole('heading', { level: 1, name: /Signez plus de devis/i })).toBeTruthy()
   })
 
@@ -59,7 +70,7 @@ describe('marketing website', () => {
     expect(screen.getByText('Lista de resgate e pontuação de calor')).toBeTruthy()
     expect(screen.getByText(/Impostos podem variar/i)).toBeTruthy()
     expect(document.title).toMatch(/Preços do software de orçamentos/i)
-    fireEvent.change(screen.getByLabelText(/Idioma/i), { target: { value: 'fr-FR' } })
+    chooseLanguage(/Idioma: PT Português/i, /FR Français/i)
     expect(window.location.pathname).toBe('/fr/prices/')
     expect(screen.getByRole('heading', { level: 1, name: /Un prix simple/i })).toBeTruthy()
     expect(document.title).toMatch(/Tarifs du logiciel de devis/i)
@@ -69,7 +80,7 @@ describe('marketing website', () => {
     Object.defineProperty(window.navigator, 'language', { value: 'fr-CA', configurable: true })
     Object.defineProperty(window.navigator, 'languages', { value: ['fr-CA'], configurable: true })
     render(<MarketingSite />)
-    expect((screen.getByLabelText(/Langue/i) as HTMLSelectElement).value).toBe('fr-FR')
+    expect(screen.getByRole('button', { name: /Langue: FR Français/i }).textContent).toContain('FR')
     expect(screen.getByRole('heading', { level: 1, name: /Signez plus de devis/i })).toBeTruthy()
   })
 })

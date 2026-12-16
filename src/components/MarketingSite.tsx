@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import {
   ArrowRight, BadgeCheck, BellRing, Calculator, Check, ClipboardList,
-  Globe2, Images, LayoutDashboard, Link2, Minus, ShieldCheck, X,
+  ChevronDown, Images, LayoutDashboard, Link2, Minus, ShieldCheck, X,
 } from 'lucide-react'
 import { Logo } from './shared'
+import { CountryFlag } from './CountryFlag'
+import type { PhoneCountryCode } from '../lib/phone'
 import { appAuthUrl, isPricingPath, LOCALE_PATHS, PRICING_PATHS } from '../lib/siteRouting'
 import { detectSiteLocale, marketingCopy, pricingCopy, type PricingCell, type SiteLocale } from './marketingContent'
 import './marketing.css'
@@ -21,6 +23,124 @@ const pricingSeoMeta: Record<SiteLocale, { title: string; description: string; o
   'pt-BR': { title: 'Preços do software de orçamentos | CrushTheQuote', description: 'Compare Starter, Pro e Business do CrushTheQuote a partir de US$ 9,99/mês: propostas, follow-up, resgate, modelos e ferramentas para equipes pequenas.', ogLocale: 'pt_BR' },
   'es-ES': { title: 'Precios del software de presupuestos | CrushTheQuote', description: 'Compara Starter, Pro y Business de CrushTheQuote desde US$9.99/mes: propuestas, seguimiento, rescate, plantillas y herramientas para equipos pequeños.', ogLocale: 'es_ES' },
   'fr-FR': { title: 'Tarifs du logiciel de devis | CrushTheQuote', description: 'Comparez Starter, Pro et Business de CrushTheQuote dès 9,99 $ US/mois : propositions, relances, sauvetage, modèles et outils pour petites équipes.', ogLocale: 'fr_FR' },
+}
+
+const languageOptions: Array<{ locale: SiteLocale; code: string; flag: PhoneCountryCode; name: string }> = [
+  { locale: 'en-US', code: 'EN', flag: 'US', name: 'English' },
+  { locale: 'pt-BR', code: 'PT', flag: 'BR', name: 'Português' },
+  { locale: 'es-ES', code: 'ES', flag: 'ES', name: 'Español' },
+  { locale: 'fr-FR', code: 'FR', flag: 'FR', name: 'Français' },
+]
+
+function LanguagePicker({ locale, label, onChange }: { locale: SiteLocale; label: string; onChange: (next: SiteLocale) => void }) {
+  const [open, setOpen] = useState(false)
+  const selectedIndex = languageOptions.findIndex((option) => option.locale === locale)
+  const [highlighted, setHighlighted] = useState(selectedIndex)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const listboxId = useId()
+  const selected = languageOptions[selectedIndex] ?? languageOptions[0]
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [open])
+
+  const openMenu = (index = selectedIndex) => {
+    setHighlighted(index)
+    setOpen(true)
+    window.requestAnimationFrame(() => optionRefs.current[index]?.focus())
+  }
+
+  const choose = (next: SiteLocale) => {
+    setOpen(false)
+    onChange(next)
+    buttonRef.current?.focus()
+  }
+
+  const onButtonKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      openMenu(selectedIndex)
+    }
+  }
+
+  const onOptionKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      const next = Math.min(languageOptions.length - 1, index + 1)
+      setHighlighted(next)
+      optionRefs.current[next]?.focus()
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      const next = Math.max(0, index - 1)
+      setHighlighted(next)
+      optionRefs.current[next]?.focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      setHighlighted(0)
+      optionRefs.current[0]?.focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      const next = languageOptions.length - 1
+      setHighlighted(next)
+      optionRefs.current[next]?.focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      setOpen(false)
+      buttonRef.current?.focus()
+    } else if (event.key === 'Tab') {
+      setOpen(false)
+    }
+  }
+
+  return (
+    <div className="mkt-lang" ref={rootRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="mkt-lang-button"
+        aria-label={`${label}: ${selected.code} ${selected.name}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        onKeyDown={onButtonKeyDown}
+      >
+        <CountryFlag code={selected.flag} />
+        <span>{selected.code}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="mkt-lang-menu" id={listboxId} role="listbox" aria-label={label}>
+          {languageOptions.map((option, index) => (
+            <button
+              key={option.locale}
+              ref={(node) => { optionRefs.current[index] = node }}
+              type="button"
+              role="option"
+              aria-selected={option.locale === locale}
+              aria-label={`${option.code} ${option.name}`}
+              className={`mkt-lang-option${index === highlighted ? ' is-highlighted' : ''}`}
+              onMouseEnter={() => setHighlighted(index)}
+              onClick={() => choose(option.locale)}
+              onKeyDown={(event) => onOptionKeyDown(event, index)}
+            >
+              <CountryFlag code={option.flag} />
+              <span className="mkt-lang-code">{option.code}</span>
+              <span className="mkt-lang-name">{option.name}</span>
+              {option.locale === locale ? <Check size={15} aria-hidden="true" /> : <span className="mkt-lang-check" />}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
 }
 
 function setMeta(selector: string, attr: string, value: string) {
@@ -127,16 +247,7 @@ export function MarketingSite() {
         <div className="mkt-header-actions">
           <a className="mkt-login" href={loginUrl}>{copy.login}</a>
           <a className="primary-button mkt-cta-small" href={signupUrl}>{copy.cta}</a>
-          <label className="mkt-lang">
-            <Globe2 size={16} aria-hidden="true" />
-            <span className="sr-only">{copy.language}</span>
-            <select aria-label={copy.language} value={locale} onChange={(e) => changeLocale(e.target.value as SiteLocale)}>
-              <option value="en-US">US</option>
-              <option value="pt-BR">PT</option>
-              <option value="es-ES">ES</option>
-              <option value="fr-FR">FR</option>
-            </select>
-          </label>
+          <LanguagePicker locale={locale} label={copy.language} onChange={changeLocale} />
         </div>
       </header>
 
