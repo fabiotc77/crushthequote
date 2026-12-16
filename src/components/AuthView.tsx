@@ -225,7 +225,7 @@ export function AuthView() {
         <form className="auth-form" onSubmit={(event) => void submit(event)}>
           {mode === 'forgotEmail' ? (
             <AuthField label={t('Mobile phone')}>
-              <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} placeholder="512 555 0148" />
+              <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} />
             </AuthField>
           ) : (
             <AuthField label={t('Email')} icon={<Mail size={18} />}>
@@ -239,7 +239,7 @@ export function AuthView() {
                 <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
               </AuthField>
               <AuthField label={t('Mobile phone')}>
-                <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} placeholder="512 555 0148" />
+                <PhoneInput value={phone} onChange={setPhone} ariaLabel={t('Mobile phone')} />
               </AuthField>
             </>
           ) : null}

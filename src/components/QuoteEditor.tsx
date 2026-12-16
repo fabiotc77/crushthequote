@@ -197,7 +197,7 @@ export function QuoteEditor({
                   <input value={draft.clientName} onChange={(e) => patch({ clientName: e.target.value })} placeholder="Sarah Mitchell" autoFocus />
                 </Field>
                 <Field label={t('Phone')}>
-                  <PhoneInput value={draft.clientPhone} onChange={(clientPhone) => patch({ clientPhone })} defaultCountry={defaultPhoneCountry(undefined, settings.country) as PhoneCountryCode} ariaLabel={t('Phone')} placeholder="(512) 555-0148" />
+                  <PhoneInput value={draft.clientPhone} onChange={(clientPhone) => patch({ clientPhone })} defaultCountry={defaultPhoneCountry(undefined, settings.country) as PhoneCountryCode} ariaLabel={t('Phone')} />
                 </Field>
                 <Field label={t('Email')}>
                   <input type="email" value={draft.clientEmail} onChange={(e) => patch({ clientEmail: e.target.value })} placeholder="client@example.com" />
