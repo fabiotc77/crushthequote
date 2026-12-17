@@ -4,6 +4,7 @@ import type { AppState, CompanySettings } from '../types'
 import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
 import { TwoFactorSettings } from './TwoFactorSettings'
+import { IntegrationsSettings } from './IntegrationsSettings'
 import { PhoneInput } from './PhoneInput'
 import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { isOnlineConfigured, supabase } from '../lib/supabase'
@@ -200,6 +201,7 @@ export function SettingsView({
       </section>
 
       {isOnlineConfigured ? <TwoFactorSettings /> : null}
+      {isOnlineConfigured ? <IntegrationsSettings state={state} /> : null}
       <section className="panel">
         <h2>{t('Account')}</h2>
         <p>{isOnlineConfigured ? t('Online account connected to this workspace.') : t('Online login is not configured yet.')}</p>

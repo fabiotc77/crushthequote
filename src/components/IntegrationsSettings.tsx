@@ -1,0 +1,110 @@
+import { useEffect, useState } from 'react'
+import { KeyRound, Send, Trash2, Webhook } from 'lucide-react'
+import { useI18n } from '../lib/i18n'
+import {
+  addWebhook,
+  canUseIntegrations,
+  createApiKey,
+  dispatchWebhook,
+  listApiKeys,
+  listWebhooks,
+  removeWebhook,
+  revokeApiKey,
+  type ApiKeyRow,
+  type WebhookRow,
+} from '../lib/integrations'
+import type { AppState } from '../types'
+
+export function IntegrationsSettings({ state }: { state: AppState }) {
+  const { t } = useI18n()
+  const [keys, setKeys] = useState<ApiKeyRow[]>([])
+  const [hooks, setHooks] = useState<WebhookRow[]>([])
+  const [newKey, setNewKey] = useState('')
+  const [webhookUrl, setWebhookUrl] = useState('')
+  const [message, setMessage] = useState('')
+  const allowed = canUseIntegrations(state)
+
+  const refresh = () => {
+    void listApiKeys(state).then(setKeys).catch(() => undefined)
+    void listWebhooks(state).then(setHooks).catch(() => undefined)
+  }
+  useEffect(refresh, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!allowed) {
+    return (
+      <section className="panel">
+        <h2>{t('API & Zapier')}</h2>
+        <p>{t('Connect CrushTheQuote to your other tools. Included in the Business plan.')}</p>
+      </section>
+    )
+  }
+
+  return (
+    <section className="panel">
+      <h2>{t('API & Zapier')}</h2>
+      <p>{t('Use an API key to read your quotes from other tools, and a webhook (for example a Zapier Catch Hook) to receive an event when a quote is created, sent or approved.')}</p>
+
+      <div className="inline-actions">
+        <button
+          className="secondary-button"
+          onClick={() => {
+            void createApiKey(state)
+              .then((key) => { setNewKey(key); setMessage(t('Copy your API key now. It will not be shown again.')); refresh() })
+              .catch(() => setMessage(t('Could not create the key. Sign in and try again.')))
+          }}
+        >
+          <KeyRound size={16} /> {t('Create API key')}
+        </button>
+      </div>
+      {newKey ? <p className="fine-print"><code>{newKey}</code></p> : null}
+      {keys.map((key) => (
+        <p key={key.id} className="fine-print">
+          <code>{key.key_prefix}…</code>{' '}
+          <button className="secondary-button" onClick={() => { void revokeApiKey(key.id).then(refresh) }}>
+            <Trash2 size={14} /> {t('Revoke')}
+          </button>
+        </p>
+      ))}
+
+      <div className="inline-actions" style={{ marginTop: 16 }}>
+        <input
+          value={webhookUrl}
+          onChange={(event) => setWebhookUrl(event.target.value)}
+          placeholder="https://hooks.zapier.com/hooks/catch/…"
+          style={{ flex: 1, minWidth: 240 }}
+        />
+        <button
+          className="secondary-button"
+          onClick={() => {
+            const url = webhookUrl.trim()
+            if (!url.startsWith('https://')) { setMessage(t('Paste a valid https webhook URL.')); return }
+            void addWebhook(state, url)
+              .then(() => { setWebhookUrl(''); setMessage(t('Webhook saved.')); refresh() })
+              .catch(() => setMessage(t('Could not save the webhook. Sign in and try again.')))
+          }}
+        >
+          <Webhook size={16} /> {t('Add webhook')}
+        </button>
+        <button
+          className="secondary-button"
+          onClick={() => {
+            void dispatchWebhook('test')
+              .then(({ sent }) => setMessage(sent > 0 ? t('Test event sent.') : t('No webhook saved yet.')))
+              .catch(() => setMessage(t('Test failed. Check the webhook URL.')))
+          }}
+        >
+          <Send size={16} /> {t('Send test event')}
+        </button>
+      </div>
+      {hooks.map((hook) => (
+        <p key={hook.id} className="fine-print">
+          <code>{hook.url}</code>{' '}
+          <button className="secondary-button" onClick={() => { void removeWebhook(hook.id).then(refresh) }}>
+            <Trash2 size={14} /> {t('Remove')}
+          </button>
+        </p>
+      ))}
+      {message ? <p className="fine-print" role="status">{message}</p> : null}
+    </section>
+  )
+}

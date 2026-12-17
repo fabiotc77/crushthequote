@@ -33,6 +33,7 @@ import {
 } from './lib/i18n'
 import { addDays, formatCurrency } from './lib/pricing'
 import { syncQuotesToSupabase } from './lib/quoteSync'
+import { dispatchQuoteStatusWebhooks } from './lib/integrations'
 import { supabase } from './lib/supabase'
 import type { AppState, CompanySettings, PriceTemplate, Quote, QuoteTemplate } from './types'
 
@@ -186,6 +187,7 @@ export default function App() {
     // database. No-op in the local alpha (no env vars / no session).
     const timer = window.setTimeout(() => {
       void syncQuotesToSupabase(state)
+      dispatchQuoteStatusWebhooks(state)
     }, 800)
     return () => window.clearTimeout(timer)
   }, [state])
