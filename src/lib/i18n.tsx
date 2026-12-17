@@ -398,7 +398,6 @@ const ptBR: Record<string, string> = {
   Tax: 'Imposto',
   'Deposit due': 'Entrada devida',
   Balance: 'Saldo',
-  'Optional add-ons': 'Itens opcionais',
   'Costs and profit are private. Clients only see the proposal price.':
     'Custos e lucro são privados. O cliente vê apenas o preço da proposta.',
 
