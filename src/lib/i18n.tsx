@@ -494,7 +494,6 @@ const ptBR: Record<string, string> = {
   'Approve now to reserve the next available start window.':
     'Aprove agora para reservar a próxima janela disponível de início.',
   'Approve proposal': 'Aprovar proposta',
-  'Request changes': 'Pedir alterações',
   Decline: 'Recusar',
   'Clear scope. Clear price. No pressure.': 'Escopo claro. Preço claro. Sem pressão.',
 
