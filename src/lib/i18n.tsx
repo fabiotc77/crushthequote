@@ -53,6 +53,22 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Monthly summary': 'Resumo mensal',
+  'Open, approved and pending': 'Abertos, aprovados e pendentes',
+  'Open proposals': 'Propostas abertas',
+  'Approved this month': 'Aprovados este mês',
+  'Full metrics and goals': 'Métricas completas e metas',
+  'Charts, comparisons and revenue goals unlock on Pro.': 'Gráficos, comparações e metas de receita desbloqueiam no Pro.',
+  'Proposal photos are included in Pro and Business.': 'Fotos na proposta estão incluídas no Pro e no Business.',
+  'Optional add-ons are included in Pro and Business.': 'Opcionais estão incluídos no Pro e no Business.',
+  'Invoice': 'Fatura',
+  'Turn this approved proposal into an invoice with a due date. Record cash, check or Zelle payments here.': 'Transforme esta proposta aprovada em fatura com vencimento. Registre pagamentos em dinheiro, cheque ou Zelle aqui.',
+  'Create invoice': 'Criar fatura',
+  'Due': 'Vencimento',
+  'Paid': 'Pago',
+  'Open': 'Aberta',
+  'Mark paid': 'Marcar pago',
+  'Card and ACH payment straight to your bank arrives with the Stripe connection.': 'Pagamento por cartão e ACH direto no seu banco chega com a conexão Stripe.',
   'Trial': 'Trial',
   'Plan': 'Plano',
   'days left': 'dias restantes',

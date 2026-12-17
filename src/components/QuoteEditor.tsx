@@ -43,6 +43,7 @@ import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { ProposalPhotoManager } from './ProposalPhotos'
 import { paymentPlanForQuote, paymentPreset } from '../lib/paymentOptions'
 import { templateToLineItem } from '../lib/priceBookCsv'
+import { planAtLeast } from '../lib/plan'
 
 const steps = ['Client & project', 'Costs', 'Price & terms', 'Review']
 
@@ -87,6 +88,7 @@ export function QuoteEditor({
   const [discountPercent, setDiscountPercent] = useState(0)
   const [newTemplate, setNewTemplate] = useState({ name: '', category: 'materials' as LineItemCategory, unit: 'lot', unitCost: '', publicDescription: '', internalNotes: '' })
   const totals = useMemo(() => calculateQuoteTotals(draft), [draft])
+  const proFeatures = planAtLeast(settings, 'pro')
   const money = (value: number) =>
     formatCurrency(value, draft.currency ?? settings.currency, locale)
   void workspaceMoney
@@ -224,13 +226,7 @@ export function QuoteEditor({
                 <Field label={t('Not included')} hint={t('Prevent scope creep before it starts')}>
                   <textarea rows={5} value={draft.exclusions} onChange={(e) => patch({ exclusions: e.target.value })} placeholder={t('Appliances\nPermits\nHidden repairs')} />
                 </Field>
-                <ProposalPhotoManager
-                  photos={draft.photos ?? []}
-                  onChange={(photos) => patch({ photos })}
-                  items={draft.items}
-                  library={photoLibrary}
-                  onLibraryChange={onPhotoLibraryChange}
-                />
+                {proFeatures ? <ProposalPhotoManager photos={draft.photos ?? []} onChange={(photos) => patch({ photos })} items={draft.items} library={photoLibrary} onLibraryChange={onPhotoLibraryChange} /> : <p className="fine-print">{t('Proposal photos are included in Pro and Business.')}</p>}
               </div>
             </>
           )}
@@ -372,10 +368,11 @@ export function QuoteEditor({
                     <label className="optional-toggle">
                       <input
                         type="checkbox"
+                        disabled={!proFeatures}
                         checked={item.optional}
                         onChange={(e) => patchItem(item.id, { optional: e.target.checked })}
                       />
-                      {t('Optional add-on the client can choose')}
+                      {proFeatures ? t('Optional add-on the client can choose') : t('Optional add-ons are included in Pro and Business.')}
                     </label>
                   </article>
                 ))}
@@ -384,9 +381,9 @@ export function QuoteEditor({
                 <button className="secondary-button" onClick={() => addItem('materials')}><Plus size={16} /> {t('Materials')}</button>
                 <button className="secondary-button" onClick={() => addItem('labor')}><Plus size={16} /> {t('Labor')}</button>
                 <button className="secondary-button" onClick={() => addItem('other')}><Plus size={16} /> {t('Other cost')}</button>
-                <button className="secondary-button" onClick={() => addItem('materials', true)}><Plus size={16} /> {t('Optional add-on')}</button>
+                <button className="secondary-button" disabled={!proFeatures} onClick={() => addItem('materials', true)}><Plus size={16} /> {t('Optional add-on')}</button>
               </div>
-              <div className="upgrade-shortcuts">
+              {proFeatures ? <div className="upgrade-shortcuts">
                 <strong>{t('Standard upgrades')}</strong>
                 <span>{t('One tap adds an optional upgrade. Edit its cost above.')}</span>
                 <div>
@@ -396,7 +393,7 @@ export function QuoteEditor({
                     </button>
                   ))}
                 </div>
-              </div>
+              </div> : null}
               <div className="cost-breakdown">
                 <span>{t('Materials')} <strong>{money(totals.materialsCost)}</strong></span>
                 <span>{t('Labor')} <strong>{money(totals.laborCost)}</strong></span>

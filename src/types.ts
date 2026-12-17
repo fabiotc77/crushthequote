@@ -126,6 +126,15 @@ export interface Quote {
   paymentSchedule?: { label: string; percent: number }[]
   clientView?: { showItemPrices?: boolean; showQuantities?: boolean; groupBySection?: boolean }
   activity: QuoteActivity[]
+  invoice?: {
+    number: string
+    total: number
+    dueDate: string
+    status: 'open' | 'paid'
+    createdAt: string
+    paidAt?: string
+    paymentMethod?: 'cash' | 'check' | 'zelle' | 'card' | 'ach' | 'other'
+  }
 }
 
 export interface PriceTemplate {

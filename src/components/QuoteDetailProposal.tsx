@@ -250,6 +250,35 @@ export function QuoteDetail({
       </div>
 
 
+      {quote.status === 'approved' ? (
+        <section className="panel">
+          <h2>{t('Invoice')}</h2>
+          {!quote.invoice ? (
+            <>
+              <p>{t('Turn this approved proposal into an invoice with a due date. Record cash, check or Zelle payments here.')}</p>
+              <button type="button" className="primary-button" onClick={() => {
+                const due = new Date(); due.setDate(due.getDate() + 14)
+                onUpdate({ ...quote, invoice: { number: quote.number.replace('CTQ', 'INV'), total: totals.total, dueDate: due.toISOString(), status: 'open', createdAt: new Date().toISOString() } })
+              }}>{t('Create invoice')}</button>
+            </>
+          ) : (
+            <>
+              <p><strong>{quote.invoice.number}</strong> · {money(quote.invoice.total)} · {t('Due')} {new Date(quote.invoice.dueDate).toLocaleDateString(locale)} · {quote.invoice.status === 'paid' ? t('Paid') : t('Open')}</p>
+              {quote.invoice.status === 'open' ? (
+                <div className="inline-actions">
+                  {(['cash', 'check', 'zelle', 'other'] as const).map((method) => (
+                    <button key={method} type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, invoice: { ...quote.invoice!, status: 'paid', paidAt: new Date().toISOString(), paymentMethod: method } })}>
+                      {t('Mark paid')} · {method}
+                    </button>
+                  ))}
+                </div>
+              ) : <p className="fine-print">{t('Paid')} {quote.invoice.paidAt ? new Date(quote.invoice.paidAt).toLocaleDateString(locale) : ''} · {quote.invoice.paymentMethod}</p>}
+              <p className="fine-print">{t('Card and ACH payment straight to your bank arrives with the Stripe connection.')}</p>
+            </>
+          )}
+        </section>
+      ) : null}
+
       <section className="panel visit-checklist">
         <div className="section-title">
           <Check size={21} />
