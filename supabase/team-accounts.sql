@@ -39,25 +39,27 @@ create or replace function public.accept_team_invite(invite_token text)
 returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   invite public.team_invites%rowtype;
   member_count integer;
+  user_email text;
 begin
   if auth.uid() is null then raise exception 'authentication required'; end if;
+  select email into user_email from auth.users where id = auth.uid();
   select * into invite from public.team_invites
-   where token_hash = encode(digest(invite_token, 'sha256'), 'hex')
+   where token_hash = encode(extensions.digest(invite_token, 'sha256'), 'hex')
      and status = 'pending' and expires_at > now()
    for update;
   if not found then raise exception 'invalid or expired invite'; end if;
+  if lower(user_email) <> lower(invite.email) then raise exception 'sign in with the invited email to accept'; end if;
   select count(*) into member_count from public.company_members where company_id = invite.company_id;
   if member_count >= 5 then raise exception 'team limit reached'; end if;
   insert into public.company_members (company_id, user_id, role, permissions, can_view_costs)
   values (invite.company_id, auth.uid(), invite.role, invite.permissions,
           coalesce((invite.permissions->>'seeCosts')::boolean, false))
-  on conflict (company_id, user_id) do update
-    set role = excluded.role, permissions = excluded.permissions, can_view_costs = excluded.can_view_costs;
+  on conflict (company_id, user_id) do nothing;
   update public.team_invites set status = 'accepted', accepted_at = now() where id = invite.id;
   return invite.company_id;
 end;
