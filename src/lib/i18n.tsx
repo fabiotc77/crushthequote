@@ -53,6 +53,10 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Remove {email}? This deletes their access and login account. Their quotes stay with the company.': 'Remover {email}? Isso apaga o acesso e a conta de login da pessoa. Os orçamentos dela ficam com a empresa.',
+  'Member removed. Their quotes stay with the company.': 'Membro removido. Os orçamentos dele ficam com a empresa.',
+  'Remove member': 'Remover membro',
+  'Could not remove the member: {error}': 'Não consegui remover o membro: {error}',
   'My profile': 'Meu perfil',
   'Company settings': 'Configurações da empresa',
   'Your personal details. Company settings are separate and managed by the owner.': 'Seus dados pessoais. As configurações da empresa são separadas e gerenciadas pelo dono.',

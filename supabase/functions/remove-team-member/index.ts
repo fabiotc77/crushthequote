@@ -1,0 +1,45 @@
+// Removes a team member completely: membership + login account.
+// Quotes belong to the company and are NOT deleted.
+// Verify JWT stays ON. Secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
+import { createClient } from 'jsr:@supabase/supabase-js@2'
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+  try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
+    const admin = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+    const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: request.headers.get('Authorization') ?? '' } },
+    })
+    const { data: userData } = await userClient.auth.getUser()
+    const user = userData?.user
+    if (!user) return json({ error: 'not signed in' }, 401)
+
+    const { memberUserId } = await request.json()
+    if (!memberUserId || memberUserId === user.id) return json({ error: 'invalid member' }, 400)
+
+    const { data: mine } = await admin.from('company_members')
+      .select('company_id, role, permissions').eq('user_id', user.id)
+    const { data: theirs } = await admin.from('company_members')
+      .select('company_id, role').eq('user_id', memberUserId)
+    const shared = (mine ?? []).find((row: any) =>
+      (row.role === 'owner' || row.role === 'admin' || row.permissions?.removeMembers === true) &&
+      (theirs ?? []).some((other: any) => other.company_id === row.company_id && other.role !== 'owner'))
+    if (!shared) return json({ error: 'no permission to remove this member' }, 403)
+
+    await admin.from('company_members').delete()
+      .eq('company_id', shared.company_id).eq('user_id', memberUserId)
+    const { error } = await admin.auth.admin.deleteUser(memberUserId)
+    if (error) return json({ error: error.message }, 500)
+    return json({ ok: true })
+  } catch (error) {
+    return json({ error: String(error) }, 500)
+  }
+})

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Crown, Mail, Shield, Trash2, User, Users } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 import { effectivePlan } from '../lib/plan'
@@ -39,6 +39,21 @@ export function TeamView({ state, onInvitesChange }: {
   const [role, setRole] = useState<TeamRole>('member')
   const [permissions, setPermissions] = useState<TeamPermissions>(ROLE_PRESETS.member)
   const [message, setMessage] = useState('')
+  const [members, setMembers] = useState<{ user_id: string; email: string; role: string }[]>([])
+  useEffect(() => {
+    if (!supabase) return
+    void supabase.rpc('list_team_members').then(({ data }) => {
+      if (data) setMembers(data as { user_id: string; email: string; role: string }[])
+    })
+  }, [])
+  const removeMember = async (member: { user_id: string; email: string }) => {
+    if (!window.confirm(t('Remove {email}? This deletes their access and login account. Their quotes stay with the company.', { email: member.email }))) return
+    if (!supabase) return
+    const { data, error } = await supabase.functions.invoke('remove-team-member', { body: { memberUserId: member.user_id } })
+    if (error || data?.error) { setMessage(t('Could not remove the member: {error}', { error: data?.error ?? error?.message ?? 'unknown' })); return }
+    setMembers((current) => current.filter((row) => row.user_id !== member.user_id))
+    setMessage(t('Member removed. Their quotes stay with the company.'))
+  }
 
   const pickRole = (next: TeamRole) => {
     setRole(next)
@@ -87,6 +102,15 @@ export function TeamView({ state, onInvitesChange }: {
           <span className="avatar">{state.settings.ownerName.slice(0, 2).toUpperCase()}</span>
           <span><strong>{state.settings.ownerName}</strong><small>{t('Owner')}</small></span>
         </div>
+        {members.filter((member) => member.role !== 'owner').map((member) => (
+          <div className="team-owner-row" key={member.user_id}>
+            <span className="avatar">{member.email.slice(0, 2).toUpperCase()}</span>
+            <span><strong>{member.email}</strong><small>{member.role}</small></span>
+            <button type="button" className="icon-button" aria-label={t('Remove member')} onClick={() => void removeMember(member)}>
+              <Trash2 size={16} />
+            </button>
+          </div>
+        ))}
         {invites.map((inviteRow) => (
           <div className="team-owner-row" key={inviteRow.id}>
             <span className="avatar"><Mail size={16} /></span>
