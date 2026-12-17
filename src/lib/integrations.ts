@@ -33,7 +33,7 @@ export async function listApiKeys(state: AppState): Promise<ApiKeyRow[]> {
 export async function createApiKey(state: AppState): Promise<string> {
   if (!supabase) throw new Error('not configured')
   const companyId = await ensureCompanyId(state)
-  if (!companyId) throw new Error('sign in required')
+  if (!companyId) throw new Error('no signed-in company session — sign in at app.crushthequote.com/login first')
   const bytes = crypto.getRandomValues(new Uint8Array(24))
   const secret = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
   const key = `ctq_live_${secret}`
@@ -67,7 +67,7 @@ export async function listWebhooks(state: AppState): Promise<WebhookRow[]> {
 export async function addWebhook(state: AppState, url: string): Promise<void> {
   if (!supabase) throw new Error('not configured')
   const companyId = await ensureCompanyId(state)
-  if (!companyId) throw new Error('sign in required')
+  if (!companyId) throw new Error('no signed-in company session — sign in at app.crushthequote.com/login first')
   const { error } = await supabase.from('webhook_endpoints').insert({ company_id: companyId, url })
   if (error) throw error
 }
