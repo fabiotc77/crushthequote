@@ -47,19 +47,18 @@ Deno.serve(async (req) => {
   const event = body?.event ?? ''
   if (!EVENTS.has(event)) return Response.json({ error: 'unknown event' }, { status: 400, headers: cors })
 
-  const { data: membership } = await userClient
+  const { data: memberships } = await userClient
     .from('company_members')
     .select('company_id')
     .eq('user_id', userData.user.id)
-    .limit(1)
-    .maybeSingle()
-  if (!membership?.company_id) return Response.json({ error: 'no company' }, { status: 400, headers: cors })
+  const companyIds = (memberships ?? []).map((row) => row.company_id)
+  if (companyIds.length === 0) return Response.json({ error: 'no company' }, { status: 400, headers: cors })
 
   const admin = createClient(supabaseUrl, serviceKey)
   const { data: endpoints } = await admin
     .from('webhook_endpoints')
     .select('url, events')
-    .eq('company_id', membership.company_id)
+    .in('company_id', companyIds)
     .eq('active', true)
 
   const payload = { event, created_at: new Date().toISOString(), data: body?.data ?? {} }
