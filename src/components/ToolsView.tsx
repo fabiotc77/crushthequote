@@ -4,6 +4,7 @@ import { coachPlan, quoteHeatScore } from '../lib/coach'
 import { useI18n } from '../lib/i18n'
 import { parseTemplatesCsv, templatesToCsv } from '../lib/priceBookCsv'
 import { calculateQuoteTotals } from '../lib/pricing'
+import { planAtLeast } from '../lib/plan'
 import type { AppState, LineItemCategory, PriceTemplate } from '../types'
 import {
   copyText,
@@ -28,6 +29,16 @@ export function ToolsView({
   onTemplatesChange: (templates: PriceTemplate[]) => void
 }) {
   const { t } = useI18n()
+  if (!planAtLeast(state.settings, 'pro')) {
+    return (
+      <div className="page">
+        <section className="panel">
+          <h2>{t('Closing tools are included in Pro and Business.')}</h2>
+          <p>{t('Closing Coach, Rescue Center, revenue insights, scripts and the price book unlock on Pro. Your Starter plan keeps quotes, clients, proposals and invoices.')}</p>
+        </section>
+      </div>
+    )
+  }
   const templates = state.templates ?? []
   const [name, setName] = useState('')
   const [category, setCategory] = useState<LineItemCategory>('materials')

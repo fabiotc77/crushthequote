@@ -24,7 +24,6 @@ import { localizeDemoState } from './data/localizeDemo'
 import {
   createTranslator,
   I18nProvider,
-  LanguageSwitcher,
   detectDeviceLocale,
   detectDeviceRegion,
   normalizeLocale,
@@ -34,6 +33,7 @@ import {
 import { addDays, formatCurrency } from './lib/pricing'
 import { syncQuotesToSupabase } from './lib/quoteSync'
 import { dispatchQuoteStatusWebhooks } from './lib/integrations'
+import { effectivePlan, PLAN_LABELS, quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, starterLimitReached } from './lib/plan'
 import { supabase } from './lib/supabase'
 import type { AppState, CompanySettings, PriceTemplate, Quote, QuoteTemplate } from './types'
 
@@ -342,12 +342,30 @@ export default function App() {
     )
   }
 
+  const plan = state.settings.selectedPlan ?? 'trial'
+  const trialDaysLeft = state.settings.trialEndsAt
+    ? Math.max(0, Math.ceil((new Date(state.settings.trialEndsAt).getTime() - Date.now()) / 86400000))
+    : null
+  const planBadge = plan === 'trial'
+    ? `${t('Trial')} · Business${trialDaysLeft !== null ? ` · ${trialDaysLeft} ${t('days left')}` : ''}`
+    : `${t('Plan')} ${PLAN_LABELS[plan]}`
+  const openQuotes = state.quotes.filter((quote) => isOpen(quote) && !quote.archived)
+
   return (
     <I18nProvider locale={locale}>
     <div className="app-shell">
       <aside className="sidebar">
         <Logo />
         <p className="tagline">{t('Price it. Send it. Close it.')}</p>
+        <button type="button" className="sidebar-user sidebar-user-card" onClick={() => setView({ name: 'settings' })} aria-label={t('Settings')}>
+          <span className="avatar">{initials(state.settings.ownerName)}</span>
+          <span>
+            <strong>{state.settings.ownerName}</strong>
+            <small>{state.settings.businessName}</small>
+            <span className="plan-badge">{planBadge}</span>
+          </span>
+          <Settings size={18} className="sidebar-user-gear" />
+        </button>
         <nav className="side-nav" aria-label={t('Main navigation')}>
           <button
             className={view.name === 'today' ? 'active' : ''}
@@ -368,37 +386,42 @@ export default function App() {
           >
             <Wrench size={19} /> {t('Tools')}
           </button>
-          <button
-            className={view.name === 'settings' ? 'active' : ''}
-            onClick={() => setView({ name: 'settings' })}
-          >
-            <Settings size={19} /> {t('Settings')}
-          </button>
         </nav>
         <button
           className="primary-button sidebar-cta"
-          onClick={() => setView({ name: 'editor' })}
+          onClick={() => { if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return } setView({ name: 'editor' }) }}
         >
           <Plus size={19} /> {t('New quote')}
         </button>
-        <div className="alpha-card">
-          <span className="alpha-badge">ALPHA</span>
-          <strong>{t('Built to close, not to clutter.')}</strong>
-          <p>{t('Demo data is saved in this browser while we shape the real product.')}</p>
-        </div>
-        <LanguageSwitcher locale={locale} onChange={changeLanguage} />
-        <div className="sidebar-user">
-          <span className="avatar">{initials(state.settings.ownerName)}</span>
-          <span>
-            <strong>{state.settings.ownerName}</strong>
-            <small>{state.settings.businessName}</small>
-          </span>
+        <div className="alpha-card plan-usage-card">
+          {effectivePlan(state.settings) === 'starter' ? (
+            <>
+              <span className="alpha-badge">STARTER</span>
+              <strong>{quotesCreatedThisMonth(state)} {t('of')} {STARTER_MONTHLY_QUOTE_LIMIT} {t('quotes this month')}</strong>
+              <div className="plan-usage-bar"><span style={{ width: `${Math.min(100, (quotesCreatedThisMonth(state) / STARTER_MONTHLY_QUOTE_LIMIT) * 100)}%` }} /></div>
+              <p>{t('Pro removes the limit and unlocks the closing tools.')}</p>
+            </>
+          ) : plan === 'trial' ? (
+            <>
+              <span className="alpha-badge">TRIAL</span>
+              <strong>{trialDaysLeft !== null ? `${trialDaysLeft} ${t('days of Business left')}` : t('Business unlocked')}</strong>
+              <p>{t('Then Pro at US$14.99/month. Cancel anytime before day 16.')}</p>
+            </>
+          ) : (
+            <>
+              <span className="alpha-badge">{PLAN_LABELS[plan].toUpperCase()}</span>
+              <strong>{openQuotes.length} {t('quotes waiting for an answer')}</strong>
+              <p>{t('Open the Rescue Center to bring them back.')}</p>
+              <button type="button" className="secondary-button" onClick={() => setView({ name: 'tools' })}>{t('Tools')}</button>
+            </>
+          )}
         </div>
       </aside>
 
       <main className="main">
         <header className="mobile-header">
           <Logo />
+          <span className="plan-badge plan-badge-mobile">{planBadge}</span>
           <button
             className="icon-button"
             onClick={() => setView({ name: 'settings' })}
@@ -412,7 +435,7 @@ export default function App() {
           <TodayView
             state={{ ...displayState, quotes: displayState.quotes.filter((quote) => !quote.archived) }}
             money={money}
-            onNew={() => setView({ name: 'editor' })}
+            onNew={() => { if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return } setView({ name: 'editor' }) }}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
             onQuotes={() => setView({ name: 'quotes' })}
             onGoalsChange={(monthlyRevenueGoal, annualRevenueGoal) =>
@@ -428,7 +451,7 @@ export default function App() {
           <QuotesView
             state={displayState}
             money={money}
-            onNew={() => setView({ name: 'editor' })}
+            onNew={() => { if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return } setView({ name: 'editor' }) }}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
             onDelete={(quote) => {
               setState((current) => ({ ...current, quotes: current.quotes.filter((item) => item.id !== quote.id) }))

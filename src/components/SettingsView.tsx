@@ -9,6 +9,8 @@ import { PhoneInput } from './PhoneInput'
 import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { isOnlineConfigured, supabase } from '../lib/supabase'
 import { uploadImageDataUrl } from '../lib/storage'
+import { PLAN_LABELS } from '../lib/plan'
+import type { SelectedPlan } from '../types'
 
 export function SettingsView({
   state,
@@ -224,6 +226,20 @@ export function SettingsView({
           >
             <RotateCcw size={16} /> {t('Reset demo')}
           </button>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>{t('Your plan')}</h2>
+        <p>{t('Current plan')}: <strong>{PLAN_LABELS[settings.selectedPlan ?? 'trial']}</strong></p>
+        <p className="fine-print">{t('Preview another plan to see what each one unlocks. While payments are not live, switching here is only a preview and charges nothing.')}</p>
+        <div className="inline-actions">
+          {(['starter', 'pro', 'business', 'trial'] as SelectedPlan[]).map((plan) => (
+            <button key={plan} type="button" className={settings.selectedPlan === plan ? 'primary-button' : 'secondary-button'}
+              onClick={() => { const next = { ...settings, selectedPlan: plan }; setSettings(next); onSave(next) }}>
+              {PLAN_LABELS[plan]}
+            </button>
+          ))}
         </div>
       </section>
 
