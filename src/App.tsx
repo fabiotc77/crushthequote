@@ -442,6 +442,11 @@ export default function App() {
         >
           <Plus size={19} /> {t('New quote')}
         </button>
+        {membership && membership.role !== 'owner' ? (
+          <div className="alpha-card plan-usage-card">
+            <button type="button" className="secondary-button" style={{ width: '100%' }} onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button>
+          </div>
+        ) : (
         <div className="alpha-card plan-usage-card">
           {effectivePlan(state.settings) === 'starter' ? (
             <>
@@ -467,10 +472,11 @@ export default function App() {
             </>
           )}
         </div>
+        )}
       </aside>
 
       <main className="main">
-        {plan === 'trial' ? (
+        {plan === 'trial' && (!membership || membership.role === 'owner') ? (
           <div className="trial-banner">
             <span>{t('Trial')} · Business{trialDaysLeft !== null ? ` · ${trialDaysLeft} ${t('days left')}` : ''}</span>
             <button type="button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
