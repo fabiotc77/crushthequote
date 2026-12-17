@@ -79,7 +79,7 @@ export async function removeWebhook(id: string): Promise<void> {
 
 export type WebhookEvent = 'quote.created' | 'quote.sent' | 'quote.approved' | 'test'
 
-export async function dispatchWebhook(event: WebhookEvent, quote?: Quote): Promise<{ sent: number }> {
+export async function dispatchWebhook(event: WebhookEvent, quote?: Quote): Promise<{ sent: number; debug?: unknown }> {
   if (!supabase) return { sent: 0 }
   const { data, error } = await supabase.functions.invoke('dispatch-webhook', {
     body: {
@@ -98,7 +98,8 @@ export async function dispatchWebhook(event: WebhookEvent, quote?: Quote): Promi
     },
   })
   if (error) throw error
-  return { sent: (data as { sent?: number })?.sent ?? 0 }
+  const result = data as { sent?: number; debug?: unknown }
+  return { sent: result?.sent ?? 0, debug: result?.debug }
 }
 
 const STATUS_KEY = 'ctq-webhook-statuses'
