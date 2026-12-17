@@ -419,12 +419,14 @@ export default function App() {
           >
             <Wrench size={19} /> {t('Tools')}
           </button>
+          {!membership || membership.role === 'owner' || membership.permissions?.inviteMembers ? (
           <button
             className={view.name === 'team' ? 'active' : ''}
             onClick={() => setView({ name: 'team' })}
           >
             <Users size={19} /> {t('Team')}
           </button>
+          ) : null}
           {!membership || membership.role === 'owner' || membership.permissions?.manageSettings ? (
             <button
               className={view.name === 'settings' ? 'active' : ''}
