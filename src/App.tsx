@@ -362,7 +362,6 @@ export default function App() {
           <span>
             <strong>{state.settings.ownerName}</strong>
             <small>{state.settings.businessName}</small>
-            <span className="plan-badge">{planBadge}</span>
           </span>
           <Settings size={18} className="sidebar-user-gear" />
         </button>
@@ -429,7 +428,6 @@ export default function App() {
         ) : null}
         <header className="mobile-header">
           <Logo />
-          <span className="plan-badge plan-badge-mobile">{planBadge}</span>
           <button
             className="icon-button"
             onClick={() => setView({ name: 'settings' })}

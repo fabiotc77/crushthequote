@@ -875,3 +875,4 @@ html, body { overflow-x: clip; }
 .plan-usage-card .primary-button { margin-top: 12px; width: 100%; justify-content: center; }
 .hero-score { min-width: 0; overflow: hidden; }
 .hero-score strong { font-size: clamp(1.55rem, 2.6vw, 2.35rem); white-space: nowrap; }
+.trial-banner { margin: -34px calc(-1 * clamp(20px, 4vw, 54px)) 22px; border-radius: 0; padding: 10px clamp(20px, 4vw, 54px); }
