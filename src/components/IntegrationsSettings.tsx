@@ -89,8 +89,8 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
           className="secondary-button"
           onClick={() => {
             void dispatchWebhook('test')
-              .then(({ sent }) => setMessage(sent > 0 ? t('Test event sent.') : t('No webhook saved yet.')))
-              .catch(() => setMessage(t('Test failed. Check the webhook URL.')))
+              .then(({ sent }) => setMessage(sent > 0 ? `${t('Test event sent.')} (${sent})` : t('No webhook saved yet for this company.')))
+              .catch((error: unknown) => setMessage(`${t('Test failed.')} ${(error as { message?: string })?.message ?? ''}`))
           }}
         >
           <Send size={16} /> {t('Send test event')}
