@@ -38,3 +38,6 @@ create policy "members can manage webhook endpoints"
 on public.webhook_endpoints for all
 using (public.is_company_member(company_id))
 with check (public.is_company_member(company_id));
+
+grant select, insert, update, delete on public.api_keys to authenticated;
+grant select, insert, update, delete on public.webhook_endpoints to authenticated;
