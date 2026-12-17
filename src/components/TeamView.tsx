@@ -8,7 +8,7 @@ import { usePlanLock } from './PlanLock'
 import { supabase } from '../lib/supabase'
 
 export const ROLE_PRESETS: Record<TeamRole, TeamPermissions> = {
-  admin: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: true, seeCosts: true, seeMetrics: false, inviteMembers: true, removeMembers: true, manageSettings: true },
+  admin: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: true, seeCosts: true, seeMetrics: true, inviteMembers: true, removeMembers: true, manageSettings: true },
   manager: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: false, seeCosts: true, seeMetrics: false, inviteMembers: true, removeMembers: true, manageSettings: false },
   member: { createQuotes: true, editOthersQuotes: false, approveQuotes: false, sendQuotes: false, deleteQuotes: false, seeCosts: false, seeMetrics: false, inviteMembers: false, removeMembers: false, manageSettings: false },
 }
