@@ -50,7 +50,7 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
           onClick={() => {
             void createApiKey(state)
               .then((key) => { setNewKey(key); setMessage(t('Copy your API key now. It will not be shown again.')); refresh() })
-              .catch(() => setMessage(t('Could not create the key. Sign in and try again.')))
+              .catch((error: unknown) => setMessage(`${t('Could not create the key.')} ${(error as { message?: string })?.message ?? ''}`))
           }}
         >
           <KeyRound size={16} /> {t('Create API key')}
@@ -80,7 +80,7 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
             if (!url.startsWith('https://')) { setMessage(t('Paste a valid https webhook URL.')); return }
             void addWebhook(state, url)
               .then(() => { setWebhookUrl(''); setMessage(t('Webhook saved.')); refresh() })
-              .catch(() => setMessage(t('Could not save the webhook. Sign in and try again.')))
+              .catch((error: unknown) => setMessage(`${t('Could not save the webhook.')} ${(error as { message?: string })?.message ?? ''}`))
           }}
         >
           <Webhook size={16} /> {t('Add webhook')}
