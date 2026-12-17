@@ -44,6 +44,7 @@ import { ProposalPhotoManager } from './ProposalPhotos'
 import { paymentPlanForQuote, paymentPreset } from '../lib/paymentOptions'
 import { templateToLineItem } from '../lib/priceBookCsv'
 import { planAtLeast } from '../lib/plan'
+import { usePlanLock } from './PlanLock'
 
 const steps = ['Client & project', 'Costs', 'Price & terms', 'Review']
 
@@ -89,6 +90,7 @@ export function QuoteEditor({
   const [newTemplate, setNewTemplate] = useState({ name: '', category: 'materials' as LineItemCategory, unit: 'lot', unitCost: '', publicDescription: '', internalNotes: '' })
   const totals = useMemo(() => calculateQuoteTotals(draft), [draft])
   const proFeatures = planAtLeast(settings, 'pro')
+  const planLock = usePlanLock()
   const money = (value: number) =>
     formatCurrency(value, draft.currency ?? settings.currency, locale)
   void workspaceMoney
@@ -226,7 +228,7 @@ export function QuoteEditor({
                 <Field label={t('Not included')} hint={t('Prevent scope creep before it starts')}>
                   <textarea rows={5} value={draft.exclusions} onChange={(e) => patch({ exclusions: e.target.value })} placeholder={t('Appliances\nPermits\nHidden repairs')} />
                 </Field>
-                {proFeatures ? <ProposalPhotoManager photos={draft.photos ?? []} onChange={(photos) => patch({ photos })} items={draft.items} library={photoLibrary} onLibraryChange={onPhotoLibraryChange} /> : <p className="fine-print">{t('Proposal photos are included in Pro and Business.')}</p>}
+                {proFeatures ? <ProposalPhotoManager photos={draft.photos ?? []} onChange={(photos) => patch({ photos })} items={draft.items} library={photoLibrary} onLibraryChange={onPhotoLibraryChange} /> : <button type="button" className="secondary-button" onClick={() => planLock({ feature: t('Proposal photos'), plan: 'Pro' })}>{t('Proposal photos')} · Pro</button>}
               </div>
             </>
           )}
@@ -381,7 +383,7 @@ export function QuoteEditor({
                 <button className="secondary-button" onClick={() => addItem('materials')}><Plus size={16} /> {t('Materials')}</button>
                 <button className="secondary-button" onClick={() => addItem('labor')}><Plus size={16} /> {t('Labor')}</button>
                 <button className="secondary-button" onClick={() => addItem('other')}><Plus size={16} /> {t('Other cost')}</button>
-                <button className="secondary-button" disabled={!proFeatures} onClick={() => addItem('materials', true)}><Plus size={16} /> {t('Optional add-on')}</button>
+                <button className="secondary-button" onClick={() => proFeatures ? addItem('materials', true) : planLock({ feature: t('Optional add-ons'), plan: 'Pro' })}><Plus size={16} /> {t('Optional add-on')}</button>
               </div>
               {proFeatures ? <div className="upgrade-shortcuts">
                 <strong>{t('Standard upgrades')}</strong>

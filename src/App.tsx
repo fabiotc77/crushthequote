@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Plus,
   Settings,
+  Users,
   Wrench,
 } from 'lucide-react'
 import { Onboarding } from './components/Onboarding'
@@ -17,6 +18,8 @@ import { QuoteEditor } from './components/QuoteEditor'
 import { SettingsView } from './components/SettingsView'
 import { QuotesView, TodayView } from './components/TodayQuotes'
 import { ToolsView } from './components/ToolsView'
+import { TeamView } from './components/TeamView'
+import { PlanLockProvider } from './components/PlanLock'
 import { initials, isOpen, Logo, uid } from './components/shared'
 import { seedState } from './data/seed'
 import { canUseReadyTemplates, readyMadeTemplates } from './data/readyTemplates'
@@ -43,6 +46,7 @@ type View =
   | { name: 'today' }
   | { name: 'quotes' }
   | { name: 'tools' }
+  | { name: 'team' }
   | { name: 'settings' }
   | { name: 'editor'; quoteId?: string }
   | { name: 'detail'; quoteId: string }
@@ -350,6 +354,7 @@ export default function App() {
 
   return (
     <I18nProvider locale={locale}>
+    <PlanLockProvider onSeePlans={() => setView({ name: 'settings' })}>
     <div className="app-shell">
       <aside className="sidebar">
         <Logo />
@@ -381,6 +386,12 @@ export default function App() {
             onClick={() => setView({ name: 'tools' })}
           >
             <Wrench size={19} /> {t('Tools')}
+          </button>
+          <button
+            className={view.name === 'team' ? 'active' : ''}
+            onClick={() => setView({ name: 'team' })}
+          >
+            <Users size={19} /> {t('Team')}
           </button>
         </nav>
         <button
@@ -480,6 +491,10 @@ export default function App() {
               setToast(quote.archived ? t('Quote restored.') : t('Quote archived. Find it in Archived.'))
             }}
           />
+        )}
+
+        {view.name === 'team' && (
+          <TeamView state={displayState} onInvitesChange={(teamInvites) => setState((current) => ({ ...current, teamInvites }))} />
         )}
 
         {view.name === 'tools' && (
@@ -667,6 +682,7 @@ export default function App() {
         </div>
       ) : null}
     </div>
+    </PlanLockProvider>
     </I18nProvider>
   )
 }

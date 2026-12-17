@@ -3,6 +3,7 @@ import { BarChart3, Goal, Lightbulb, TrendingDown, TrendingUp } from 'lucide-rea
 import { useI18n } from '../lib/i18n'
 import { calculateQuoteTotals } from '../lib/pricing'
 import { planAtLeast } from '../lib/plan'
+import { usePlanLock } from './PlanLock'
 import type { AppState, Quote } from '../types'
 import { Field, type MoneyFormatter } from './shared'
 
@@ -156,27 +157,11 @@ export function DashboardAnalytics({
   const monthGoalPercent = Math.min(100, Math.round((data.month.revenue / Math.max(1, monthlyGoal)) * 100))
   const yearGoalPercent = Math.min(100, Math.round((data.year.revenue / Math.max(1, annualGoal)) * 100))
 
-  if (!planAtLeast(state.settings, 'pro')) {
-    const open = state.quotes.filter((quote) => ['sent', 'viewed', 'follow_up'].includes(quote.status))
-    const approvedMonth = state.quotes.filter((quote) => quote.status === 'approved' && inRange(approvedDate(quote), periodRange('month')))
-    const sum = (list: Quote[]) => list.reduce((total, quote) => total + calculateQuoteTotals(quote).total, 0)
-    return (
-      <section className="panel analytics-panel">
-        <div className="panel-heading"><div>
-          <p className="eyebrow"><BarChart3 size={15} /> {t('Monthly summary')}</p>
-          <h2>{t('Open, approved and pending')}</h2>
-        </div></div>
-        <div className="comparison-grid">
-          <article className="comparison-card"><span>{t('Open proposals')}</span><strong>{open.length}</strong><small>{money(sum(open))}</small></article>
-          <article className="comparison-card"><span>{t('Approved this month')}</span><strong>{approvedMonth.length}</strong><small>{money(sum(approvedMonth))}</small></article>
-          <article className="comparison-card"><span>{t('Full metrics and goals')}</span><strong>Pro</strong><small>{t('Charts, comparisons and revenue goals unlock on Pro.')}</small></article>
-        </div>
-      </section>
-    )
-  }
+  const planLock = usePlanLock()
+  const locked = !planAtLeast(state.settings, 'pro')
 
   return (
-    <section className="panel analytics-panel">
+    <section className="panel analytics-panel" onClickCapture={locked ? (event) => { event.preventDefault(); event.stopPropagation(); planLock({ feature: t('Full metrics and goals'), plan: 'Pro' }) } : undefined}>
       <div className="panel-heading">
         <div>
           <p className="eyebrow"><BarChart3 size={15} /> {t('Business dashboard')}</p>

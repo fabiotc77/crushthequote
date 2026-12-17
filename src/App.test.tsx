@@ -45,7 +45,7 @@ describe('CrushTheQuote alpha', () => {
   it('renders the Today dashboard and opens the quote builder', () => {
     render(<App />)
     completeOnboarding()
-    expect(screen.getByText(/Open pipeline/i)).toBeTruthy()
+    expect(screen.getByText(/Open quotes value/i)).toBeTruthy()
     fireEvent.click(screen.getAllByRole('button', { name: /New quote/i })[0])
     expect(screen.getByText(/Who is this for/i)).toBeTruthy()
     expect(screen.getByText(/Live price/i)).toBeTruthy()

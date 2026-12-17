@@ -5,6 +5,7 @@ import { useI18n } from '../lib/i18n'
 import { parseTemplatesCsv, templatesToCsv } from '../lib/priceBookCsv'
 import { calculateQuoteTotals } from '../lib/pricing'
 import { planAtLeast } from '../lib/plan'
+import { usePlanLock } from './PlanLock'
 import type { AppState, LineItemCategory, PriceTemplate } from '../types'
 import {
   copyText,
@@ -29,16 +30,8 @@ export function ToolsView({
   onTemplatesChange: (templates: PriceTemplate[]) => void
 }) {
   const { t } = useI18n()
-  if (!planAtLeast(state.settings, 'pro')) {
-    return (
-      <div className="page">
-        <section className="panel">
-          <h2>{t('Closing tools are included in Pro and Business.')}</h2>
-          <p>{t('Closing Coach, Rescue Center, revenue insights, scripts and the price book unlock on Pro. Your Starter plan keeps quotes, clients, proposals and invoices.')}</p>
-        </section>
-      </div>
-    )
-  }
+  const planLock = usePlanLock()
+  const locked = !planAtLeast(state.settings, 'pro')
   const templates = state.templates ?? []
   const [name, setName] = useState('')
   const [category, setCategory] = useState<LineItemCategory>('materials')
@@ -124,7 +117,7 @@ export function ToolsView({
   }
 
   return (
-    <div className="page">
+    <div className="page" onClickCapture={locked ? (event) => { event.preventDefault(); event.stopPropagation(); planLock({ feature: t('Closing tools'), plan: 'Pro' }) } : undefined}>
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t('Closing tools')}</p>

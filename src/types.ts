@@ -167,6 +167,28 @@ export interface AppState {
   templates?: PriceTemplate[]
   quoteTemplates?: QuoteTemplate[]
   photoLibrary?: ProposalPhoto[]
+  teamInvites?: TeamInvite[]
 }
 
 export interface QuoteTemplate { id: string; name: string; createdAt: string; quote: Quote }
+
+export type TeamRole = 'admin' | 'manager' | 'member'
+export interface TeamPermissions {
+  createQuotes: boolean
+  editOthersQuotes: boolean
+  approveQuotes: boolean
+  sendQuotes: boolean
+  deleteQuotes: boolean
+  seeCosts: boolean
+  seeMetrics: boolean
+  inviteMembers: boolean
+  manageSettings: boolean
+}
+export interface TeamInvite {
+  id: string
+  email: string
+  role: TeamRole
+  permissions: TeamPermissions
+  status: 'pending' | 'accepted'
+  createdAt: string
+}

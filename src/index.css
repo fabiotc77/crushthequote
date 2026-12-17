@@ -876,3 +876,17 @@ html, body { overflow-x: clip; }
 .hero-score { min-width: 0; overflow: hidden; }
 .hero-score strong { font-size: clamp(1.55rem, 2.6vw, 2.35rem); white-space: nowrap; }
 .trial-banner { margin: -34px calc(-1 * clamp(20px, 4vw, 54px)) 22px; border-radius: 0; padding: 10px clamp(20px, 4vw, 54px); }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(10,18,32,.55); display: grid; place-items: center; z-index: 80; padding: 20px; }
+.modal-card { background: white; border-radius: 22px; padding: 28px; max-width: 400px; width: 100%; position: relative; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+.modal-close { position: absolute; top: 12px; right: 12px; }
+.plan-lock-icon { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #ecfccb; color: #365314; }
+.team-owner-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.team-owner-row strong, .team-owner-row small { display: block; }
+.team-owner-row .icon-button { margin-left: auto; }
+.role-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.role-card { display: grid; gap: 6px; justify-items: start; text-align: left; padding: 16px; border-radius: 16px; border: 1px solid var(--border); background: white; cursor: pointer; font: inherit; }
+.role-card.active { border-color: #84cc16; box-shadow: 0 0 0 2px rgba(132,204,22,.35); }
+.permission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.permission-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; font-weight: 650; }
+.permission-toggle input { width: 20px; height: 20px; accent-color: #65a30d; }
+@media (max-width: 640px) { .role-picker { grid-template-columns: 1fr; } }

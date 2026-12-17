@@ -1,4 +1,12 @@
 export const esES: Record<string, string> = {
+  'Team': 'Equipo',
+  'Owner': 'Propietario',
+  'Administrator': 'Administrador',
+  'Manager': 'Gerente',
+  'Team member': 'Miembro',
+  'Send invite': 'Enviar invitación',
+  'See plans': 'Ver planes',
+  'Close': 'Cerrar',
   'View open quotes': 'Ver presupuestos abiertos',
   'Open quotes value': 'Valor en presupuestos abiertos',
   'Choose my plan': 'Elegir mi plan',
@@ -566,6 +574,14 @@ export const esES: Record<string, string> = {
 }
 
 export const frFR: Record<string, string> = {
+  'Team': 'Équipe',
+  'Owner': 'Propriétaire',
+  'Administrator': 'Administrateur',
+  'Manager': 'Manager',
+  'Team member': 'Membre',
+  'Send invite': "Envoyer l'invitation",
+  'See plans': 'Voir les plans',
+  'Close': 'Fermer',
   'View open quotes': 'Voir les devis ouverts',
   'Open quotes value': 'Valeur des devis ouverts',
   'Choose my plan': 'Choisir mon plan',
