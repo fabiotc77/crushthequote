@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     const status = url.searchParams.get('status')
     if (status) query = query.eq('status', status)
     const { data, error } = await query
-    if (error) return Response.json({ error: 'query failed' }, { status: 500 })
+    if (error) return Response.json({ error: 'query failed', detail: error.message }, { status: 500 })
     return Response.json({ data: (data ?? []).map(publicQuote) })
   }
 

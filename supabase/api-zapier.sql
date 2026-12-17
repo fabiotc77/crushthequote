@@ -43,3 +43,4 @@ grant select, insert, update, delete on public.api_keys to authenticated;
 grant select, insert, update, delete on public.webhook_endpoints to authenticated;
 grant all on public.api_keys to service_role;
 grant all on public.webhook_endpoints to service_role;
+grant select on public.quotes to service_role;
