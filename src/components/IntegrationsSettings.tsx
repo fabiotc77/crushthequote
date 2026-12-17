@@ -22,6 +22,7 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
   const [newKey, setNewKey] = useState('')
   const [webhookUrl, setWebhookUrl] = useState('')
   const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
   const allowed = canUseIntegrations(state)
 
   const refresh = () => {
@@ -86,14 +87,18 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
           <Webhook size={16} /> {t('Add webhook')}
         </button>
         <button
+          type="button"
           className="secondary-button"
+          disabled={sending}
           onClick={() => {
-            void dispatchWebhook('test')
+            setSending(true); setMessage(t('Sending test event…'))
+            void Promise.race([dispatchWebhook('test'), new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error('timeout after 15s')), 15000))])
               .then(({ sent, debug }) => setMessage(sent > 0 ? `${t('Test event sent.')} (${sent})` : `${t('No webhook saved yet for this company.')} ${debug ? JSON.stringify(debug) : ''}`))
               .catch((error: unknown) => setMessage(`${t('Test failed.')} ${(error as { message?: string })?.message ?? ''}`))
+              .finally(() => setSending(false))
           }}
         >
-          <Send size={16} /> {t('Send test event')}
+          <Send size={16} /> {sending ? t('Sending…') : t('Send test event')}
         </button>
       </div>
       {hooks.map((hook) => (
