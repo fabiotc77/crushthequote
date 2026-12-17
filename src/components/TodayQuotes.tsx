@@ -8,7 +8,6 @@ import {
   ChevronRight,
   CircleDollarSign,
   Eye,
-  FilePlus2,
   Flame,
   ListFilter,
   Plus,
@@ -94,14 +93,14 @@ function QuoteRow({
 export function TodayView({
   state,
   money,
-  onNew,
+  onNew: _onNew,
   onOpen,
   onQuotes,
   onGoalsChange,
 }: {
   state: AppState
   money: MoneyFormatter
-  onNew: () => void
+  onNew?: () => void
   onOpen: (id: string) => void
   onQuotes: () => void
   onGoalsChange: (monthlyGoal: number, annualGoal: number) => void
@@ -146,19 +145,16 @@ export function TodayView({
                     : '{count} quotes need attention. Start with the hottest one.',
                   { count: actionQuotes.length },
                 )
-              : t('No overdue follow-ups. Build the next proposal while the pipeline is clean.')}
+              : t('No overdue follow-ups. Build the next proposal while everything is under control.')}
           </p>
           <div className="hero-actions">
-            <button className="primary-button" onClick={onNew}>
-              <FilePlus2 size={18} /> {t('New quote')}
-            </button>
-            <button className="ghost-button light" onClick={onQuotes}>
-              {t('View pipeline')} <ArrowRight size={17} />
+            <button className="primary-button" onClick={onQuotes}>
+              {t('View open quotes')} <ArrowRight size={17} />
             </button>
           </div>
         </div>
         <div className="hero-score">
-          <span>{t('Open pipeline')}</span>
+          <span>{t('Open quotes value')}</span>
           <strong>{money(pipelineValue)}</strong>
           <small>{t('{count} open quotes', { count: openQuotes.length })}</small>
         </div>
@@ -214,7 +210,7 @@ export function TodayView({
           <div className="empty-state">
             <CircleDollarSign size={34} />
             <strong>{t('Queue cleared.')}</strong>
-            <p>{t('Create a quote or check the full pipeline.')}</p>
+            <p>{t('Create a quote or check all your quotes.')}</p>
           </div>
         )}
       </section>

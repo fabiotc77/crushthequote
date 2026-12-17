@@ -53,6 +53,10 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'View open quotes': 'Ver propostas abertas',
+  'Open quotes value': 'Valor em propostas abertas',
+  'No overdue follow-ups. Build the next proposal while everything is under control.': 'Nenhum follow-up atrasado. Crie a próxima proposta enquanto está tudo sob controle.',
+  'Create a quote or check all your quotes.': 'Crie um orçamento ou veja todos os seus orçamentos.',
   'Choose my plan': 'Escolher meu plano',
   'Upgrade to Pro': 'Fazer upgrade para o Pro',
   'Monthly summary': 'Resumo mensal',

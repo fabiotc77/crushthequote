@@ -1,4 +1,6 @@
 export const esES: Record<string, string> = {
+  'View open quotes': 'Ver presupuestos abiertos',
+  'Open quotes value': 'Valor en presupuestos abiertos',
   'Choose my plan': 'Elegir mi plan',
   'Upgrade to Pro': 'Pasar a Pro',
   'Monthly summary': 'Resumen mensual',
@@ -564,6 +566,8 @@ export const esES: Record<string, string> = {
 }
 
 export const frFR: Record<string, string> = {
+  'View open quotes': 'Voir les devis ouverts',
+  'Open quotes value': 'Valeur des devis ouverts',
   'Choose my plan': 'Choisir mon plan',
   'Upgrade to Pro': 'Passer à Pro',
   'Monthly summary': 'Résumé mensuel',
