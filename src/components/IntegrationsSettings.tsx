@@ -45,8 +45,11 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
       <h2>{t('API & Zapier')}</h2>
       <p>{t('Use an API key to read your quotes from other tools, and a webhook (for example a Zapier Catch Hook) to receive an event when a quote is created, sent or approved.')}</p>
 
+      <h3 style={{ marginTop: 20 }}>{t('API keys')}</h3>
+      <p className="fine-print">{t('A key lets another program read your quotes. Create one, copy it into that program, and revoke it here anytime.')}</p>
       <div className="inline-actions">
         <button
+          type="button"
           className="secondary-button"
           onClick={() => {
             void createApiKey(state)
@@ -61,13 +64,15 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
       {keys.map((key) => (
         <p key={key.id} className="fine-print">
           <code>{key.key_prefix}…</code>{' '}
-          <button className="secondary-button" onClick={() => { void revokeApiKey(key.id).then(refresh) }}>
+          <button type="button" className="secondary-button" onClick={() => { setKeys((current) => current.filter((row) => row.id !== key.id)); if (newKey.startsWith(key.key_prefix)) setNewKey(''); void revokeApiKey(key.id).then(() => setMessage(t('Key revoked.'))).catch(() => refresh()) }}>
             <Trash2 size={14} /> {t('Revoke')}
           </button>
         </p>
       ))}
 
-      <div className="inline-actions" style={{ marginTop: 16 }}>
+      <h3 style={{ marginTop: 28 }}>{t('Webhooks (Zapier)')}</h3>
+      <p className="fine-print">{t('Paste a Zapier Catch Hook URL and CrushTheQuote will notify it when a quote is created, sent or approved.')}</p>
+      <div className="inline-actions">
         <input
           value={webhookUrl}
           onChange={(event) => setWebhookUrl(event.target.value)}
@@ -104,7 +109,7 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
       {hooks.map((hook) => (
         <p key={hook.id} className="fine-print">
           <code>{hook.url}</code>{' '}
-          <button className="secondary-button" onClick={() => { void removeWebhook(hook.id).then(refresh) }}>
+          <button type="button" className="secondary-button" onClick={() => { setHooks((current) => current.filter((row) => row.id !== hook.id)); void removeWebhook(hook.id).then(() => setMessage(t('Webhook removed.'))).catch(() => refresh()) }}>
             <Trash2 size={14} /> {t('Remove')}
           </button>
         </p>

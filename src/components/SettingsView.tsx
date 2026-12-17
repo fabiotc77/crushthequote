@@ -26,6 +26,13 @@ export function SettingsView({
   useEffect(() => {
     setSettings((current) => ({ ...current, locale: state.settings.locale }))
   }, [state.settings.locale])
+  const [accountEmail, setAccountEmail] = useState<string | null>(null)
+  useEffect(() => {
+    if (!supabase) return
+    void supabase.auth.getSession().then(({ data }) => setAccountEmail(data.session?.user.email ?? null))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setAccountEmail(session?.user.email ?? null))
+    return () => listener.subscription.unsubscribe()
+  }, [])
   const patch = (changes: Partial<CompanySettings>) =>
     setSettings((current) => ({ ...current, ...changes }))
 
@@ -202,15 +209,6 @@ export function SettingsView({
 
       {isOnlineConfigured ? <TwoFactorSettings /> : null}
       {isOnlineConfigured ? <IntegrationsSettings state={state} /> : null}
-      <section className="panel">
-        <h2>{t('Account')}</h2>
-        <p>{isOnlineConfigured ? t('Online account connected to this workspace.') : t('Online login is not configured yet.')}</p>
-        <div className="inline-actions">
-          <a className="secondary-button" href="/login">{t('Sign in')}</a>
-          {isOnlineConfigured ? <button className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button> : null}
-        </div>
-      </section>
-
       <section className="panel danger-zone">
         <div>
           <h2>{t('Your data')}</h2>
@@ -226,6 +224,16 @@ export function SettingsView({
           >
             <RotateCcw size={16} /> {t('Reset demo')}
           </button>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>{t('Account')}</h2>
+        <p>{accountEmail ? `${t('Signed in as')} ${accountEmail}` : t('You are not signed in.')}</p>
+        <div className="inline-actions">
+          {accountEmail
+            ? <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button>
+            : <a className="secondary-button" href="/login">{t('Sign in')}</a>}
         </div>
       </section>
     </div>
