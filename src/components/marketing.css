@@ -661,3 +661,9 @@
 @media (max-width: 640px) {
   .mkt-info-tip { width: min(240px, 76vw); font-size: .8rem; }
 }
+
+/* Wider plan columns on desktop only (+20px each); phones keep full-width cards. */
+@media (min-width: 981px) {
+  .mkt-plans { width: calc(100% + 60px); margin-inline: -30px; }
+}
+.mkt-plan-feature-label { hyphens: none; overflow-wrap: normal; }
