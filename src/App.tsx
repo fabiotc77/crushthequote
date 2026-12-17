@@ -20,6 +20,7 @@ import { QuotesView, TodayView } from './components/TodayQuotes'
 import { ToolsView } from './components/ToolsView'
 import { TeamView } from './components/TeamView'
 import { JoinTeam } from './components/JoinTeam'
+import { ProfileView } from './components/ProfileView'
 import { PlanLockProvider } from './components/PlanLock'
 import { initials, isOpen, Logo, uid } from './components/shared'
 import { seedState } from './data/seed'
@@ -48,6 +49,7 @@ type View =
   | { name: 'quotes' }
   | { name: 'tools' }
   | { name: 'team' }
+  | { name: 'profile' }
   | { name: 'settings' }
   | { name: 'editor'; quoteId?: string }
   | { name: 'detail'; quoteId: string }
@@ -176,6 +178,8 @@ export default function App() {
   const [templateDraft, setTemplateDraft] = useState<Quote | null>(null)
   const [toast, setToast] = useState('')
   const [authUserId, setAuthUserId] = useState<string | null>(null)
+  const [authEmail, setAuthEmail] = useState('')
+  const [membership, setMembership] = useState<{ role: string; permissions?: Record<string, boolean> } | null>(null)
   const [authChecked, setAuthChecked] = useState(() => !supabase || !Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token')))
 
   useEffect(() => {
@@ -184,6 +188,7 @@ export default function App() {
     void supabase.auth.getSession().then(({ data }) => {
       if (!active) return
       setAuthUserId(data.session?.user.id ?? null)
+      setAuthEmail(data.session?.user.email ?? '')
       setAuthChecked(true)
       const joinToken = window.localStorage.getItem('ctq-join-token')
       if (data.session) {
@@ -193,13 +198,18 @@ export default function App() {
             await supabase!.rpc('accept_team_invite', { invite_token: joinToken })
           }
           const { data: memberships } = await supabase!
-            .from('company_members').select('role').eq('user_id', data.session!.user.id)
-          const isTeamMember = (memberships ?? []).some((row: { role: string }) => row.role !== 'owner')
+            .from('company_members').select('role, permissions').eq('user_id', data.session!.user.id)
+          const rows = (memberships ?? []) as { role: string; permissions?: Record<string, boolean> }[]
+          setMembership(rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null)
+          const isTeamMember = rows.some((row) => row.role !== 'owner')
           if (isTeamMember) {
             setState((current) => ({
               ...current,
               settings: { ...current.settings, onboardingCompleted: true, onboardingAccountId: data.session!.user.id },
             }))
+            if (!window.localStorage.getItem('ctq-profile-done-' + data.session!.user.id)) {
+              setView({ name: 'profile' })
+            }
           }
         })()
       }
@@ -381,10 +391,10 @@ export default function App() {
       <aside className="sidebar">
         <Logo />
         <p className="tagline">{t('Price it. Send it. Close it.')}</p>
-        <button type="button" className="sidebar-user sidebar-user-card" onClick={() => setView({ name: 'settings' })} aria-label={t('Settings')}>
+        <button type="button" className="sidebar-user sidebar-user-card" onClick={() => setView({ name: 'profile' })} aria-label={t('My profile')}>
           <span className="avatar">{initials(state.settings.ownerName)}</span>
           <span>
-            <strong>{state.settings.ownerName}</strong>
+            <strong>{state.profile?.name || state.settings.ownerName}</strong>
             <small>{state.settings.businessName}</small>
           </span>
           <Settings size={18} className="sidebar-user-gear" />
@@ -415,6 +425,14 @@ export default function App() {
           >
             <Users size={19} /> {t('Team')}
           </button>
+          {!membership || membership.role === 'owner' || membership.permissions?.manageSettings ? (
+            <button
+              className={view.name === 'settings' ? 'active' : ''}
+              onClick={() => setView({ name: 'settings' })}
+            >
+              <Settings size={19} /> {t('Company settings')}
+            </button>
+          ) : null}
         </nav>
         <button
           className="primary-button sidebar-cta"
@@ -474,6 +492,7 @@ export default function App() {
             onNew={() => { if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return } setView({ name: 'editor' }) }}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
             onQuotes={() => setView({ name: 'quotes' })}
+            hideCompanyResults={Boolean(membership && membership.role !== 'owner' && !membership.permissions?.seeMetrics)}
             onGoalsChange={(monthlyRevenueGoal, annualRevenueGoal) =>
               setState((current) => ({
                 ...current,
@@ -513,6 +532,14 @@ export default function App() {
               setToast(quote.archived ? t('Quote restored.') : t('Quote archived. Find it in Archived.'))
             }}
           />
+        )}
+
+        {view.name === 'profile' && (
+          <ProfileView state={displayState} email={authEmail} onSave={(profile) => {
+            setState((current) => ({ ...current, profile }))
+            if (authUserId) window.localStorage.setItem('ctq-profile-done-' + authUserId, '1')
+            setView({ name: 'today' })
+          }} />
         )}
 
         {view.name === 'team' && (

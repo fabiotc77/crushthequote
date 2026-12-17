@@ -176,6 +176,7 @@ export interface AppState {
   quoteTemplates?: QuoteTemplate[]
   photoLibrary?: ProposalPhoto[]
   teamInvites?: TeamInvite[]
+  profile?: { name: string; phone: string; photo?: string }
 }
 
 export interface QuoteTemplate { id: string; name: string; createdAt: string; quote: Quote }

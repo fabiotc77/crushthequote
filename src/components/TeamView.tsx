@@ -8,8 +8,8 @@ import { usePlanLock } from './PlanLock'
 import { supabase } from '../lib/supabase'
 
 export const ROLE_PRESETS: Record<TeamRole, TeamPermissions> = {
-  admin: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: true, seeCosts: true, seeMetrics: true, inviteMembers: true, removeMembers: true, manageSettings: true },
-  manager: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: false, seeCosts: true, seeMetrics: true, inviteMembers: true, removeMembers: true, manageSettings: false },
+  admin: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: true, seeCosts: true, seeMetrics: false, inviteMembers: true, removeMembers: true, manageSettings: true },
+  manager: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: false, seeCosts: true, seeMetrics: false, inviteMembers: true, removeMembers: true, manageSettings: false },
   member: { createQuotes: true, editOthersQuotes: false, approveQuotes: false, sendQuotes: false, deleteQuotes: false, seeCosts: false, seeMetrics: false, inviteMembers: false, removeMembers: false, manageSettings: false },
 }
 
@@ -20,7 +20,7 @@ const PERMISSION_LABELS: { key: keyof TeamPermissions; label: string }[] = [
   { key: 'sendQuotes', label: 'Send quotes to clients' },
   { key: 'deleteQuotes', label: 'Delete quotes' },
   { key: 'seeCosts', label: 'See costs and margin' },
-  { key: 'seeMetrics', label: 'See business metrics' },
+  { key: 'seeMetrics', label: 'See company results and metrics' },
   { key: 'inviteMembers', label: 'Invite team members' },
   { key: 'removeMembers', label: 'Remove team members' },
   { key: 'manageSettings', label: 'Manage company settings' },

@@ -97,12 +97,14 @@ export function TodayView({
   onOpen,
   onQuotes,
   onGoalsChange,
+  hideCompanyResults,
 }: {
   state: AppState
   money: MoneyFormatter
   onNew?: () => void
   onOpen: (id: string) => void
   onQuotes: () => void
+  hideCompanyResults?: boolean
   onGoalsChange: (monthlyGoal: number, annualGoal: number) => void
 }) {
   const { t } = useI18n()
@@ -127,7 +129,7 @@ export function TodayView({
     0,
   )
   const viewedWaiting = state.quotes.filter((quote) => quote.status === 'viewed')
-  const firstName = state.settings.ownerName.split(' ')[0] || 'there'
+  const firstName = (state.profile?.name || state.settings.ownerName).split(' ')[0] || 'there'
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
@@ -136,7 +138,7 @@ export function TodayView({
       <section className="hero-panel">
         <div>
           <p className="eyebrow"><Flame size={15} /> {t('Today’s money moves')}</p>
-          <h1>{t(greeting)}, {firstName}. {t('Here are your results.')}</h1>
+          <h1>{t(greeting)}, {firstName}.{hideCompanyResults ? '' : ' ' + t('Here are your results.')}</h1>
           <p>
             {actionQuotes.length
               ? t(
@@ -194,7 +196,7 @@ export function TodayView({
         </article>
       </section>
 
-      <DashboardAnalytics state={state} money={money} onGoalsChange={onGoalsChange} />
+      {hideCompanyResults ? null : <DashboardAnalytics state={state} money={money} onGoalsChange={onGoalsChange} />}
       <MoneyMissions state={state} money={money} onOpen={onOpen} />
 
       <section className="panel">

@@ -53,6 +53,17 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'My profile': 'Meu perfil',
+  'Company settings': 'Configurações da empresa',
+  'Your personal details. Company settings are separate and managed by the owner.': 'Seus dados pessoais. As configurações da empresa são separadas e gerenciadas pelo dono.',
+  'Add my photo': 'Adicionar minha foto',
+  'Remove photo': 'Remover foto',
+  'Employee name': 'Nome do funcionário',
+  'Your name': 'Seu nome',
+  'Work phone': 'Telefone de contato',
+  'Save profile': 'Salvar perfil',
+  'Profile saved.': 'Perfil salvo.',
+  'See company results and metrics': 'Ver resultados e métricas da empresa',
   'Sending invite...': 'Enviando convite...',
   'Invite sent by email.': 'Convite enviado por e-mail.',
   'Could not send the invite: {error}': 'Não consegui enviar o convite: {error}',
@@ -729,7 +740,6 @@ const ptBR: Record<string, string> = {
   'After': 'Depois',
   'Caption': 'Legenda',
   'Example: Similar kitchen completed last month': 'Exemplo: Cozinha parecida concluída no mês passado',
-  'Remove photo': 'Remover foto',
   'Proposal photo': 'Foto da proposta',
   'See the result': 'Veja o resultado',
   'Real references so you can picture the finished work.': 'Referências reais para você imaginar o trabalho pronto.',
