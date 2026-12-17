@@ -82,8 +82,8 @@ describe('marketing website', () => {
     expect(screen.getByText('Até 10 orçamentos por mês')).toBeTruthy()
     expect(screen.getByText('Receba por cartão ou ACH direto na sua conta')).toBeTruthy()
     expect(screen.getByText('Orçamentos ilimitados')).toBeTruthy()
-    // Every benefit line in Starter (10), Pro (12) and Business (7) has an info icon.
-    expect(screen.getAllByRole('button', { name: /^Mais sobre:/ })).toHaveLength(29)
+    // Every benefit line in Starter (10), Pro (12) and Business (8) has an info icon.
+    expect(screen.getAllByRole('button', { name: /^Mais sobre:/ })).toHaveLength(30)
     fireEvent.click(screen.getByRole('button', { name: 'Mais sobre: Cadastro de clientes com histórico de trabalhos' }))
     expect(screen.getByRole('tooltip').textContent).toContain('todos os orçamentos de cada cliente')
   })
