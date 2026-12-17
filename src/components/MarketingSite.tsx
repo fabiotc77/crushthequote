@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import {
   ArrowRight, BadgeCheck, BellRing, Calculator, Check, ClipboardList,
-  ChevronDown, Images, LayoutDashboard, Link2, Minus, ShieldCheck, X,
+  ChevronDown, Images, Info, LayoutDashboard, Link2, Minus, ShieldCheck, X,
 } from 'lucide-react'
 import { Logo } from './shared'
 import { CountryFlag } from './CountryFlag'
@@ -143,6 +143,39 @@ function LanguagePicker({ locale, label, onChange }: { locale: SiteLocale; label
   )
 }
 
+function PlanFeature({ label, info, infoLabel, open, onToggle, onHover }: {
+  label: string; info: string; infoLabel: string; open: boolean
+  onToggle: () => void; onHover: (open: boolean) => void
+}) {
+  const tipId = useId()
+  return (
+    <li className="mkt-plan-feature">
+      <Check size={16} aria-hidden="true" />
+      <span className="mkt-plan-feature-label">{label}</span>
+      <span
+        className="mkt-info-wrap"
+        onMouseEnter={() => onHover(true)}
+        onMouseLeave={() => onHover(false)}
+      >
+        <button
+          type="button"
+          className="mkt-info-button"
+          aria-label={`${infoLabel}: ${label}`}
+          aria-expanded={open}
+          aria-describedby={open ? tipId : undefined}
+          onClick={(event) => { event.stopPropagation(); onToggle() }}
+          onFocus={() => onHover(true)}
+          onBlur={() => onHover(false)}
+          onKeyDown={(event) => { if (event.key === 'Escape') onHover(false) }}
+        >
+          <Info size={15} aria-hidden="true" />
+        </button>
+        {open ? <span className="mkt-info-tip" role="tooltip" id={tipId}>{info}</span> : null}
+      </span>
+    </li>
+  )
+}
+
 function setMeta(selector: string, attr: string, value: string) {
   document.head.querySelector(selector)?.setAttribute(attr, value)
 }
@@ -152,6 +185,7 @@ const featureIcons = [Calculator, Images, Link2, BellRing, ClipboardList, Layout
 export function MarketingSite() {
   const [locale, setLocale] = useState<SiteLocale>(detectSiteLocale)
   const [annual, setAnnual] = useState(false)
+  const [openTip, setOpenTip] = useState<string | null>(null)
   const [page] = useState<'home' | 'pricing'>(() => isPricingPath(window.location.pathname) ? 'pricing' : 'home')
   const copy = marketingCopy[locale]
   const pricing = pricingCopy[locale]
@@ -197,6 +231,15 @@ export function MarketingSite() {
     }
   }, [locale, copy, page, pricing])
 
+  useEffect(() => {
+    if (!openTip) return
+    const close = () => setOpenTip(null)
+    const onKey = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape') close() }
+    document.addEventListener('click', close)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', onKey) }
+  }, [openTip])
+
   const homePath = LOCALE_PATHS[locale]
   const pricingPath = PRICING_PATHS[locale]
   const anchor = (id: string) => page === 'pricing' ? `${homePath}#${id}` : `#${id}`
@@ -224,7 +267,20 @@ export function MarketingSite() {
             <p className="mkt-plan-blurb">{plan.blurb}</p>
             <p className="mkt-price">US${annual ? plan.annual : plan.monthly}<small>{annual ? copy.perYear : copy.perMonth}</small></p>
             <ul>
-              {plan.features.map((feature) => <li key={feature}><Check size={16} /> {feature}</li>)}
+              {plan.features.map((feature) => {
+                const tipKey = `${plan.name}:${feature.label}`
+                return (
+                  <PlanFeature
+                    key={tipKey}
+                    label={feature.label}
+                    info={feature.info}
+                    infoLabel={copy.featureInfo}
+                    open={openTip === tipKey}
+                    onToggle={() => setOpenTip(openTip === tipKey ? null : tipKey)}
+                    onHover={(next) => setOpenTip(next ? tipKey : null)}
+                  />
+                )
+              })}
             </ul>
             <a className={index === 1 ? 'primary-button' : 'secondary-button'} href={signupUrl}>{copy.cta}</a>
           </article>

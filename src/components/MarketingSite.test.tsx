@@ -76,6 +76,18 @@ describe('marketing website', () => {
     expect(document.title).toMatch(/Tarifs du logiciel de devis/i)
   })
 
+  it('shows clear plan benefits with info popups and the Starter limit', () => {
+    window.history.replaceState(null, '', '/pt-br/prices/')
+    render(<MarketingSite />)
+    expect(screen.getByText('Até 10 orçamentos por mês')).toBeTruthy()
+    expect(screen.getByText('Receba por cartão ou ACH direto na sua conta')).toBeTruthy()
+    expect(screen.getByText('Orçamentos ilimitados')).toBeTruthy()
+    // Every benefit line in Starter (10), Pro (11) and Business (7) has an info icon.
+    expect(screen.getAllByRole('button', { name: /^Mais sobre:/ })).toHaveLength(28)
+    fireEvent.click(screen.getByRole('button', { name: 'Mais sobre: Cadastro de clientes com histórico de trabalhos' }))
+    expect(screen.getByRole('tooltip').textContent).toContain('todos os orçamentos de cada cliente')
+  })
+
   it('detects fr-CA browsers as the single Français', () => {
     Object.defineProperty(window.navigator, 'language', { value: 'fr-CA', configurable: true })
     Object.defineProperty(window.navigator, 'languages', { value: ['fr-CA'], configurable: true })
