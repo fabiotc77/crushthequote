@@ -186,9 +186,22 @@ export default function App() {
       setAuthUserId(data.session?.user.id ?? null)
       setAuthChecked(true)
       const joinToken = window.localStorage.getItem('ctq-join-token')
-      if (joinToken && data.session) {
-        window.localStorage.removeItem('ctq-join-token')
-        void supabase!.rpc('accept_team_invite', { invite_token: joinToken })
+      if (data.session) {
+        void (async () => {
+          if (joinToken) {
+            window.localStorage.removeItem('ctq-join-token')
+            await supabase!.rpc('accept_team_invite', { invite_token: joinToken })
+          }
+          const { data: memberships } = await supabase!
+            .from('company_members').select('role').eq('user_id', data.session!.user.id)
+          const isTeamMember = (memberships ?? []).some((row: { role: string }) => row.role !== 'owner')
+          if (isTeamMember) {
+            setState((current) => ({
+              ...current,
+              settings: { ...current.settings, onboardingCompleted: true, onboardingAccountId: data.session!.user.id },
+            }))
+          }
+        })()
       }
     }).catch(() => { if (active) setAuthChecked(true) })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
