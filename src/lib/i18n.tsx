@@ -53,6 +53,8 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Choose my plan': 'Escolher meu plano',
+  'Upgrade to Pro': 'Fazer upgrade para o Pro',
   'Monthly summary': 'Resumo mensal',
   'Open, approved and pending': 'Abertos, aprovados e pendentes',
   'Open proposals': 'Propostas abertas',
@@ -241,7 +243,6 @@ const ptBR: Record<string, string> = {
   'Search client, project or quote #': 'Buscar cliente, projeto ou nº do orçamento',
   'Filter quotes': 'Filtrar orçamentos',
   All: 'Todos',
-  Open: 'Abertos',
   'No quotes match.': 'Nenhum orçamento encontrado.',
   'Try another filter or create the next opportunity.':
     'Tente outro filtro ou crie a próxima oportunidade.',

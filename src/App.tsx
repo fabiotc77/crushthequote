@@ -400,12 +400,14 @@ export default function App() {
               <strong>{quotesCreatedThisMonth(state)} {t('of')} {STARTER_MONTHLY_QUOTE_LIMIT} {t('quotes this month')}</strong>
               <div className="plan-usage-bar"><span style={{ width: `${Math.min(100, (quotesCreatedThisMonth(state) / STARTER_MONTHLY_QUOTE_LIMIT) * 100)}%` }} /></div>
               <p>{t('Pro removes the limit and unlocks the closing tools.')}</p>
+              <button type="button" className="primary-button" onClick={() => setView({ name: 'settings' })}>{t('Upgrade to Pro')}</button>
             </>
           ) : plan === 'trial' ? (
             <>
               <span className="alpha-badge">TRIAL</span>
               <strong>{trialDaysLeft !== null ? `${trialDaysLeft} ${t('days of Business left')}` : t('Business unlocked')}</strong>
               <p>{t('Then Pro at US$14.99/month. Cancel anytime before day 16.')}</p>
+              <button type="button" className="primary-button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
             </>
           ) : (
             <>
@@ -419,6 +421,12 @@ export default function App() {
       </aside>
 
       <main className="main">
+        {plan === 'trial' ? (
+          <div className="trial-banner">
+            <span>{t('Trial')} · Business{trialDaysLeft !== null ? ` · ${trialDaysLeft} ${t('days left')}` : ''}</span>
+            <button type="button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
+          </div>
+        ) : null}
         <header className="mobile-header">
           <Logo />
           <span className="plan-badge plan-badge-mobile">{planBadge}</span>

@@ -868,3 +868,8 @@ html, body { overflow-x: clip; }
 .plan-usage-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; margin: 8px 0; }
 .plan-usage-bar span { display: block; height: 100%; background: #a3e635; border-radius: 999px; }
 .plan-usage-card .secondary-button { margin-top: 10px; }
+.sidebar-user-card { border-top: 1px solid rgba(255,255,255,.13); margin-top: 6px; padding-top: 13px; align-items: flex-start; }
+.sidebar-user-card .plan-badge { display: inline-block; }
+.trial-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #a3e635; color: #1a2e05; font-weight: 800; padding: 10px 18px; border-radius: 14px; margin-bottom: 18px; }
+.trial-banner button { background: #1a2e05; color: #ecfccb; border: 0; border-radius: 999px; padding: 7px 16px; font-weight: 800; cursor: pointer; font: inherit; }
+.plan-usage-card .primary-button { margin-top: 12px; width: 100%; justify-content: center; }

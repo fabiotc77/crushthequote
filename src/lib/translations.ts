@@ -1,4 +1,6 @@
 export const esES: Record<string, string> = {
+  'Choose my plan': 'Elegir mi plan',
+  'Upgrade to Pro': 'Pasar a Pro',
   'Monthly summary': 'Resumen mensual',
   'Open, approved and pending': 'Abiertos, aprobados y pendientes',
   'Open proposals': 'Propuestas abiertas',
@@ -216,7 +218,6 @@ export const esES: Record<string, string> = {
   'Search client, project or quote #': 'Buscar cliente, proyecto o n.º de presupuesto',
   'Filter quotes': 'Filtrar presupuestos',
   All: 'Todos',
-  Open: 'Abiertos',
   'No quotes match.': 'Ningún presupuesto coincide.',
   'Try another filter or create the next opportunity.':
     'Prueba otro filtro o crea la siguiente oportunidad.',
@@ -563,6 +564,8 @@ export const esES: Record<string, string> = {
 }
 
 export const frFR: Record<string, string> = {
+  'Choose my plan': 'Choisir mon plan',
+  'Upgrade to Pro': 'Passer à Pro',
   'Monthly summary': 'Résumé mensuel',
   'Open, approved and pending': 'Ouverts, approuvés et en attente',
   'Open proposals': 'Propositions ouvertes',
