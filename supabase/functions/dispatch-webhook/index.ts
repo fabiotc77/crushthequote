@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
   if (companyIds.length === 0) return Response.json({ error: 'no company' }, { status: 400, headers: cors })
 
   const admin = createClient(supabaseUrl, serviceKey)
-  const { data: endpoints } = await admin
+  const { data: endpoints, error: endpointsError } = await admin
     .from('webhook_endpoints')
     .select('url, events')
     .in('company_id', companyIds)
@@ -79,5 +79,5 @@ Deno.serve(async (req) => {
     }
   }))
 
-  return Response.json({ sent: results.length, results }, { headers: cors })
+  return Response.json({ sent: results.length, results, debug: { companies: companyIds.length, endpoints: endpoints?.length ?? 0, error: endpointsError?.message ?? null } }, { headers: cors })
 })
