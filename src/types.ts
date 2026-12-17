@@ -182,6 +182,7 @@ export interface TeamPermissions {
   seeCosts: boolean
   seeMetrics: boolean
   inviteMembers: boolean
+  removeMembers: boolean
   manageSettings: boolean
 }
 export interface TeamInvite {

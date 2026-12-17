@@ -53,6 +53,7 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Remove team members': 'Remover membros da equipe',
   'Team': 'Equipe',
   'Owner': 'Dono',
   'Invite pending': 'Convite pendente',
@@ -589,12 +590,10 @@ const ptBR: Record<string, string> = {
     'Quando desligado, os campos e linhas de imposto desaparecem da criação do orçamento e da proposta do cliente.',
   'Proposal PDF': 'PDF da proposta',
   'Open PDF': 'Abrir PDF',
-  Close: 'Fechar',
   'Message copied.': 'Mensagem copiada.',
   'If WhatsApp, email or SMS did not open, copy the message and attach the PDF shown here.':
     'Se WhatsApp, e-mail ou SMS não abrir, copie a mensagem e anexe o PDF mostrado aqui.',
   'Tools': 'Ferramentas',
-  'Closing tools': 'Ferramentas para fechar mais',
   'Productivity, follow-up and closing help in one place.': 'Produtividade, follow-up e ajuda para fechar em um só lugar.',
   'Closing Coach': 'Coach de fechamento',
   'Local smart assistant — no AI API cost.': 'Assistente inteligente local — sem custo de API de IA.',
