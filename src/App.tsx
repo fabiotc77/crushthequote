@@ -346,9 +346,6 @@ export default function App() {
   const trialDaysLeft = state.settings.trialEndsAt
     ? Math.max(0, Math.ceil((new Date(state.settings.trialEndsAt).getTime() - Date.now()) / 86400000))
     : null
-  const planBadge = plan === 'trial'
-    ? `${t('Trial')} · Business${trialDaysLeft !== null ? ` · ${trialDaysLeft} ${t('days left')}` : ''}`
-    : `${t('Plan')} ${PLAN_LABELS[plan]}`
   const openQuotes = state.quotes.filter((quote) => isOpen(quote) && !quote.archived)
 
   return (
