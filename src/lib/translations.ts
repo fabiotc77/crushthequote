@@ -1,4 +1,7 @@
 export const esES: Record<string, string> = {
+  'Ready-made templates': 'Plantillas listas',
+  'Included in Pro and Business': 'Incluido en Pro y Business',
+  'Ready-made templates are included in Pro and Business.': 'Las plantillas listas están incluidas en Pro y Business.',
   'Create your account': 'Crea tu cuenta',
   'Welcome back': 'Bienvenido de nuevo',
   'Recover password': 'Recuperar contraseña',
@@ -504,6 +507,9 @@ export const esES: Record<string, string> = {
 }
 
 export const frFR: Record<string, string> = {
+  'Ready-made templates': 'Modèles prêts à l’emploi',
+  'Included in Pro and Business': 'Inclus dans Pro et Business',
+  'Ready-made templates are included in Pro and Business.': 'Les modèles prêts à l’emploi sont inclus dans Pro et Business.',
   'Create your account': 'Créez votre compte',
   'Welcome back': 'Bon retour',
   'Recover password': 'Récupérer le mot de passe',

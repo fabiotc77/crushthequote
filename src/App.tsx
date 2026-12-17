@@ -19,6 +19,7 @@ import { QuotesView, TodayView } from './components/TodayQuotes'
 import { ToolsView } from './components/ToolsView'
 import { initials, isOpen, Logo, uid } from './components/shared'
 import { seedState } from './data/seed'
+import { canUseReadyTemplates, readyMadeTemplates } from './data/readyTemplates'
 import { localizeDemoState } from './data/localizeDemo'
 import {
   createTranslator,
@@ -427,6 +428,14 @@ export default function App() {
               if (!template) return
               const now = new Date()
               setTemplateDraft({ ...template.quote, id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
+              setView({ name: 'editor' })
+            }}
+            readyTemplates={readyMadeTemplates(state.settings)}
+            readyTemplatesLocked={!canUseReadyTemplates(state.settings)}
+            onUseReadyTemplate={(template) => {
+              if (!canUseReadyTemplates(state.settings)) { setToast(t('Ready-made templates are included in Pro and Business.')); return }
+              const now = new Date()
+              setTemplateDraft({ ...template.quote, items: template.quote.items.map((item) => ({ ...item, id: uid('item') })), id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
               setView({ name: 'editor' })
             }}
             onArchive={(quote) => {

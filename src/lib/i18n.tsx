@@ -53,6 +53,9 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Ready-made templates': 'Templates prontos',
+  'Included in Pro and Business': 'Incluído no Pro e no Business',
+  'Ready-made templates are included in Pro and Business.': 'Os templates prontos estão incluídos no Pro e no Business.',
   'Price it. Send it. Close it.': 'Precifique. Envie. Feche.',
   'Main navigation': 'Navegação principal',
   Today: 'Hoje',

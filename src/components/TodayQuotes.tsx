@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { calculateQuoteTotals, formatDate } from '../lib/pricing'
 import { useI18n } from '../lib/i18n'
-import type { AppState, Quote, QuoteStatus } from '../types'
+import type { AppState, Quote, QuoteStatus, QuoteTemplate } from '../types'
 import {
   dueLabel,
   initials,
@@ -242,6 +242,9 @@ export function QuotesView({
   onDelete,
   onArchive,
   onUseTemplate,
+  readyTemplates,
+  readyTemplatesLocked,
+  onUseReadyTemplate,
 }: {
   state: AppState
   money: MoneyFormatter
@@ -250,6 +253,9 @@ export function QuotesView({
   onDelete: (quote: Quote) => void
   onArchive: (quote: Quote) => void
   onUseTemplate?: (templateId: string) => void
+  readyTemplates?: QuoteTemplate[]
+  readyTemplatesLocked?: boolean
+  onUseReadyTemplate?: (template: QuoteTemplate) => void
 }) {
   const { t } = useI18n()
   const [query, setQuery] = useState('')
@@ -287,6 +293,7 @@ export function QuotesView({
 
       <section className="panel">
               {state.quoteTemplates?.length ? <div className="quote-templates"><strong>{t('My proposal templates')}</strong><div>{state.quoteTemplates.map((template) => <button key={template.id} className="filter-chip" onClick={() => onUseTemplate?.(template.id)}>{t('Use template')}: {template.name}</button>)}</div></div> : null}
+              {readyTemplates?.length ? <div className="quote-templates"><strong>{t('Ready-made templates')}</strong>{readyTemplatesLocked ? <span> · {t('Included in Pro and Business')}</span> : null}<div>{readyTemplates.map((template) => <button key={template.id} className="filter-chip" onClick={() => onUseReadyTemplate?.(template)}>{template.name}</button>)}</div></div> : null}
 <div className="toolbar">
           <label className="search-box">
             <Search size={18} />
