@@ -155,11 +155,13 @@ export function TodayView({
             </button>
           </div>
         </div>
+        {hideCompanyResults ? null : (
         <div className="hero-score">
           <span>{t('Open quotes value')}</span>
           <strong>{money(pipelineValue)}</strong>
           <small>{t('{count} open quotes', { count: openQuotes.length })}</small>
         </div>
+        )}
       </section>
 
       {state.quotes.some((quote) => quote.internalApproval?.status === 'pending') ? (
@@ -173,6 +175,7 @@ export function TodayView({
         </section>
       ) : null}
 
+      {hideCompanyResults ? null : (
       <section className="metric-grid" aria-label={t('Key metrics')}>
         <article className="metric-card metric-action">
           <span><BellRing size={18} /> {t('Needs action')}</span>
@@ -195,9 +198,10 @@ export function TodayView({
           <small>{t('Across approved proposals')}</small>
         </article>
       </section>
+      )}
 
       {hideCompanyResults ? null : <DashboardAnalytics state={state} money={money} onGoalsChange={onGoalsChange} />}
-      <MoneyMissions state={state} money={money} onOpen={onOpen} />
+      {hideCompanyResults ? null : <MoneyMissions state={state} money={money} onOpen={onOpen} />}
 
       <section className="panel">
         <div className="panel-heading">
