@@ -136,7 +136,7 @@ export function TeamView({ state, onInvitesChange }: {
           ))}
         </div>
         <div className="permission-grid">
-          {PERMISSION_LABELS.map((item) => (
+          {PERMISSION_LABELS.filter((item) => role !== 'member' || (item.key !== 'inviteMembers' && item.key !== 'removeMembers')).map((item) => (
             <label key={item.key} className="permission-toggle">
               <span>{t(item.label)}</span>
               <input type="checkbox" checked={permissions[item.key]}
