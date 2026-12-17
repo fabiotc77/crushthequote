@@ -311,7 +311,9 @@ export function MarketingSite() {
       <main id="top" className="mkt-pricing-page">
         <section className="mkt-pricing-hero" aria-labelledby="pricing-page-title">
           <p className="mkt-kicker">{pricing.kicker}</p>
-          <h1 id="pricing-page-title">{pricing.title}</h1>
+          <h1 id="pricing-page-title">{pricing.title.split('. ').map((part, index, parts) => (
+            <span key={part} className="mkt-pricing-title-line">{part}{index < parts.length - 1 ? '.' : ''}</span>
+          ))}</h1>
           <p className="mkt-section-sub">{pricing.sub}</p>
           {planCards}
         </section>

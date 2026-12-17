@@ -570,9 +570,8 @@
   text-align: center;
 }
 .mkt-pricing-hero h1 {
-  max-width: 13ch;
   margin: 0 auto;
-  font-size: clamp(2.7rem, 5.6vw, 4.5rem);
+  font-size: clamp(2.7rem, 4.6vw, 3.9rem);
   line-height: 1;
   letter-spacing: -.055em;
   text-wrap: balance;
@@ -663,3 +662,8 @@
 }
 
 .mkt-plan-feature-label { hyphens: none; overflow-wrap: normal; }
+
+.mkt-pricing-title-line { display: block; }
+@media (min-width: 641px) {
+  .mkt-pricing-title-line { white-space: nowrap; }
+}
