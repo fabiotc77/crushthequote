@@ -145,9 +145,15 @@ export function dueLabel(quote: Quote, t: Translator = (text) => text) {
 export function Logo() {
   return (
     <div className="logo" aria-label="CrushTheQuote">
-      <span className="logo-mark">C</span>
+      <svg className="logo-mark" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+        <rect width="300" height="300" rx="72" fill="#84cc16" />
+        <polyline points="68,110 150,42 232,110" fill="none" stroke="#101828" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="75" y="122" width="150" height="96" rx="28" fill="#101828" />
+        <polygon points="107,214 107,262 163,214" fill="#101828" />
+        <polyline points="108,172 138,200 194,137" fill="none" stroke="#ffffff" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       <span>
-        Crush<strong>TheQuote</strong>
+        CrushThe<strong>Quote</strong>
       </span>
     </div>
   )
