@@ -346,7 +346,7 @@ const pricingEn: PricingPageCopy = {
   feature: 'Feature', included: 'Included', notIncluded: 'Not included',
   groups: [
     { title: 'Proposals', rows: [
-      { label: 'Clients & projects', values: [true, true, true] },
+      { label: 'Client list with job history', values: [true, true, true] },
       { label: 'Quotes', values: ['10 / month', 'Unlimited', 'Unlimited'] },
       { label: 'Cost, contingency, margin/markup & tax calculator', values: [true, true, true] },
       { label: 'Proposal secure link & PDF', values: [true, true, true] },
@@ -416,7 +416,7 @@ const pricingPt: PricingPageCopy = {
   feature: 'Recurso', included: 'Incluído', notIncluded: 'Não incluído',
   groups: [
     { title: 'Propostas', rows: [
-      { label: 'Clientes e projetos', values: [true, true, true] },
+      { label: 'Cadastro de clientes com histórico de trabalhos', values: [true, true, true] },
       { label: 'Orçamentos', values: ['10 / mês', 'Ilimitados', 'Ilimitados'] },
       { label: 'Calculadora de custo, contingência, margem/markup e imposto', values: [true, true, true] },
       { label: 'Link seguro da proposta e PDF', values: [true, true, true] },
@@ -486,7 +486,7 @@ const pricingEs: PricingPageCopy = {
   feature: 'Función', included: 'Incluido', notIncluded: 'No incluido',
   groups: [
     { title: 'Propuestas', rows: [
-      { label: 'Clientes y proyectos', values: [true, true, true] },
+      { label: 'Clientes con historial de trabajos', values: [true, true, true] },
       { label: 'Presupuestos', values: ['10 / mes', 'Ilimitados', 'Ilimitados'] },
       { label: 'Calculadora de costo, contingencia, margen/markup e impuestos', values: [true, true, true] },
       { label: 'Enlace seguro de propuesta y PDF', values: [true, true, true] },
@@ -556,7 +556,7 @@ const pricingFr: PricingPageCopy = {
   feature: 'Fonction', included: 'Inclus', notIncluded: 'Non inclus',
   groups: [
     { title: 'Propositions', rows: [
-      { label: 'Clients et projets', values: [true, true, true] },
+      { label: 'Clients avec historique des chantiers', values: [true, true, true] },
       { label: 'Devis', values: ['10 / mois', 'Illimités', 'Illimités'] },
       { label: 'Calculateur coût, imprévus, marge/markup et taxes', values: [true, true, true] },
       { label: 'Lien sécurisé de proposition et PDF', values: [true, true, true] },
