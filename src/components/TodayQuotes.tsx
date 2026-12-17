@@ -160,6 +160,17 @@ export function TodayView({
         </div>
       </section>
 
+      {state.quotes.some((quote) => quote.internalApproval?.status === 'pending') ? (
+        <section className="panel">
+          <h2>{t('Pending approvals')}</h2>
+          {state.quotes.filter((quote) => quote.internalApproval?.status === 'pending').map((quote) => (
+            <button key={quote.id} type="button" className="team-owner-row" style={{ width: '100%', background: 'none', border: 0, borderBottom: '1px solid var(--border)', cursor: 'pointer', font: 'inherit', textAlign: 'left' }} onClick={() => onOpen(quote.id)}>
+              <span><strong>{quote.number} · {quote.projectTitle}</strong><small>{t('Requested by')} {quote.internalApproval?.requestedBy}</small></span>
+            </button>
+          ))}
+        </section>
+      ) : null}
+
       <section className="metric-grid" aria-label={t('Key metrics')}>
         <article className="metric-card metric-action">
           <span><BellRing size={18} /> {t('Needs action')}</span>

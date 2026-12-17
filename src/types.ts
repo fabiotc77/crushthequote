@@ -126,6 +126,14 @@ export interface Quote {
   paymentSchedule?: { label: string; percent: number }[]
   clientView?: { showItemPrices?: boolean; showQuantities?: boolean; groupBySection?: boolean }
   activity: QuoteActivity[]
+  internalApproval?: {
+    status: 'pending' | 'approved' | 'changes_requested'
+    requestedBy: string
+    requestedAt: string
+    decidedBy?: string
+    decidedAt?: string
+    note?: string
+  }
   invoice?: {
     number: string
     total: number

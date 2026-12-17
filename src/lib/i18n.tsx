@@ -53,6 +53,20 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Internal approval': 'Aprovação interna',
+  'Send for approval': 'Enviar para aprovação',
+  'Waiting for internal approval': 'Aguardando aprovação interna',
+  'Requested by': 'Solicitado por',
+  'Approve and release sending': 'Aprovar e liberar envio',
+  'Request changes': 'Pedir ajuste',
+  'Edit and approve': 'Editar e aprovar',
+  'Approved internally by': 'Aprovado internamente por',
+  'Ready to send to the client.': 'Pronto para enviar ao cliente.',
+  'Changes requested by': 'Ajuste pedido por',
+  'Adjust the quote and send for approval again.': 'Ajuste o orçamento e envie para aprovação de novo.',
+  'Send for approval again': 'Enviar para aprovação de novo',
+  'Pending approvals': 'Aprovações pendentes',
+  'Team members without approval permission send the quote here first. A manager, administrator or the owner approves before it goes to the client.': 'Quem não tem permissão de aprovar envia o orçamento para cá primeiro. Um gerente, administrador ou o dono aprova antes de ir ao cliente.',
   'Remove team members': 'Remover membros da equipe',
   'Team': 'Equipe',
   'Owner': 'Dono',

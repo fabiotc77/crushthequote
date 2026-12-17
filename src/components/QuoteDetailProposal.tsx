@@ -250,6 +250,42 @@ export function QuoteDetail({
       </div>
 
 
+      {quote.status !== 'approved' && quote.status !== 'lost' ? (
+        <section className="panel">
+          <h2>{t('Internal approval')}</h2>
+          {!quote.internalApproval ? (
+            <>
+              <p>{t('Team members without approval permission send the quote here first. A manager, administrator or the owner approves before it goes to the client.')}</p>
+              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } })}>
+                {t('Send for approval')}
+              </button>
+            </>
+          ) : quote.internalApproval.status === 'pending' ? (
+            <>
+              <p><strong>{t('Waiting for internal approval')}</strong> · {t('Requested by')} {quote.internalApproval.requestedBy}</p>
+              <div className="inline-actions">
+                <button type="button" className="primary-button" onClick={() => onUpdate({ ...quote, internalApproval: { ...quote.internalApproval!, status: 'approved', decidedBy: settings.ownerName, decidedAt: new Date().toISOString() } })}>
+                  {t('Approve and release sending')}
+                </button>
+                <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { ...quote.internalApproval!, status: 'changes_requested', decidedBy: settings.ownerName, decidedAt: new Date().toISOString() } })}>
+                  {t('Request changes')}
+                </button>
+                <button type="button" className="secondary-button" onClick={onEdit}>{t('Edit and approve')}</button>
+              </div>
+            </>
+          ) : quote.internalApproval.status === 'approved' ? (
+            <p>{t('Approved internally by')} {quote.internalApproval.decidedBy}. {t('Ready to send to the client.')}</p>
+          ) : (
+            <>
+              <p>{t('Changes requested by')} {quote.internalApproval.decidedBy}. {t('Adjust the quote and send for approval again.')}</p>
+              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } })}>
+                {t('Send for approval again')}
+              </button>
+            </>
+          )}
+        </section>
+      ) : null}
+
       {quote.status === 'approved' ? (
         <section className="panel">
           <h2>{t('Invoice')}</h2>
