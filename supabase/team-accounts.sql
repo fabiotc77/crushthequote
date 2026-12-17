@@ -1,0 +1,66 @@
+-- CrushTheQuote team accounts: invites, roles, permissions.
+-- Paste in Supabase SQL Editor and run once. Safe to run again.
+
+alter table public.company_members add column if not exists permissions jsonb not null default '{}'::jsonb;
+alter table public.company_members drop constraint if exists company_members_role_check;
+alter table public.company_members add constraint company_members_role_check
+  check (role in ('owner', 'admin', 'manager', 'member'));
+
+create table if not exists public.team_invites (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  email text not null,
+  role text not null check (role in ('admin', 'manager', 'member')),
+  permissions jsonb not null default '{}'::jsonb,
+  token_hash text not null unique,
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'revoked')),
+  invited_by uuid references auth.users(id) on delete set null,
+  expires_at timestamptz not null default now() + interval '14 days',
+  created_at timestamptz not null default now(),
+  accepted_at timestamptz
+);
+create index if not exists team_invites_company_idx on public.team_invites (company_id, status);
+alter table public.team_invites enable row level security;
+
+drop policy if exists "members read team invites" on public.team_invites;
+create policy "members read team invites" on public.team_invites
+  for select to authenticated
+  using (exists (select 1 from public.company_members m
+                 where m.company_id = team_invites.company_id and m.user_id = auth.uid()));
+
+grant select on public.team_invites to authenticated;
+grant all on public.team_invites to service_role;
+grant select on public.company_members to authenticated;
+grant all on public.company_members to service_role;
+
+-- Accept an invite: the signed-in user joins the company with the
+-- role and permission toggles chosen at invite time.
+create or replace function public.accept_team_invite(invite_token text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  invite public.team_invites%rowtype;
+  member_count integer;
+begin
+  if auth.uid() is null then raise exception 'authentication required'; end if;
+  select * into invite from public.team_invites
+   where token_hash = encode(digest(invite_token, 'sha256'), 'hex')
+     and status = 'pending' and expires_at > now()
+   for update;
+  if not found then raise exception 'invalid or expired invite'; end if;
+  select count(*) into member_count from public.company_members where company_id = invite.company_id;
+  if member_count >= 5 then raise exception 'team limit reached'; end if;
+  insert into public.company_members (company_id, user_id, role, permissions, can_view_costs)
+  values (invite.company_id, auth.uid(), invite.role, invite.permissions,
+          coalesce((invite.permissions->>'seeCosts')::boolean, false))
+  on conflict (company_id, user_id) do update
+    set role = excluded.role, permissions = excluded.permissions, can_view_costs = excluded.can_view_costs;
+  update public.team_invites set status = 'accepted', accepted_at = now() where id = invite.id;
+  return invite.company_id;
+end;
+$$;
+revoke all on function public.accept_team_invite(text) from public, anon;
+grant execute on function public.accept_team_invite(text) to authenticated;

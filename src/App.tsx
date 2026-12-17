@@ -19,6 +19,7 @@ import { SettingsView } from './components/SettingsView'
 import { QuotesView, TodayView } from './components/TodayQuotes'
 import { ToolsView } from './components/ToolsView'
 import { TeamView } from './components/TeamView'
+import { JoinTeam } from './components/JoinTeam'
 import { PlanLockProvider } from './components/PlanLock'
 import { initials, isOpen, Logo, uid } from './components/shared'
 import { seedState } from './data/seed'
@@ -167,6 +168,9 @@ export default function App() {
   if (window.location.pathname === '/login') {
     return <I18nProvider locale="en-US"><AuthView /></I18nProvider>
   }
+  if (window.location.pathname === '/join') {
+    return <I18nProvider locale="en-US"><JoinTeam /></I18nProvider>
+  }
   const [state, setState] = useState<AppState>(loadState)
   const [view, setView] = useState<View>({ name: 'today' })
   const [templateDraft, setTemplateDraft] = useState<Quote | null>(null)
@@ -181,6 +185,11 @@ export default function App() {
       if (!active) return
       setAuthUserId(data.session?.user.id ?? null)
       setAuthChecked(true)
+      const joinToken = window.localStorage.getItem('ctq-join-token')
+      if (joinToken && data.session) {
+        window.localStorage.removeItem('ctq-join-token')
+        void supabase!.rpc('accept_team_invite', { invite_token: joinToken })
+      }
     }).catch(() => { if (active) setAuthChecked(true) })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return

@@ -53,6 +53,9 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Sending invite...': 'Enviando convite...',
+  'Invite sent by email.': 'Convite enviado por e-mail.',
+  'Could not send the invite: {error}': 'Não consegui enviar o convite: {error}',
   'Internal approval': 'Aprovação interna',
   'Send for approval': 'Enviar para aprovação',
   'Waiting for internal approval': 'Aguardando aprovação interna',

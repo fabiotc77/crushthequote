@@ -5,6 +5,7 @@ import { effectivePlan } from '../lib/plan'
 import type { AppState, TeamInvite, TeamPermissions, TeamRole } from '../types'
 import { Field, uid } from './shared'
 import { usePlanLock } from './PlanLock'
+import { supabase } from '../lib/supabase'
 
 export const ROLE_PRESETS: Record<TeamRole, TeamPermissions> = {
   admin: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: true, seeCosts: true, seeMetrics: true, inviteMembers: true, removeMembers: true, manageSettings: true },
@@ -44,13 +45,23 @@ export function TeamView({ state, onInvitesChange }: {
     setPermissions(ROLE_PRESETS[next])
   }
 
-  const invite = () => {
+  const invite = async () => {
     if (plan === 'starter') { planLock({ feature: t('Team'), plan: 'Pro' }); return }
     if (!email.includes('@')) { setMessage(t('Enter a valid email.')); return }
     if (invites.length + 1 >= limit) { setMessage(t('Your plan member limit is full.')); return }
+    setMessage(t('Sending invite...'))
+    if (supabase) {
+      const { data, error } = await supabase.functions.invoke('send-team-invite', {
+        body: { email: email.trim(), role, permissions },
+      })
+      if (error || data?.error) {
+        setMessage(t('Could not send the invite: {error}', { error: data?.error ?? error?.message ?? 'unknown' }))
+        return
+      }
+    }
     onInvitesChange([...invites, { id: uid('invite'), email: email.trim(), role, permissions, status: 'pending', createdAt: new Date().toISOString() }])
     setEmail('')
-    setMessage(t('Invite saved. It will be emailed when team accounts go live.'))
+    setMessage(t('Invite sent by email.'))
   }
 
   const roleMeta: { value: TeamRole; label: string; hint: string; icon: typeof Crown }[] = [
