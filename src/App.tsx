@@ -178,7 +178,12 @@ export default function App() {
       setAuthUserId(data.session?.user.id ?? null)
       setAuthChecked(true)
     }).catch(() => { if (active) setAuthChecked(true) })
-    return () => { active = false }
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return
+      setAuthUserId(session?.user.id ?? null)
+      setAuthChecked(true)
+    })
+    return () => { active = false; listener.subscription.unsubscribe() }
   }, [])
 
   useEffect(() => {
@@ -316,6 +321,10 @@ export default function App() {
 
   const accountNeedsOnboarding = Boolean(authUserId && state.settings.onboardingAccountId !== authUserId)
   if (!authChecked) {
+    return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
+  }
+  if (supabase && !authUserId && /(^|\.)crushthequote\.com$/.test(window.location.hostname)) {
+    window.location.replace('/login')
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
   }
   if (!state.settings.onboardingCompleted || accountNeedsOnboarding) {
