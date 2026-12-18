@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { AppState } from '../types'
+import type { AppState, Quote } from '../types'
 
 /**
  * Online sync for the beta phase.
@@ -90,21 +90,26 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       if (error) return
     }
 
-    // Remove rows deleted locally (archive stays, it is just a flag).
-    const { data: existing } = await supabase
-      .from('quotes')
-      .select('id, local_id')
-      .eq('company_id', companyId)
-    if (existing) {
-      const keep = new Set(state.quotes.map((quote) => quote.id))
-      const staleIds = existing
-        .filter((row) => row.local_id && !keep.has(row.local_id as string))
-        .map((row) => row.id)
-      if (staleIds.length > 0) {
-        await supabase.from('quotes').delete().in('id', staleIds)
-      }
-    }
   } catch {
     // Sync must never break the local alpha/demo flow.
+  }
+}
+
+export async function loadQuotesFromSupabase(state: AppState): Promise<Quote[] | null> {
+  if (!supabase) return null
+  try {
+    const companyId = await ensureCompanyId(state)
+    if (!companyId) return null
+    const { data } = await supabase.from('quotes').select('payload').eq('company_id', companyId)
+    if (!data) return null
+    const remote = data.map((row: any) => row.payload?.quote).filter(Boolean) as Quote[]
+    const byId = new Map<string, Quote>()
+    for (const quote of [...state.quotes, ...remote]) {
+      const current = byId.get(quote.id)
+      if (!current || (quote.updatedAt ?? '') >= (current.updatedAt ?? '')) byId.set(quote.id, quote)
+    }
+    return [...byId.values()]
+  } catch {
+    return null
   }
 }

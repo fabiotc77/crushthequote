@@ -37,7 +37,7 @@ import {
   type SupportedLocale,
 } from './lib/i18n'
 import { addDays, formatCurrency } from './lib/pricing'
-import { syncQuotesToSupabase } from './lib/quoteSync'
+import { loadQuotesFromSupabase, syncQuotesToSupabase } from './lib/quoteSync'
 import { dispatchQuoteStatusWebhooks } from './lib/integrations'
 import { effectivePlan, PLAN_LABELS, quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, starterLimitReached } from './lib/plan'
 import { supabase } from './lib/supabase'
@@ -204,6 +204,8 @@ export default function App() {
           const myMembership = rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null
           setMembership(myMembership)
           window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes ? '1' : '0')
+          const remoteQuotes = await loadQuotesFromSupabase(state)
+          if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes }))
           const isTeamMember = rows.some((row) => row.role !== 'owner')
           if (isTeamMember) {
             setState((current) => ({
