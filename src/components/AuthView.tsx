@@ -165,6 +165,7 @@ export function AuthView() {
           await supabase.from('profiles').insert({
             user_id: data.user.id,
             username: username.trim() || null,
+            display_name: username.trim() || null,
             phone: phone.trim() || null,
           })
           window.location.assign('/')
