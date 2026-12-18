@@ -14,6 +14,7 @@ import type { AppState, Quote } from '../types'
  */
 
 let cachedCompanyId: string | null = null
+let cachedUserId: string | null = null
 
 export async function ensureCompanyId(state: AppState): Promise<string | null> {
   if (!supabase) return null
@@ -21,7 +22,9 @@ export async function ensureCompanyId(state: AppState): Promise<string | null> {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return null
-  if (cachedCompanyId) return cachedCompanyId
+  if (cachedCompanyId && cachedUserId === user.id) return cachedCompanyId
+  cachedCompanyId = null
+  cachedUserId = user.id
 
   const { data: memberships } = await supabase.rpc('list_team_members')
   const mine = ((memberships ?? []) as { user_id: string; company_id?: string; role: string }[])
