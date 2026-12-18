@@ -222,6 +222,7 @@ export default function App() {
           }
           const companySettings = await loadCompanySettings(state)
           if (companySettings) setState((current) => ({ ...current, settings: { ...current.settings, businessName: companySettings.businessName || current.settings.businessName, ownerName: companySettings.ownerName || current.settings.ownerName } }))
+          await syncQuotesToSupabase(state)
           const remoteQuotes = await loadQuotesFromSupabase(state)
           if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes }))
           const isTeamMember = rows.some((row) => row.role !== 'owner')
