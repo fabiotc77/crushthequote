@@ -303,8 +303,7 @@ export function QuoteDetail({
             <>
               <p><strong>{quote.invoice.number}</strong> · {money(quote.invoice.total)} · {t('Due')} {new Date(quote.invoice.dueDate).toLocaleDateString(locale)} · {quote.invoice.status === 'paid' ? t('Paid') : t('Open')}</p>
               {quote.invoice.status === 'open' ? (
-                {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p> : (
-              <div className="inline-actions">
+                <div className="inline-actions">
                   {(['cash', 'check', 'zelle', 'other'] as const).map((method) => (
                     <button key={method} type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, invoice: { ...quote.invoice!, status: 'paid', paidAt: new Date().toISOString(), paymentMethod: method } })}>
                       {t('Mark paid')} · {method}
@@ -546,8 +545,7 @@ export function QuoteDetail({
                   {playbook.moves.map((move) => <li key={move}><Check size={16} /> {t(move)}</li>)}
                 </ul>
                 <blockquote>{t(playbook.message)}</blockquote>
-                {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p> : (
-              <div className="inline-actions">
+                <div className="inline-actions">
                   <button className="primary-button" onClick={() => copyMessage(t(playbook.message))}>
                     {copied ? <Check size={16} /> : <ClipboardCopy size={16} />} {copied ? t('Copied') : t('Copy recovery message')}
                   </button>
