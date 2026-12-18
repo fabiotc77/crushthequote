@@ -115,3 +115,19 @@ as $$
 $$;
 revoke all on function public.list_team_members() from public, anon;
 grant execute on function public.list_team_members() to authenticated;
+drop function if exists public.list_team_members();
+create or replace function public.list_team_members()
+returns table (user_id uuid, email text, role text, permissions jsonb, display_name text, company_id uuid, company_name text)
+language sql
+security definer
+set search_path = public
+as $$
+  select m.user_id, u.email, m.role, m.permissions, p.display_name, m.company_id, c.name
+  from public.company_members m
+  join auth.users u on u.id = m.user_id
+  join public.companies c on c.id = m.company_id
+  left join public.profiles p on p.user_id = m.user_id
+  where m.company_id in (select company_id from public.company_members where user_id = auth.uid());
+$$;
+revoke all on function public.list_team_members() from public, anon;
+grant execute on function public.list_team_members() to authenticated;

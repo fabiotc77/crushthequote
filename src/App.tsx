@@ -206,6 +206,10 @@ export default function App() {
           const { data: memberships } = await supabase!.rpc('list_team_members')
           const allRows = (memberships ?? []) as { user_id: string; role: string; permissions?: Record<string, boolean> }[]
           const rows = allRows.filter((row) => row.user_id === data.session!.user.id)
+          const companyRow = rows.find((row: any) => row.role !== 'owner') ?? rows[0]
+          if ((companyRow as any)?.company_name) {
+            setState((current) => ({ ...current, settings: { ...current.settings, businessName: (companyRow as any).company_name } }))
+          }
           const myMembership = rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null
           setMembership(myMembership)
           window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || (myMembership.role !== 'member' && (myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes)) ? '1' : '0')
