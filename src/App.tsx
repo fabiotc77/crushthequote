@@ -197,9 +197,9 @@ export default function App() {
             window.localStorage.removeItem('ctq-join-token')
             await supabase!.rpc('accept_team_invite', { invite_token: joinToken })
           }
-          const { data: memberships } = await supabase!
-            .from('company_members').select('role, permissions').eq('user_id', data.session!.user.id)
-          const rows = (memberships ?? []) as { role: string; permissions?: Record<string, boolean> }[]
+          const { data: memberships } = await supabase!.rpc('list_team_members')
+          const allRows = (memberships ?? []) as { user_id: string; role: string; permissions?: Record<string, boolean> }[]
+          const rows = allRows.filter((row) => row.user_id === data.session!.user.id)
           setMembership(rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null)
           const isTeamMember = rows.some((row) => row.role !== 'owner')
           if (isTeamMember) {
