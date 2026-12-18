@@ -120,3 +120,14 @@ export async function loadQuotesFromSupabase(state: AppState): Promise<Quote[] |
     return null
   }
 }
+
+export async function loadCompanySettings(state: AppState): Promise<{ businessName?: string; ownerName?: string } | null> {
+  if (!supabase) return null
+  try {
+    const companyId = await ensureCompanyId(state)
+    if (!companyId) return null
+    const { data } = await supabase.from('companies').select('name, owner_name').eq('id', companyId).maybeSingle()
+    if (!data) return null
+    return { businessName: data.name as string, ownerName: (data.owner_name as string) || undefined }
+  } catch { return null }
+}
