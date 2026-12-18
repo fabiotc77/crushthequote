@@ -203,7 +203,7 @@ export default function App() {
           const rows = allRows.filter((row) => row.user_id === data.session!.user.id)
           const myMembership = rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null
           setMembership(myMembership)
-          window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes ? '1' : '0')
+          window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || (myMembership.role !== 'member' && (myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes)) ? '1' : '0')
           const remoteQuotes = await loadQuotesFromSupabase(state)
           if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes }))
           const isTeamMember = rows.some((row) => row.role !== 'owner')
@@ -384,7 +384,7 @@ export default function App() {
   }
 
   if (membership) {
-    window.localStorage.setItem('ctq-can-send', membership.role === 'owner' || membership.permissions?.approveQuotes || membership.permissions?.sendQuotes ? '1' : '0')
+    window.localStorage.setItem('ctq-can-send', membership.role === 'owner' || (membership.role !== 'member' && (membership.permissions?.approveQuotes || membership.permissions?.sendQuotes)) ? '1' : '0')
   }
   const notificationCount = state.quotes.filter((quote) =>
     quote.internalApproval?.status === 'pending' || quote.internalApproval?.status === 'approved').length
