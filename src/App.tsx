@@ -207,6 +207,12 @@ export default function App() {
           const remoteQuotes = await loadQuotesFromSupabase(state)
           if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes }))
           const isTeamMember = rows.some((row) => row.role !== 'owner')
+          if (rows.length > 0) {
+            setState((current) => ({
+              ...current,
+              settings: { ...current.settings, onboardingCompleted: true, onboardingAccountId: data.session!.user.id },
+            }))
+          }
           if (isTeamMember) {
             setState((current) => ({
               ...current,
