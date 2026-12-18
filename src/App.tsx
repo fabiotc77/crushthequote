@@ -381,6 +381,9 @@ export default function App() {
     )
   }
 
+  if (membership) {
+    window.localStorage.setItem('ctq-can-send', membership.role === 'owner' || membership.permissions?.approveQuotes || membership.permissions?.sendQuotes ? '1' : '0')
+  }
   const notificationCount = state.quotes.filter((quote) =>
     quote.internalApproval?.status === 'pending' || quote.internalApproval?.status === 'approved').length
   const plan = state.settings.selectedPlan ?? 'trial'
