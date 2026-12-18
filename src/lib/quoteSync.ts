@@ -23,14 +23,18 @@ export async function ensureCompanyId(state: AppState): Promise<string | null> {
   if (!user) return null
   if (cachedCompanyId) return cachedCompanyId
 
-  const { data: membership } = await supabase
+  const { data: memberships } = await supabase.rpc('list_team_members')
+  const mine = ((memberships ?? []) as { user_id: string; company_id?: string; role: string }[])
+    .filter((row) => row.user_id === user.id)
+  const { data: rows } = await supabase
     .from('company_members')
-    .select('company_id')
+    .select('company_id, role')
     .eq('user_id', user.id)
-    .limit(1)
-    .maybeSingle()
-  if (membership?.company_id) {
-    cachedCompanyId = membership.company_id as string
+  const all = (rows ?? []) as { company_id: string; role: string }[]
+  const preferred = all.find((row) => row.role !== 'owner') ?? all[0]
+  void mine
+  if (preferred?.company_id) {
+    cachedCompanyId = preferred.company_id
     return cachedCompanyId
   }
 
