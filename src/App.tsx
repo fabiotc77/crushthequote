@@ -204,6 +204,13 @@ export default function App() {
           const myMembership = rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null
           setMembership(myMembership)
           window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || (myMembership.role !== 'member' && (myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes)) ? '1' : '0')
+          if (supabase) {
+            const { data: profileRow } = await supabase.from('profiles').select('display_name, phone').eq('user_id', data.session!.user.id).maybeSingle()
+            if (profileRow?.display_name) {
+              window.localStorage.setItem('ctq-profile-name', profileRow.display_name as string)
+              setState((current) => ({ ...current, profile: { name: profileRow.display_name as string, phone: (profileRow.phone as string) || current.profile?.phone || '', photo: current.profile?.photo } }))
+            }
+          }
           const companySettings = await loadCompanySettings(state)
           if (companySettings) setState((current) => ({ ...current, settings: { ...current.settings, businessName: companySettings.businessName || current.settings.businessName, ownerName: companySettings.ownerName || current.settings.ownerName } }))
           const remoteQuotes = await loadQuotesFromSupabase(state)

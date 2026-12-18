@@ -90,6 +90,14 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       payload: { quote, settings: state.settings },
     }))
 
+    await supabase.from('companies').update({
+      name: state.settings.businessName,
+      owner_name: state.settings.ownerName,
+      email: state.settings.email || null,
+      phone: state.settings.phone || null,
+      city: state.settings.cityState || null,
+      trade: state.settings.trade || null,
+    }).eq('id', companyId)
     if (rows.length > 0) {
       const { error } = await supabase
         .from('quotes')
