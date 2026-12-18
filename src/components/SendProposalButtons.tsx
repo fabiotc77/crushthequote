@@ -15,11 +15,13 @@ export function SendProposalButtons({
   settings,
   money,
   onSent,
+  onRequestApproval,
 }: {
   quote: Quote
   settings: CompanySettings
   money: MoneyFormatter
   onSent?: () => void
+  onRequestApproval?: () => void
 }) {
   const { locale, t } = useI18n()
   const needsApproval = typeof window !== 'undefined'
@@ -182,7 +184,7 @@ export function SendProposalButtons({
     <section className="send-proposal-panel no-print">
       <div>
         <h3>{t('Send this proposal')}</h3>
-        {needsApproval ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval. Use “Send for approval” on the quote page.')}</p> : null}
+        {needsApproval ? <><p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval. Use “Send for approval” on the quote page.')}</p>{onRequestApproval && quote.internalApproval?.status !== 'pending' ? <button type="button" className="primary-button" onClick={onRequestApproval}>{t('Send for approval')}</button> : null}</> : null}
         <p>
           {t('Email is sent by our server with the PDF attached and a secure proposal link. WhatsApp and SMS open your app with the message ready.')}
         </p>

@@ -596,7 +596,7 @@ export function QuoteDetail({
             </div>
           </section>
 
-          <SendProposalButtons quote={effectiveQuote} settings={settings} money={money} />
+          <SendProposalButtons quote={effectiveQuote} settings={settings} money={money} onRequestApproval={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } })} />
 
           <section className="panel">
             <h2>{t('Scope')}</h2>
