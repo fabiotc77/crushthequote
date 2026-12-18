@@ -256,7 +256,7 @@ export function QuoteDetail({
           {!quote.internalApproval ? (
             <>
               <p>{t('Team members without approval permission send the quote here first. A manager, administrator or the owner approves before it goes to the client.')}</p>
-              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } })}>
+              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } })}>
                 {t('Send for approval')}
               </button>
             </>
@@ -280,7 +280,7 @@ export function QuoteDetail({
           ) : (
             <>
               <p>{t('Changes requested by')} {quote.internalApproval.decidedBy}. {t('Adjust the quote and send for approval again.')}</p>
-              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } })}>
+              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } })}>
                 {t('Send for approval again')}
               </button>
             </>
@@ -596,7 +596,7 @@ export function QuoteDetail({
             </div>
           </section>
 
-          <SendProposalButtons quote={effectiveQuote} settings={settings} money={money} onRequestApproval={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } })} />
+          <SendProposalButtons quote={effectiveQuote} settings={settings} money={money} onRequestApproval={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } })} />
 
           <section className="panel">
             <h2>{t('Scope')}</h2>

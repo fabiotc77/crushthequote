@@ -561,6 +561,7 @@ export default function App() {
             setState((current) => ({ ...current, profile }))
             if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone }).then(({ error }) => { if (error) setToast(error.message) })
             if (authUserId) window.localStorage.setItem('ctq-profile-done-' + authUserId, '1')
+            window.localStorage.setItem('ctq-profile-name', profile.name)
             setView({ name: 'today' })
           }} />
         )}

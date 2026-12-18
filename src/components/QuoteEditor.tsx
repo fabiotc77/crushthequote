@@ -559,7 +559,7 @@ export function QuoteEditor({
                   <Eye size={17} /> {t('Preview proposal')}
                 </button>
                 {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' && draft.internalApproval?.status !== 'approved' ? (
-                  <button className="primary-button" onClick={() => { if (!validateStep(3)) return; onSave({ ...draft, status: 'draft', internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } }, 'detail') }}>
+                  <button className="primary-button" onClick={() => { if (!validateStep(3)) return; onSave({ ...draft, status: 'draft', internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } }, 'detail') }}>
                     <Send size={17} /> {t('Send for approval')}
                   </button>
                 ) : (
