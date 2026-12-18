@@ -263,6 +263,7 @@ export function QuoteDetail({
           ) : quote.internalApproval.status === 'pending' ? (
             <>
               <p><strong>{t('Waiting for internal approval')}</strong> · {t('Requested by')} {quote.internalApproval.requestedBy}</p>
+              {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p> : (
               <div className="inline-actions">
                 <button type="button" className="primary-button" onClick={() => onUpdate({ ...quote, internalApproval: { ...quote.internalApproval!, status: 'approved', decidedBy: settings.ownerName, decidedAt: new Date().toISOString() } })}>
                   {t('Approve and release sending')}
@@ -272,6 +273,7 @@ export function QuoteDetail({
                 </button>
                 <button type="button" className="secondary-button" onClick={onEdit}>{t('Edit and approve')}</button>
               </div>
+              )}
             </>
           ) : quote.internalApproval.status === 'approved' ? (
             <p>{t('Approved internally by')} {quote.internalApproval.decidedBy}. {t('Ready to send to the client.')}</p>
@@ -301,7 +303,8 @@ export function QuoteDetail({
             <>
               <p><strong>{quote.invoice.number}</strong> · {money(quote.invoice.total)} · {t('Due')} {new Date(quote.invoice.dueDate).toLocaleDateString(locale)} · {quote.invoice.status === 'paid' ? t('Paid') : t('Open')}</p>
               {quote.invoice.status === 'open' ? (
-                <div className="inline-actions">
+                {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p> : (
+              <div className="inline-actions">
                   {(['cash', 'check', 'zelle', 'other'] as const).map((method) => (
                     <button key={method} type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, invoice: { ...quote.invoice!, status: 'paid', paidAt: new Date().toISOString(), paymentMethod: method } })}>
                       {t('Mark paid')} · {method}
@@ -543,7 +546,8 @@ export function QuoteDetail({
                   {playbook.moves.map((move) => <li key={move}><Check size={16} /> {t(move)}</li>)}
                 </ul>
                 <blockquote>{t(playbook.message)}</blockquote>
-                <div className="inline-actions">
+                {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p> : (
+              <div className="inline-actions">
                   <button className="primary-button" onClick={() => copyMessage(t(playbook.message))}>
                     {copied ? <Check size={16} /> : <ClipboardCopy size={16} />} {copied ? t('Copied') : t('Copy recovery message')}
                   </button>
