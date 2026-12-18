@@ -178,6 +178,11 @@ export default function App() {
   const [view, setView] = useState<View>({ name: 'today' })
   const [templateDraft, setTemplateDraft] = useState<Quote | null>(null)
   const [toast, setToast] = useState('')
+  useEffect(() => {
+    const handler = (event: Event) => setToast((event as CustomEvent).detail as string)
+    window.addEventListener('ctq-sync-error', handler)
+    return () => window.removeEventListener('ctq-sync-error', handler)
+  }, [])
   const [authUserId, setAuthUserId] = useState<string | null>(null)
   const [authEmail, setAuthEmail] = useState('')
   const [membership, setMembership] = useState<{ role: string; permissions?: Record<string, boolean> } | null>(null)

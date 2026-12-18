@@ -90,7 +90,7 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       payload: { quote, settings: state.settings },
     }))
 
-    await supabase.from('companies').update({
+    const { error: companyError } = await supabase.from('companies').update({
       name: state.settings.businessName,
       owner_name: state.settings.ownerName,
       email: state.settings.email || null,
@@ -98,11 +98,12 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       city: state.settings.cityState || null,
       trade: state.settings.trade || null,
     }).eq('id', companyId)
+    if (companyError) window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: companyError.message }))
     if (rows.length > 0) {
       const { error } = await supabase
         .from('quotes')
         .upsert(rows, { onConflict: 'company_id,local_id' })
-      if (error) return
+      if (error) { window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: error.message })); return }
     }
 
   } catch {
