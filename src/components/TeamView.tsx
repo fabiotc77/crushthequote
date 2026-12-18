@@ -105,13 +105,13 @@ export function TeamView({ state, onInvitesChange }: {
         {members.filter((member) => member.role !== 'owner').map((member) => (
           <div className="team-owner-row" key={member.user_id}>
             <span className="avatar">{member.email.slice(0, 2).toUpperCase()}</span>
-            <span><strong>{member.email}</strong><small>{member.role}</small></span>
+            <span><strong>{member.email}</strong><small>({t(member.role === 'admin' ? 'Administrator' : member.role === 'manager' ? 'Manager' : 'Team member')})</small></span>
             <button type="button" className="icon-button" aria-label={t('Remove member')} onClick={() => void removeMember(member)}>
               <Trash2 size={16} />
             </button>
           </div>
         ))}
-        {invites.map((inviteRow) => (
+        {invites.filter((inviteRow) => !members.some((member) => member.email.toLowerCase() === inviteRow.email.toLowerCase())).map((inviteRow) => (
           <div className="team-owner-row" key={inviteRow.id}>
             <span className="avatar"><Mail size={16} /></span>
             <span><strong>{inviteRow.email}</strong><small>{t(roleMeta.find((item) => item.value === inviteRow.role)?.label ?? inviteRow.role)} · {t('Invite pending')}</small></span>
