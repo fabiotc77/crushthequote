@@ -554,6 +554,7 @@ export default function App() {
         {view.name === 'profile' && (
           <ProfileView state={displayState} email={authEmail} onSave={(profile) => {
             setState((current) => ({ ...current, profile }))
+            if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone })
             if (authUserId) window.localStorage.setItem('ctq-profile-done-' + authUserId, '1')
             setView({ name: 'today' })
           }} />

@@ -39,11 +39,11 @@ export function TeamView({ state, onInvitesChange }: {
   const [role, setRole] = useState<TeamRole>('member')
   const [permissions, setPermissions] = useState<TeamPermissions>(ROLE_PRESETS.member)
   const [message, setMessage] = useState('')
-  const [members, setMembers] = useState<{ user_id: string; email: string; role: string }[]>([])
+  const [members, setMembers] = useState<{ user_id: string; email: string; role: string; display_name?: string }[]>([])
   useEffect(() => {
     if (!supabase) return
     void supabase.rpc('list_team_members').then(({ data }) => {
-      if (data) setMembers(data as { user_id: string; email: string; role: string }[])
+      if (data) setMembers(data as { user_id: string; email: string; role: string; display_name?: string }[])
     })
   }, [])
   const removeMember = async (member: { user_id: string; email: string }) => {
@@ -104,8 +104,8 @@ export function TeamView({ state, onInvitesChange }: {
         </div>
         {members.filter((member) => member.role !== 'owner').map((member) => (
           <div className="team-owner-row" key={member.user_id}>
-            <span className="avatar">{member.email.slice(0, 2).toUpperCase()}</span>
-            <span><strong>{member.email}</strong><small>({t(member.role === 'admin' ? 'Administrator' : member.role === 'manager' ? 'Manager' : 'Team member')})</small></span>
+            <span className="avatar">{(member.display_name || member.email).slice(0, 2).toUpperCase()}</span>
+            <span><strong>{member.display_name || member.email}</strong><small>({t(member.role === 'admin' ? 'Administrator' : member.role === 'manager' ? 'Manager' : 'Team member')})</small></span>
             <button type="button" className="icon-button" aria-label={t('Remove member')} onClick={() => void removeMember(member)}>
               <Trash2 size={16} />
             </button>
