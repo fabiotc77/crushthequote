@@ -558,9 +558,15 @@ export function QuoteEditor({
                 <button className="secondary-button" onClick={() => save('draft', 'proposal')}>
                   <Eye size={17} /> {t('Preview proposal')}
                 </button>
+                {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' && draft.internalApproval?.status !== 'approved' ? (
+                  <button className="primary-button" onClick={() => { if (!validateStep(3)) return; onSave({ ...draft, status: 'draft', internalApproval: { status: 'pending', requestedBy: settings.ownerName, requestedAt: new Date().toISOString() } }, 'detail') }}>
+                    <Send size={17} /> {t('Send for approval')}
+                  </button>
+                ) : (
                 <button className="primary-button" onClick={() => save('sent', 'detail')}>
                   <Send size={17} /> {t('Mark as sent')}
                 </button>
+                )}
               </div>
               <SendProposalButtons
                 quote={draft}

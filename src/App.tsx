@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   BadgeCheck,
   FileText,
+  Bell,
   LayoutDashboard,
   Plus,
   Settings,
@@ -200,7 +201,9 @@ export default function App() {
           const { data: memberships } = await supabase!.rpc('list_team_members')
           const allRows = (memberships ?? []) as { user_id: string; role: string; permissions?: Record<string, boolean> }[]
           const rows = allRows.filter((row) => row.user_id === data.session!.user.id)
-          setMembership(rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null)
+          const myMembership = rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null
+          setMembership(myMembership)
+          window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes ? '1' : '0')
           const isTeamMember = rows.some((row) => row.role !== 'owner')
           if (isTeamMember) {
             setState((current) => ({
@@ -378,6 +381,8 @@ export default function App() {
     )
   }
 
+  const notificationCount = state.quotes.filter((quote) =>
+    quote.internalApproval?.status === 'pending' || quote.internalApproval?.status === 'approved').length
   const plan = state.settings.selectedPlan ?? 'trial'
   const trialDaysLeft = state.settings.trialEndsAt
     ? Math.max(0, Math.ceil((new Date(state.settings.trialEndsAt).getTime() - Date.now()) / 86400000))
@@ -435,6 +440,10 @@ export default function App() {
               <Settings size={19} /> {t('Company settings')}
             </button>
           ) : null}
+          <button className={view.name === 'today' ? '' : ''} onClick={() => setView({ name: 'today' })}>
+            <Bell size={19} /> {t('Notifications')}
+            {notificationCount > 0 ? <span className="nav-count">{notificationCount}</span> : null}
+          </button>
         </nav>
         <button
           className="primary-button sidebar-cta"

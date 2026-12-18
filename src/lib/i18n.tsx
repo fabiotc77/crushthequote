@@ -53,6 +53,8 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'Notifications': 'Avisos',
+  'Waiting for approval from a manager or the owner. Sending unlocks after approval. Use “Send for approval” on the quote page.': 'Aguardando aprovação de um gerente ou do dono. O envio libera depois da aprovação. Use “Enviar para aprovação” na página do orçamento.',
   'Remove {email}? This deletes their access and login account. Their quotes stay with the company.': 'Remover {email}? Isso apaga o acesso e a conta de login da pessoa. Os orçamentos dela ficam com a empresa.',
   'Member removed. Their quotes stay with the company.': 'Membro removido. Os orçamentos dele ficam com a empresa.',
   'Remove member': 'Remover membro',

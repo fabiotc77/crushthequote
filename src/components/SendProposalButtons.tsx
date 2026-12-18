@@ -22,6 +22,9 @@ export function SendProposalButtons({
   onSent?: () => void
 }) {
   const { locale, t } = useI18n()
+  const needsApproval = typeof window !== 'undefined'
+    && window.localStorage.getItem('ctq-can-send') === '0'
+    && quote.internalApproval?.status !== 'approved'
   const [busy, setBusy] = useState<Channel | 'download' | ''>('')
   const [status, setStatus] = useState('')
   const [preview, setPreview] = useState<{ url: string; name: string; channel?: Channel } | null>(null)
@@ -179,24 +182,25 @@ export function SendProposalButtons({
     <section className="send-proposal-panel no-print">
       <div>
         <h3>{t('Send this proposal')}</h3>
+        {needsApproval ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval. Use “Send for approval” on the quote page.')}</p> : null}
         <p>
           {t('Email is sent by our server with the PDF attached and a secure proposal link. WhatsApp and SMS open your app with the message ready.')}
         </p>
       </div>
       <div className={`send-proposal-actions country-${settings.country}`}>
-        <button className="primary-button channel-server-email" disabled={Boolean(busy) || !quote.clientEmail} onClick={() => void sendServerEmail()}>
+        <button className="primary-button channel-server-email" disabled={Boolean(busy) || !quote.clientEmail || needsApproval} onClick={() => void sendServerEmail()}>
           <Mail size={18} /> {busy === 'serverEmail' ? t('Sending...') : t('Send by email')}
         </button>
         <button
           className="success-button channel-whatsapp"
-          disabled={Boolean(busy)}
+          disabled={Boolean(busy) || needsApproval}
           onClick={() => void send('whatsapp')}
         >
           <MessageCircle size={18} /> {busy === 'whatsapp' ? t('Preparing PDF...') : t('WhatsApp + PDF')}
         </button>
         <button
           className="secondary-button channel-sms"
-          disabled={Boolean(busy)}
+          disabled={Boolean(busy) || needsApproval}
           onClick={() => void send('sms')}
         >
           <MessageSquareText size={18} /> {busy === 'sms' ? t('Preparing PDF...') : 'SMS'}
