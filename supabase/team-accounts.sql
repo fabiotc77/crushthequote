@@ -98,3 +98,5 @@ $$;
 revoke all on function public.list_team_members() from public, anon;
 grant execute on function public.list_team_members() to authenticated;
 grant select, insert, update on public.profiles to authenticated;
+grant select, update on public.companies to authenticated;
+grant select, insert, update, delete on public.quotes to authenticated;

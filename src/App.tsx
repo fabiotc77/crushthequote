@@ -385,7 +385,7 @@ export default function App() {
   }
   if (!state.settings.onboardingCompleted || accountNeedsOnboarding) {
     const onboardingSettings = accountNeedsOnboarding
-      ? { ...displayState.settings, onboardingCompleted: false, selectedPlan: undefined, billingPeriod: undefined, planSelectedAt: undefined, trialStartedAt: undefined, trialEndsAt: undefined }
+      ? { ...displayState.settings, onboardingCompleted: false, businessName: '', ownerName: '', selectedPlan: undefined, billingPeriod: undefined, planSelectedAt: undefined, trialStartedAt: undefined, trialEndsAt: undefined }
       : displayState.settings
     return (
       <Onboarding
