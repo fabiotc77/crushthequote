@@ -405,7 +405,7 @@ export default function App() {
           <span className="avatar">{initials(state.settings.ownerName)}</span>
           <span>
             <strong>{state.profile?.name || state.settings.ownerName}</strong>
-            <small>{state.settings.businessName}</small>
+            <small>{state.settings.businessName}{membership ? ` · ${membership.role}` : ''}</small>
           </span>
           <Settings size={18} className="sidebar-user-gear" />
         </button>
@@ -559,7 +559,7 @@ export default function App() {
         {view.name === 'profile' && (
           <ProfileView state={displayState} email={authEmail} onSave={(profile) => {
             setState((current) => ({ ...current, profile }))
-            if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone })
+            if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone }).then(({ error }) => { if (error) setToast(error.message) })
             if (authUserId) window.localStorage.setItem('ctq-profile-done-' + authUserId, '1')
             setView({ name: 'today' })
           }} />
