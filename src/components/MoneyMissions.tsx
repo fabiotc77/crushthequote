@@ -16,7 +16,7 @@ export function MoneyMissions({
   onOpen: (id: string) => void
 }) {
   const { t } = useI18n()
-  const todayKey = `crushthequote-missions-${new Date().toISOString().slice(0, 10)}`
+  const todayKey = `crushthequote-missions-${state.settings.onboardingAccountId ?? 'local'}-${new Date().toISOString().slice(0, 10)}`
   const [done, setDone] = useState<string[]>(() => {
     try {
       return JSON.parse(window.localStorage.getItem(todayKey) ?? '[]') as string[]

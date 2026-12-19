@@ -1531,3 +1531,25 @@ Object.assign(frFR, {
   "You do not have permission to send quotes to clients. Ask the owner or an administrator.": "Vous n’avez pas la permission d’envoyer des devis aux clients. Demandez au propriétaire ou à un administrateur.",
   "Your team permissions do not include creating quotes.": "Vos permissions d’équipe ne comprennent pas la création de devis.",
 })
+
+Object.assign(esES, {
+  'Sync could not find your company.': 'La sincronización no encontró tu empresa.',
+  'Quote number {previous} was already used, so this quote is now {number}.': 'El número {previous} ya estaba en uso, así que este presupuesto ahora es el {number}.',
+  'A newer version of {number} was saved by a teammate, so your older copy was not sent over it.': 'Alguien del equipo guardó una versión más nueva del {number}, así que tu copia antigua no se envió encima.',
+  'The server did not delete this quote. It is back in your list.': 'El servidor no eliminó este presupuesto. Volvió a tu lista.',
+  'Your team access was removed. Ask the company owner to invite you again.': 'Tu acceso al equipo fue eliminado. Pide al dueño de la empresa que te invite de nuevo.',
+})
+Object.assign(frFR, {
+  'Sync could not find your company.': 'La synchronisation n’a pas trouvé votre entreprise.',
+  'Quote number {previous} was already used, so this quote is now {number}.': 'Le numéro {previous} était déjà utilisé, ce devis porte donc maintenant le {number}.',
+  'A newer version of {number} was saved by a teammate, so your older copy was not sent over it.': 'Un membre de l’équipe a enregistré une version plus récente du {number}, votre ancienne copie ne l’a donc pas écrasée.',
+  'The server did not delete this quote. It is back in your list.': 'Le serveur n’a pas supprimé ce devis. Il est de retour dans votre liste.',
+  'Your team access was removed. Ask the company owner to invite you again.': 'Votre accès à l’équipe a été retiré. Demandez au propriétaire de l’entreprise de vous inviter à nouveau.',
+})
+Object.assign(frCA, {
+  'Sync could not find your company.': 'La synchronisation n’a pas trouvé votre entreprise.',
+  'Quote number {previous} was already used, so this quote is now {number}.': 'Le numéro {previous} était déjà utilisé, cette soumission porte donc maintenant le {number}.',
+  'A newer version of {number} was saved by a teammate, so your older copy was not sent over it.': 'Un membre de l’équipe a enregistré une version plus récente du {number}, votre ancienne copie ne l’a donc pas écrasée.',
+  'The server did not delete this quote. It is back in your list.': 'Le serveur n’a pas supprimé cette soumission. Elle est de retour dans votre liste.',
+  'Your team access was removed. Ask the company owner to invite you again.': 'Votre accès à l’équipe a été retiré. Demandez au propriétaire de l’entreprise de vous inviter à nouveau.',
+})

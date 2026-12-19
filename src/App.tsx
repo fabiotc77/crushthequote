@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   BadgeCheck,
   FileText,
@@ -47,7 +47,16 @@ import {
   type SupportedLocale,
 } from './lib/i18n'
 import { addDays, formatCurrency } from './lib/pricing'
-import { loadCompanySettings, loadQuotesFromSupabase, syncQuotesToSupabase } from './lib/quoteSync'
+import {
+  DEMO_QUOTE_IDS, deleteQuoteFromSupabase, ensureCompanyId, isCompanyCreationBlocked,
+  loadCompanySettings, loadRemoteQuotes, mergeServerQuotes, setActiveCompany,
+  syncQuotesToSupabase,
+} from './lib/quoteSync'
+import {
+  LEGACY_STORAGE_KEY, chooseActiveMembership, hasTeamMemberHistory, loadScopedState,
+  profileNameKey, readActiveCompanyPreference, rememberTeamMembership, scopedStateKey,
+  type MembershipRow,
+} from './lib/localState'
 import { dispatchQuoteStatusWebhooks } from './lib/integrations'
 import { effectivePlan, PLAN_LABELS, quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, starterLimitReached } from './lib/plan'
 import { supabase } from './lib/supabase'
@@ -58,7 +67,6 @@ import {
 } from './lib/permissions'
 import type { AppState, CompanySettings, PriceTemplate, Quote, QuoteTemplate } from './types'
 
-const STORAGE_KEY = 'crushthequote-alpha-v1'
 
 type View =
   | { name: 'today' }
@@ -84,18 +92,36 @@ function withDetectedLocale(state: AppState): AppState {
   }
 }
 
-function loadState(): AppState {
+function prepareState(parsed: AppState): AppState {
+  return withDetectedLocale({
+    ...parsed,
+    settings: { ...parsed.settings, locale: normalizeLocale(parsed.settings.locale) },
+    templates: parsed.templates ?? seedState.templates,
+  })
+}
+
+function loadLegacyState(): AppState {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(LEGACY_STORAGE_KEY)
     if (!raw) return withDetectedLocale(seedState)
     const parsed = JSON.parse(raw) as AppState
     if (parsed.version !== 1 || !Array.isArray(parsed.quotes)) {
       return withDetectedLocale(seedState)
     }
-    return withDetectedLocale({ ...parsed, settings: { ...parsed.settings, locale: normalizeLocale(parsed.settings.locale) }, templates: parsed.templates ?? seedState.templates })
+    return prepareState(parsed)
   } catch {
     return withDetectedLocale(seedState)
   }
+}
+
+function loadState(): AppState {
+  // With a signed-in session the real state is per account + company and
+  // loads after membership resolves; never paint (or sync) another
+  // account's legacy state in the meantime.
+  const hasSession = Boolean(supabase)
+    && Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token'))
+  if (hasSession) return withDetectedLocale({ ...seedState })
+  return loadLegacyState()
 }
 
 function nextQuoteNumber(quotes: Quote[]) {
@@ -196,19 +222,55 @@ export default function App() {
     return <I18nProvider locale="en-US"><JoinTeam /></I18nProvider>
   }
   const [state, setState] = useState<AppState>(loadState)
+  const stateRef = useRef(state)
+  stateRef.current = state
   const [view, setView] = useState<View>({ name: 'today' })
   const [templateDraft, setTemplateDraft] = useState<Quote | null>(null)
   const [toast, setToast] = useState('')
   useEffect(() => {
-    const handler = (event: Event) => setToast((event as CustomEvent).detail as string)
-    window.addEventListener('ctq-sync-error', handler)
-    return () => window.removeEventListener('ctq-sync-error', handler)
+    const translate = (text: string, vars?: Record<string, string | number>) =>
+      createTranslator(normalizeLocale(stateRef.current.settings.locale))(text, vars)
+    const onSyncError = (event: Event) => setToast(translate((event as CustomEvent).detail as string))
+    const onQuoteNumber = (event: Event) => {
+      const { id, number, previousNumber } = (event as CustomEvent).detail as { id: string; number: string; previousNumber: string }
+      setState((current) => ({
+        ...current,
+        quotes: current.quotes.map((quote) => (quote.id === id ? { ...quote, number } : quote)),
+      }))
+      // Reserved numbers change silently; only a collision suffix (the
+      // number the user saw was already taken) is worth a toast.
+      if (!/^CTQ-\d+$/.test(number)) {
+        setToast(translate('Quote number {previous} was already used, so this quote is now {number}.', { previous: previousNumber, number }))
+      }
+    }
+    const onQuoteConflict = (event: Event) => {
+      const { number } = (event as CustomEvent).detail as { number: string }
+      setToast(translate('A newer version of {number} was saved by a teammate, so your older copy was not sent over it.', { number }))
+    }
+    const onDeletedRemotely = (event: Event) => {
+      const { id } = (event as CustomEvent).detail as { id: string }
+      setState((current) => ({ ...current, quotes: current.quotes.filter((quote) => quote.id !== id) }))
+    }
+    const onDeleteDenied = () => setToast(translate('The server did not delete this quote. It is back in your list.'))
+    window.addEventListener('ctq-sync-error', onSyncError)
+    window.addEventListener('ctq-quote-number', onQuoteNumber)
+    window.addEventListener('ctq-quote-conflict', onQuoteConflict)
+    window.addEventListener('ctq-quote-deleted-remotely', onDeletedRemotely)
+    window.addEventListener('ctq-quote-delete-denied', onDeleteDenied)
+    return () => {
+      window.removeEventListener('ctq-sync-error', onSyncError)
+      window.removeEventListener('ctq-quote-number', onQuoteNumber)
+      window.removeEventListener('ctq-quote-conflict', onQuoteConflict)
+      window.removeEventListener('ctq-quote-deleted-remotely', onDeletedRemotely)
+      window.removeEventListener('ctq-quote-delete-denied', onDeleteDenied)
+    }
   }, [])
   const [authUserId, setAuthUserId] = useState<string | null>(null)
   const [authEmail, setAuthEmail] = useState('')
   const [membership, setMembership] = useState<{ role: string; permissions?: Record<string, boolean> } | null>(null)
   const [membershipReady, setMembershipReady] = useState(false)
   const [membershipError, setMembershipError] = useState(false)
+  const [accessRemoved, setAccessRemoved] = useState(false)
   const [serverReady, setServerReady] = useState(false)
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [unreadChat, setUnreadChat] = useState(0)
@@ -237,60 +299,141 @@ export default function App() {
       setAuthChecked(true)
       const joinToken = window.localStorage.getItem('ctq-join-token')
       window.localStorage.removeItem('ctq-can-send')
-      if (data.session) {
-        void (async () => {
-          try {
+      if (!data.session) {
+        // Local alpha on this browser: legacy key, as before.
+        setState(loadLegacyState())
+        return
+      }
+      const userId = data.session.user.id
+      void (async () => {
+        try {
+          let joinFailed = false
           if (joinToken) {
             window.localStorage.removeItem('ctq-join-token')
-            await supabase!.rpc('accept_team_invite', { invite_token: joinToken })
+            const { error: joinError } = await supabase!.rpc('accept_team_invite', { invite_token: joinToken })
+            joinFailed = Boolean(joinError)
           }
           const { data: memberships, error: membershipsError } = await supabase!.rpc('list_team_members')
           if (membershipsError) throw membershipsError
-          const allRows = (memberships ?? []) as { user_id: string; role: string; permissions?: Record<string, boolean> }[]
-          const rows = allRows.filter((row) => row.user_id === data.session!.user.id)
-          const companyRow = rows.find((row: any) => row.role !== 'owner') ?? rows[0]
-          if ((companyRow as any)?.company_id) setCompanyId((companyRow as any).company_id)
-          if ((companyRow as any)?.company_name) {
-            setState((current) => ({ ...current, settings: { ...current.settings, businessName: (companyRow as any).company_name } }))
+          const rows = ((memberships ?? []) as MembershipRow[]).filter((row) => row.user_id === userId)
+          rememberTeamMembership(window.localStorage, userId, rows)
+          // Deterministic active company: persisted preference, then the
+          // company this user owns — never "another team first".
+          const activeMembership = chooseActiveMembership(
+            rows,
+            readActiveCompanyPreference(window.localStorage, userId),
+          )
+
+          let companyId = activeMembership?.company_id ?? null
+          let role = activeMembership?.role ?? 'owner'
+          if (!companyId) {
+            // No membership. A removed team member (or a failed invite)
+            // must not auto-create a company and become its owner.
+            if (joinFailed || hasTeamMemberHistory(window.localStorage, userId)) {
+              setMembership(null)
+              setMembershipReady(true)
+              setAccessRemoved(true)
+              return
+            }
+            companyId = await ensureCompanyId(stateRef.current)
+            if (!companyId) {
+              if (isCompanyCreationBlocked(userId)) {
+                setMembership(null)
+                setMembershipReady(true)
+                setAccessRemoved(true)
+                return
+              }
+              throw new Error('company creation failed')
+            }
+            role = 'owner'
           }
-          const myMembership = rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null
-          setMembership(myMembership)
+          setActiveCompany(userId, companyId, role)
+          setCompanyId(companyId)
+          setMembership(activeMembership ?? { role: 'owner' })
           setMembershipReady(true)
-          if (supabase) {
-            const { data: profileRow } = await supabase.from('profiles').select('display_name, phone, photo_url').eq('user_id', data.session!.user.id).maybeSingle()
-            if (profileRow?.display_name) {
-              window.localStorage.setItem('ctq-profile-name', profileRow.display_name as string)
-              setState((current) => ({ ...current, profile: { name: profileRow.display_name as string, phone: (profileRow.phone as string) || current.profile?.phone || '', photo: (profileRow.photo_url as string) || current.profile?.photo } }))
+
+          // Local state scoped to this account + company, migrating the
+          // legacy shared state only when it belongs to this account.
+          const scoped = loadScopedState(window.localStorage, userId, companyId, {
+            isOwner: activeMembership?.role === 'owner',
+          })
+          let baseState: AppState = scoped.state
+            ? prepareState(scoped.state)
+            : {
+                ...seedState,
+                quotes: [],
+                settings: {
+                  ...seedState.settings,
+                  businessName: activeMembership?.company_name ?? '',
+                  ownerName: '',
+                  email: '',
+                  phone: '',
+                  cityState: '',
+                  trade: '',
+                  onboardingCompleted: Boolean(activeMembership),
+                  onboardingAccountId: activeMembership ? userId : undefined,
+                },
+              }
+
+          const { data: profileRow } = await supabase!
+            .from('profiles')
+            .select('display_name, phone, photo_url')
+            .eq('user_id', userId)
+            .maybeSingle()
+          if (profileRow?.display_name) {
+            window.localStorage.setItem(profileNameKey(userId), profileRow.display_name as string)
+            baseState = {
+              ...baseState,
+              profile: {
+                name: profileRow.display_name as string,
+                phone: (profileRow.phone as string) || baseState.profile?.phone || '',
+                photo: (profileRow.photo_url as string) || baseState.profile?.photo,
+              },
             }
           }
-          const companySettings = await loadCompanySettings(state)
-          if (companySettings) setState((current) => ({ ...current, settings: { ...current.settings, businessName: companySettings.businessName || current.settings.businessName, ownerName: companySettings.ownerName || current.settings.ownerName, locale: companySettings.locale || current.settings.locale } }))
-          const remoteQuotes = await loadQuotesFromSupabase(state)
-          if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)) }))
+          const companySettings = await loadCompanySettings(baseState)
+          if (companySettings) {
+            baseState = {
+              ...baseState,
+              settings: {
+                ...baseState.settings,
+                businessName: companySettings.businessName || baseState.settings.businessName,
+                ownerName: companySettings.ownerName || baseState.settings.ownerName,
+                locale: companySettings.locale || baseState.settings.locale,
+              },
+            }
+          }
+          const remoteQuotes = await loadRemoteQuotes(baseState)
+          if (remoteQuotes) {
+            baseState = {
+              ...baseState,
+              quotes: mergeServerQuotes(baseState.quotes, remoteQuotes)
+                .filter((quote) => !DEMO_QUOTE_IDS.has(quote.id)),
+            }
+          }
+          if (activeMembership) {
+            baseState = {
+              ...baseState,
+              settings: {
+                ...baseState.settings,
+                onboardingCompleted: true,
+                onboardingAccountId: userId,
+              },
+            }
+          }
+          if (!active) return
+          setState(baseState)
           setServerReady(true)
-          const isTeamMember = rows.some((row) => row.role !== 'owner')
-          if (rows.length > 0) {
-            setState((current) => ({
-              ...current,
-              settings: { ...current.settings, onboardingCompleted: true, onboardingAccountId: data.session!.user.id },
-            }))
+          const isTeamMember = Boolean(activeMembership && activeMembership.role !== 'owner')
+          if (isTeamMember && !window.localStorage.getItem('ctq-profile-done-' + userId)) {
+            setView({ name: 'profile' })
           }
-          if (isTeamMember) {
-            setState((current) => ({
-              ...current,
-              settings: { ...current.settings, onboardingCompleted: true, onboardingAccountId: data.session!.user.id },
-            }))
-            if (!window.localStorage.getItem('ctq-profile-done-' + data.session!.user.id)) {
-              setView({ name: 'profile' })
-            }
-          }
-          } catch {
-            // Fail closed: without a confirmed membership nobody is
-            // treated as the owner. The error screen offers retry/sign out.
-            if (active) setMembershipError(true)
-          }
-        })()
-      }
+        } catch {
+          // Fail closed: without a confirmed membership nobody is
+          // treated as the owner. The error screen offers retry/sign out.
+          if (active) setMembershipError(true)
+        }
+      })()
     }).catch(() => { if (active) setAuthChecked(true) })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return
@@ -309,14 +452,26 @@ export default function App() {
     local: !supabase || !authUserId,
   })
 
+  // Where local state persists: the legacy key in the local alpha, or a
+  // per-account+company key once membership resolves. Null = do not write
+  // yet (signed-in session still resolving), so one account's state can
+  // never land in another account's key.
+  const storageScope = companyId && authUserId
+    ? scopedStateKey(authUserId, companyId)
+    : (!supabase || (authChecked && !authUserId) ? LEGACY_STORAGE_KEY : null)
+
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    if (storageScope) {
+      try {
+        window.localStorage.setItem(storageScope, JSON.stringify(state))
+      } catch { /* quota: server copy remains the source of truth */ }
+    }
     // Beta: when signed in with Supabase configured, mirror quotes to the
     // database. No-op in the local alpha (no env vars / no session).
     if (!serverReady) return
     const timer = window.setTimeout(() => {
       void syncQuotesToSupabase(state, access)
-      dispatchQuoteStatusWebhooks(state, access)
+      dispatchQuoteStatusWebhooks(state, access, companyId)
     }, 800)
     return () => window.clearTimeout(timer)
     // access is read at sync time; membership is set before serverReady.
@@ -326,15 +481,22 @@ export default function App() {
   useEffect(() => {
     if (!serverReady) return
     const timer = window.setInterval(() => {
-      void loadCompanySettings(state).then((companySettings) => {
+      void loadCompanySettings(stateRef.current).then((companySettings) => {
         if (companySettings?.locale) setState((current) => current.settings.locale === companySettings.locale ? current : { ...current, settings: { ...current.settings, locale: companySettings.locale as string } })
       })
-      void loadQuotesFromSupabase(state).then((remoteQuotes) => {
-        if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)) }))
+      void loadRemoteQuotes(stateRef.current).then((remoteQuotes) => {
+        if (!remoteQuotes) return
+        // Merge against the CURRENT state so an edit made during the
+        // fetch survives, and a server deletion is honoured.
+        setState((current) => ({
+          ...current,
+          quotes: mergeServerQuotes(current.quotes, remoteQuotes)
+            .filter((quote) => !DEMO_QUOTE_IDS.has(quote.id)),
+        }))
       })
     }, 15000)
     return () => window.clearInterval(timer)
-  }, [serverReady, state])
+  }, [serverReady])
 
   useEffect(() => {
     if (!toast) return
@@ -453,6 +615,25 @@ export default function App() {
     return nextQuote
   }
 
+  const deleteQuote = (quote: Quote) => {
+    if (!canDeleteQuote(access, quote)) {
+      setToast(t('You do not have permission to delete this quote.'))
+      return
+    }
+    setState((current) => ({ ...current, quotes: current.quotes.filter((item) => item.id !== quote.id) }))
+    setToast(t('Quote deleted.'))
+    // Real server delete (tombstone covers offline/queued retries). If
+    // the server refuses for permission/authorship, restore the quote.
+    void deleteQuoteFromSupabase(stateRef.current, quote.id).then((result) => {
+      if (result === 'denied') {
+        setState((current) => (current.quotes.some((item) => item.id === quote.id)
+          ? current
+          : { ...current, quotes: [quote, ...current.quotes] }))
+        setToast(t('The server did not delete this quote. It is back in your list.'))
+      }
+    })
+  }
+
   const selectedQuote =
     view.name === 'detail' || view.name === 'proposal'
       ? displayState.quotes.find((quote) => quote.id === view.quoteId)
@@ -469,6 +650,16 @@ export default function App() {
   if (supabase && !authUserId && /(^|\.)crushthequote\.com$/.test(window.location.hostname)) {
     window.location.replace('https://www.crushthequote.com/')
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
+  }
+  if (authUserId && accessRemoved) {
+    return (
+      <main className="onboarding-page"><section className="onboarding-card"><Logo />
+        <p className="onboarding-intro">{t('Your team access was removed. Ask the company owner to invite you again.')}</p>
+        <div className="inline-actions">
+          <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button>
+        </div>
+      </section></main>
+    )
   }
   if (authUserId && membershipError) {
     return (
@@ -678,11 +869,7 @@ export default function App() {
             access={access}
             onNew={startNewQuote}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
-            onDelete={(quote) => {
-              if (!canDeleteQuote(access, quote)) { setToast(t('You do not have permission to delete this quote.')); return }
-              setState((current) => ({ ...current, quotes: current.quotes.filter((item) => item.id !== quote.id) }))
-              setToast(t('Quote deleted.'))
-            }}
+            onDelete={deleteQuote}
             onUseTemplate={(templateId) => {
               if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
               const template = state.quoteTemplates?.find((item) => item.id === templateId)
@@ -713,7 +900,7 @@ export default function App() {
             setState((current) => ({ ...current, profile }))
             if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone, photo_url: profile.photo || null }).then(({ error }) => { if (error) setToast(error.message) })
             if (authUserId) window.localStorage.setItem('ctq-profile-done-' + authUserId, '1')
-            window.localStorage.setItem('ctq-profile-name', profile.name)
+            if (authUserId) window.localStorage.setItem(profileNameKey(authUserId), profile.name)
             setView({ name: 'today' })
           }} />
         )}
@@ -894,12 +1081,7 @@ export default function App() {
               setView({ name: 'editor', quoteId: copy.id })
             }}
             onDelete={() => {
-              if (!canDeleteQuote(access, selectedQuote)) { setToast(t('You do not have permission to delete this quote.')); return }
-              setState((current) => ({
-                ...current,
-                quotes: current.quotes.filter((quote) => quote.id !== selectedQuote.id),
-              }))
-              setToast(t('Quote deleted.'))
+              deleteQuote(selectedQuote)
               setView({ name: 'quotes' })
             }}
           />

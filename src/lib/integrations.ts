@@ -109,13 +109,23 @@ export async function dispatchWebhook(event: WebhookEvent, quote?: Quote): Promi
   return { sent: result?.sent ?? 0, debug: result?.debug }
 }
 
-const STATUS_KEY = 'ctq-webhook-statuses'
+const LEGACY_STATUS_KEY = 'ctq-webhook-statuses'
 
-/** Fires quote.created/sent/approved once per status transition. */
-export function dispatchQuoteStatusWebhooks(state: AppState, access?: Access): void {
+/** Fires quote.created/sent/approved once per status transition.
+ *  Status memory is scoped per company so accounts sharing a browser
+ *  never suppress (or replay) each other's webhook events. */
+export function dispatchQuoteStatusWebhooks(state: AppState, access?: Access, companyId?: string | null): void {
   if (!integrationsAllowed(state, access)) return
   try {
-    const previous = JSON.parse(window.localStorage.getItem(STATUS_KEY) ?? '{}') as Record<string, string>
+    const statusKey = `ctq-webhook-statuses-${companyId ?? 'local'}`
+    let raw = window.localStorage.getItem(statusKey)
+    if (!raw) {
+      // One-time claim of the legacy shared key so existing companies do
+      // not replay every historical webhook after the upgrade.
+      raw = window.localStorage.getItem(LEGACY_STATUS_KEY)
+      if (raw) window.localStorage.removeItem(LEGACY_STATUS_KEY)
+    }
+    const previous = JSON.parse(raw ?? '{}') as Record<string, string>
     const next: Record<string, string> = {}
     for (const quote of state.quotes) {
       next[quote.id] = quote.status
@@ -125,7 +135,7 @@ export function dispatchQuoteStatusWebhooks(state: AppState, access?: Access): v
       if (quote.status === 'sent' && before !== 'sent') void dispatchWebhook('quote.sent', quote).catch(() => undefined)
       if (quote.status === 'approved' && before !== 'approved') void dispatchWebhook('quote.approved', quote).catch(() => undefined)
     }
-    window.localStorage.setItem(STATUS_KEY, JSON.stringify(next))
+    window.localStorage.setItem(statusKey, JSON.stringify(next))
   } catch {
     // Webhooks must never break the app flow.
   }
