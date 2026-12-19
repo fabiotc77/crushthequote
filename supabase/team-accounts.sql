@@ -151,3 +151,4 @@ create policy "members can send team messages" on public.team_messages
   for insert with check (public.is_company_member(company_id) and sender_id = auth.uid());
 grant select, insert on public.team_messages to authenticated;
 grant all on public.team_messages to service_role;
+alter table public.team_messages add column if not exists recipient_id uuid references auth.users(id) on delete cascade;
