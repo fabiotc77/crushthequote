@@ -288,7 +288,7 @@ export default function App() {
     if (!serverReady) return
     const timer = window.setInterval(() => {
       void loadCompanySettings(state).then((companySettings) => {
-        if (companySettings?.locale) setState((current) => current.settings.locale === companySettings.locale ? current : { ...current, settings: { ...current.settings, locale: companySettings.locale } })
+        if (companySettings?.locale) setState((current) => current.settings.locale === companySettings.locale ? current : { ...current, settings: { ...current.settings, locale: companySettings.locale as string } })
       })
       void loadQuotesFromSupabase(state).then((remoteQuotes) => {
         if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)) }))
