@@ -72,7 +72,7 @@ describe('marketing website', () => {
     expect(document.title).toMatch(/Preços do software de orçamentos/i)
     chooseLanguage(/Idioma: PT Português/i, /FR Français/i)
     expect(window.location.pathname).toBe('/fr/prices/')
-    expect(screen.getByRole('heading', { level: 1, name: /Un prix simple/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: /Transformez vos devis/i })).toBeTruthy()
     expect(document.title).toMatch(/Tarifs du logiciel de devis/i)
   })
 
