@@ -20,6 +20,7 @@ import { SettingsView } from './components/SettingsView'
 import { QuotesView, TodayView } from './components/TodayQuotes'
 import { ToolsView } from './components/ToolsView'
 import { TeamView } from './components/TeamView'
+import { ChatView } from './components/ChatView'
 import { JoinTeam } from './components/JoinTeam'
 import { ProfileView } from './components/ProfileView'
 import { PlanLockProvider } from './components/PlanLock'
@@ -50,6 +51,7 @@ type View =
   | { name: 'quotes' }
   | { name: 'tools' }
   | { name: 'team' }
+  | { name: 'chat' }
   | { name: 'profile' }
   | { name: 'settings' }
   | { name: 'editor'; quoteId?: string }
@@ -187,6 +189,7 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState('')
   const [membership, setMembership] = useState<{ role: string; permissions?: Record<string, boolean> } | null>(null)
   const [serverReady, setServerReady] = useState(false)
+  const [companyId, setCompanyId] = useState<string | null>(null)
   const [authChecked, setAuthChecked] = useState(() => !supabase || !Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token')))
 
   useEffect(() => {
@@ -208,6 +211,7 @@ export default function App() {
           const allRows = (memberships ?? []) as { user_id: string; role: string; permissions?: Record<string, boolean> }[]
           const rows = allRows.filter((row) => row.user_id === data.session!.user.id)
           const companyRow = rows.find((row: any) => row.role !== 'owner') ?? rows[0]
+          if ((companyRow as any)?.company_id) setCompanyId((companyRow as any).company_id)
           if ((companyRow as any)?.company_name) {
             setState((current) => ({ ...current, settings: { ...current.settings, businessName: (companyRow as any).company_name } }))
           }
@@ -426,6 +430,19 @@ export default function App() {
   if (membership) {
     window.localStorage.setItem('ctq-can-send', membership.role === 'owner' || (membership.role !== 'member' && (membership.permissions?.approveQuotes || membership.permissions?.sendQuotes)) ? '1' : '0')
   }
+  const [unreadChat, setUnreadChat] = useState(0)
+  useEffect(() => {
+    if (!supabase || !companyId || !authUserId) return
+    const check = async () => {
+      const seen = window.localStorage.getItem('ctq-chat-seen-' + authUserId) || '1970-01-01'
+      const { count } = await supabase!.from('team_messages').select('id', { count: 'exact', head: true })
+        .eq('company_id', companyId).neq('sender_id', authUserId).gt('created_at', seen)
+      setUnreadChat(count ?? 0)
+    }
+    void check()
+    const timer = window.setInterval(() => { void check() }, 15000)
+    return () => window.clearInterval(timer)
+  }, [companyId, authUserId, view.name])
   const canApprove = !membership || membership.role === 'owner' || Boolean(membership.permissions?.approveQuotes)
   const seenApprovals = new Set(JSON.parse(window.localStorage.getItem('ctq-seen-approvals-' + (authUserId ?? '')) || '[]') as string[])
   const notificationCount = canApprove
@@ -495,6 +512,10 @@ export default function App() {
           }}>
             <Bell size={19} /> {t('Notifications')}
             {notificationCount > 0 ? <span className="nav-count">{notificationCount}</span> : null}
+          </button>
+          <button className={view.name === 'chat' ? 'active' : ''} onClick={() => setView({ name: 'chat' })}>
+            <Bell size={19} className={unreadChat > 0 ? 'bell-blink' : ''} /> {t('Team chat')}
+            {unreadChat > 0 ? <span className="nav-count">{unreadChat}</span> : null}
           </button>
         </nav>
         <button
@@ -611,6 +632,10 @@ export default function App() {
             window.localStorage.setItem('ctq-profile-name', profile.name)
             setView({ name: 'today' })
           }} />
+        )}
+
+        {view.name === 'chat' && (
+          <ChatView companyId={companyId} userId={authUserId} userName={state.profile?.name || state.settings.ownerName} />
         )}
 
         {view.name === 'team' && (

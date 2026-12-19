@@ -131,3 +131,23 @@ as $$
 $$;
 revoke all on function public.list_team_members() from public, anon;
 grant execute on function public.list_team_members() to authenticated;
+alter table public.quotes drop constraint if exists quotes_company_id_number_key;
+
+create table if not exists public.team_messages (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  sender_name text,
+  quote_local_id text,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.team_messages enable row level security;
+drop policy if exists "members can read team messages" on public.team_messages;
+create policy "members can read team messages" on public.team_messages
+  for select using (public.is_company_member(company_id));
+drop policy if exists "members can send team messages" on public.team_messages;
+create policy "members can send team messages" on public.team_messages
+  for insert with check (public.is_company_member(company_id) and sender_id = auth.uid());
+grant select, insert on public.team_messages to authenticated;
+grant all on public.team_messages to service_role;

@@ -900,3 +900,12 @@ html, body { overflow-x: clip; }
 .ctq-loading-bar span{display:block;height:100%;width:40%;border-radius:999px;background:#84cc16;animation:ctq-slide 1.2s ease-in-out infinite}
 @keyframes ctq-slide{0%{transform:translateX(-100%)}100%{transform:translateX(450%)}}
 @keyframes ctq-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.bell-blink{animation:ctq-blink 1s ease-in-out infinite;color:#84cc16}
+@keyframes ctq-blink{0%,100%{opacity:1;transform:rotate(0)}50%{opacity:.25;transform:rotate(12deg)}}
+.chat-messages{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto;margin:16px 0}
+.chat-bubble{display:flex;flex-direction:column;gap:2px;max-width:75%;padding:10px 14px;border-radius:16px;background:rgba(132,204,22,.12);align-self:flex-start}
+.chat-bubble.mine{align-self:flex-end;background:#84cc16;color:#0b1220}
+.chat-bubble small{opacity:.65;font-size:.72rem}
+.chat-compose{display:flex;gap:10px}
+.chat-compose input{flex:1}
