@@ -1052,3 +1052,4 @@ html, body { overflow-x: clip; }
 .ctq-loading-bar span{width:100%;transform-origin:left;animation:ctq-fill 3.2s cubic-bezier(.22,.61,.36,1) forwards}
 @keyframes ctq-fill{0%{transform:scaleX(0)}55%{transform:scaleX(.62)}85%{transform:scaleX(.9)}100%{transform:scaleX(1)}}
 .ctq-loading-tag{color:#8fa0b8;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.ctq-loading .logo{color:#fff}
