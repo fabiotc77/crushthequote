@@ -227,9 +227,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
                 )}
                 {message.sender_id === userId && !message.deleted_at && editing !== message.id ? (
                   <span className="chat-actions">
-                    {withinFiveMinutes(message) ? (
-                      <button type="button" aria-label={t('Edit message')} onClick={() => { setEditing(message.id); setEditDraft(message.body) }}><Pencil size={13} /></button>
-                    ) : null}
+                    <button type="button" aria-label={t('Edit message')} onClick={() => { setEditing(message.id); setEditDraft(message.body) }}><Pencil size={13} /></button>
                     <button type="button" className="chat-delete" aria-label={t('Delete message')} onClick={() => void deleteMessage(message)}><Trash2 size={14} /></button>
                   </span>
                 ) : null}
