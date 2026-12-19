@@ -202,7 +202,7 @@ export default function App() {
       setUnreadChat(count ?? 0)
     }
     void check()
-    const timer = window.setInterval(() => { void check() }, 15000)
+    const timer = window.setInterval(() => { void check() }, 3000)
     return () => window.clearInterval(timer)
   }, [companyId, authUserId, view.name])
   const [authChecked, setAuthChecked] = useState(() => !supabase || !Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token')))
