@@ -324,7 +324,7 @@ export function MarketingSite() {
         </nav>
         <div className="mkt-header-actions">
           <a className="mkt-login" href={loginUrl}>{copy.login}</a>
-          <a className="primary-button mkt-cta-small" href={signupUrl}>{copy.cta}</a>
+          <a className="primary-button mkt-cta-small" href={pricingPath}>{copy.cta}</a>
           <LanguagePicker locale={locale} label={copy.language} onChange={changeLocale} />
           <button
             type="button"
@@ -344,7 +344,7 @@ export function MarketingSite() {
             <a href={pricingPath} aria-current={page === 'pricing' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{copy.navPricing}</a>
             <a href={anchor('faq')} onClick={() => setMenuOpen(false)}>{copy.navFaq}</a>
             <a href={loginUrl}>{copy.login}</a>
-            <a className="primary-button mkt-mobile-menu-cta" href={signupUrl}>{copy.cta}</a>
+            <a className="primary-button mkt-mobile-menu-cta" href={pricingPath}>{copy.cta}</a>
           </nav>
         ) : null}
       </header>
@@ -413,7 +413,7 @@ export function MarketingSite() {
         <section className="mkt-final">
           <h2>{copy.finalTitle}</h2>
           <p>{copy.finalSub}</p>
-          <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+          <a className="primary-button large" href={pricingPath}>{copy.cta} <ArrowRight size={18} /></a>
         </section>
       </main>
       ) : guide ? (
@@ -442,7 +442,7 @@ export function MarketingSite() {
           <section className="mkt-article-cta">
             <h2>{guide.ctaTitle}</h2>
             <p>{guide.ctaText}</p>
-            <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+            <a className="primary-button large" href={pricingPath}>{copy.cta} <ArrowRight size={18} /></a>
           </section>
           <nav className="mkt-related" aria-label={chrome.relatedGuides}>
             <h2>{chrome.relatedGuides}</h2>
@@ -477,7 +477,7 @@ export function MarketingSite() {
             <h1>{copy.heroTitle} <span>{copy.heroAccent}</span></h1>
             <p>{copy.heroSub}</p>
             <div className="mkt-hero-actions">
-              <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+              <a className="primary-button large" href={pricingPath}>{copy.cta} <ArrowRight size={18} /></a>
               <a className="mkt-text-link" href="#how">{copy.heroSecondary} <ArrowRight size={16} /></a>
             </div>
             <small className="mkt-hero-note"><ShieldCheck size={15} /> {copy.heroNote}</small>
@@ -589,7 +589,7 @@ export function MarketingSite() {
         <section className="mkt-final">
           <h2>{copy.finalTitle}</h2>
           <p>{copy.finalSub}</p>
-          <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+          <a className="primary-button large" href={pricingPath}>{copy.cta} <ArrowRight size={18} /></a>
         </section>
       </main>
       )}
@@ -614,7 +614,7 @@ export function MarketingSite() {
         </nav>
       </footer>
       <div className="mkt-sticky-cta">
-        <a className="primary-button" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+        <a className="primary-button" href={pricingPath}>{copy.cta} <ArrowRight size={18} /></a>
       </div>
     </div>
   )

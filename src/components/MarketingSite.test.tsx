@@ -23,7 +23,7 @@ describe('marketing website', () => {
     expect(screen.getByText('US$14.99')).toBeTruthy()
     const ctas = screen.getAllByRole('link', { name: /Create my first quote/i })
     expect(ctas.length).toBeGreaterThan(1)
-    for (const cta of ctas) expect(cta.getAttribute('href')).toBe('https://app.crushthequote.com/login?mode=signup&lang=en-US')
+    for (const cta of ctas) expect(['/en/prices/','https://app.crushthequote.com/login?mode=signup&lang=en-US']).toContain(cta.getAttribute('href'))
     expect(screen.getAllByRole('link', { name: /Log in/i })[0].getAttribute('href'))
       .toBe('https://app.crushthequote.com/login?mode=signin&lang=en-US')
     const language = screen.getByRole('button', { name: /Language: EN English/i })
