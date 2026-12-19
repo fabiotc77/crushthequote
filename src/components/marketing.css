@@ -815,3 +815,9 @@
   .mkt-pricing-hero { text-align: left; }
   .mkt-pricing-hero h1, .mkt-pricing-hero .mkt-section-sub { text-align: left; margin-inline: 0; }
 }
+.mkt-pricing-hero { width: 100%; max-width: none; }
+.mkt-pricing-hero h1, .mkt-pricing-hero .mkt-section-sub { width: 100%; text-align: center !important; }
+.mkt-pricing-hero .mkt-plans { max-width: 980px; margin-inline: auto; }
+@media (max-width: 820px) {
+  .mkt-pricing-hero h1, .mkt-pricing-hero .mkt-section-sub { text-align: left !important; }
+}
