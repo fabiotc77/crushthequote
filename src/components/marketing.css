@@ -781,3 +781,9 @@
   .mkt-lang-code { font-size: .78rem; }
   .mkt-logo, .mkt-header .logo { font-size: 1rem; }
 }
+@media (max-width: 820px) {
+  .mkt-header { gap: 8px; }
+  .mkt-header-actions { gap: 6px; margin-left: auto; }
+  .mkt-login { font-size: .9rem; white-space: nowrap; }
+  .mkt-menu-button { flex: 0 0 auto; }
+}

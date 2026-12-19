@@ -195,7 +195,7 @@ const pt: MarketingCopy = {
 const es: MarketingCopy = {
   navFeatures: 'Herramientas', navHow: 'Cómo funciona', navPricing: 'Precios', navFaq: 'Preguntas',
   navLabel: 'Navegación principal', footerLabel: 'Pie de página',
-  login: 'Iniciar sesión', cta: 'Crear mi primer presupuesto', language: 'Idioma', menuOpen: 'Abrir menú', menuClose: 'Cerrar menú',
+  login: 'Entrar', cta: 'Crear mi primer presupuesto', language: 'Idioma', menuOpen: 'Abrir menú', menuClose: 'Cerrar menú',
   badge: 'Hecho para pequeños contratistas · Precio fundador en beta',
   heroTitle: 'Pon el precio. Envíalo.', heroAccent: 'Cierra más propuestas.',
   heroSub: 'CrushTheQuote es un software de presupuestos para contratistas que convierte los presupuestos que ya hiciste en trabajo firmado — con margen real, una propuesta que el cliente abre y seguimiento que no se escapa. Sin CRM pesado. Sin vender leads. Solo cerrar.',
@@ -265,7 +265,7 @@ const es: MarketingCopy = {
 const fr: MarketingCopy = {
   navFeatures: 'Outils', navHow: 'Comment ça marche', navPricing: 'Tarifs', navFaq: 'Questions',
   navLabel: 'Navigation principale', footerLabel: 'Pied de page',
-  login: 'Se connecter', cta: 'Créer mon premier devis', language: 'Langue', menuOpen: 'Ouvrir le menu', menuClose: 'Fermer le menu',
+  login: 'Connexion', cta: 'Créer mon premier devis', language: 'Langue', menuOpen: 'Ouvrir le menu', menuClose: 'Fermer le menu',
   badge: 'Conçu pour les petits entrepreneurs · Tarif fondateur en bêta',
   heroTitle: 'Chiffrez. Envoyez.', heroAccent: 'Signez plus de devis.',
   heroSub: 'CrushTheQuote est un logiciel de devis pour artisans et entrepreneurs qui transforme les devis que vous avez déjà faits en chantiers signés — avec une vraie marge, une proposition que le client ouvre et des relances qui ne tombent jamais. Pas de CRM lourd. Pas de vente de leads. Juste signer.',
