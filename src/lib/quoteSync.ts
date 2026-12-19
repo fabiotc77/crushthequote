@@ -125,13 +125,13 @@ export async function loadQuotesFromSupabase(state: AppState): Promise<Quote[] |
   }
 }
 
-export async function loadCompanySettings(state: AppState): Promise<{ businessName?: string; ownerName?: string } | null> {
+export async function loadCompanySettings(state: AppState): Promise<{ businessName?: string; ownerName?: string; locale?: string } | null> {
   if (!supabase) return null
   try {
     const companyId = await ensureCompanyId(state)
     if (!companyId) return null
-    const { data } = await supabase.from('companies').select('name, owner_name').eq('id', companyId).maybeSingle()
+    const { data } = await supabase.from('companies').select('name, owner_name, locale').eq('id', companyId).maybeSingle()
     if (!data) return null
-    return { businessName: data.name as string, ownerName: (data.owner_name as string) || undefined }
+    return { businessName: data.name as string, ownerName: (data.owner_name as string) || undefined, locale: (data.locale as string) || undefined }
   } catch { return null }
 }

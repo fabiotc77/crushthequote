@@ -241,7 +241,7 @@ export default function App() {
             }
           }
           const companySettings = await loadCompanySettings(state)
-          if (companySettings) setState((current) => ({ ...current, settings: { ...current.settings, businessName: companySettings.businessName || current.settings.businessName, ownerName: companySettings.ownerName || current.settings.ownerName } }))
+          if (companySettings) setState((current) => ({ ...current, settings: { ...current.settings, businessName: companySettings.businessName || current.settings.businessName, ownerName: companySettings.ownerName || current.settings.ownerName, locale: companySettings.locale || current.settings.locale } }))
           const remoteQuotes = await loadQuotesFromSupabase(state)
           if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)) }))
           setServerReady(true)
@@ -287,6 +287,9 @@ export default function App() {
   useEffect(() => {
     if (!serverReady) return
     const timer = window.setInterval(() => {
+      void loadCompanySettings(state).then((companySettings) => {
+        if (companySettings?.locale) setState((current) => current.settings.locale === companySettings.locale ? current : { ...current, settings: { ...current.settings, locale: companySettings.locale } })
+      })
       void loadQuotesFromSupabase(state).then((remoteQuotes) => {
         if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)) }))
       })
@@ -362,6 +365,9 @@ export default function App() {
   const moneyForQuote = (quote?: Quote) => (value: number) =>
     formatCurrency(value, quote?.currency ?? state.settings.currency, locale)
   const changeLanguage = (nextLocale: SupportedLocale) => {
+    if (supabase && companyId && (!membership || membership.role === 'owner')) {
+      void supabase.from('companies').update({ locale: nextLocale }).eq('id', companyId)
+    }
     setState((current) => ({
       ...current,
       settings: {
