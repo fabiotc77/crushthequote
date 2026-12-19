@@ -5,6 +5,7 @@ import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
 import { IntegrationsSettings } from './IntegrationsSettings'
 import { CurrencyPicker } from './CurrencyPicker'
+import { LogoCrop } from './LogoCrop'
 import { PhoneInput } from './PhoneInput'
 import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { uploadImageDataUrl } from '../lib/storage'
@@ -33,6 +34,7 @@ export function SettingsView({
 }) {
   const { t } = useI18n()
   const [settings, setSettings] = useState(state.settings)
+  const [cropSrc, setCropSrc] = useState<string | null>(null)
   useEffect(() => {
     setSettings((current) => ({ ...current, locale: state.settings.locale }))
   }, [state.settings.locale])
@@ -127,13 +129,14 @@ export function SettingsView({
                     }
                     image.onerror = () => resolve(dataUrl); image.src = dataUrl
                   })
-                  patch({ logoDataUrl: (await uploadImageDataUrl(resized, 'logos')) ?? resized }); event.target.value = ''
+                  setCropSrc(resized); event.target.value = ''
                 }} />
               </label>
               {settings.logoDataUrl ? <button className="secondary-button danger-outline" onClick={() => patch({ logoDataUrl: undefined })}><Trash2 size={16} /> {t('Remove logo')}</button> : null}
             </div>
           </div>
         </div>
+        {cropSrc ? <LogoCrop src={cropSrc} onCancel={() => setCropSrc(null)} labels={{ title: t('Crop image'), hint: t('Drag to move, drag the corner to resize.'), cancel: t('Cancel'), crop: t('Crop') }} onCrop={async (dataUrl) => { patch({ logoDataUrl: (await uploadImageDataUrl(dataUrl, 'logos')) ?? dataUrl }); setCropSrc(null) }} /> : null}
         <div className="form-grid two">
           <Field label={t('Business name')}>
             <input value={settings.businessName} onChange={(e) => patch({ businessName: e.target.value })} />
