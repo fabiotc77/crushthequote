@@ -581,7 +581,7 @@ export const esES: Record<string, string> = {
   "year": "año",
   "Start free Business trial": "Empezar Business gratis",
   "Choose {plan}": "Elegir {plan}",
-  "Beta note: paid checkout is being connected. Choosing a paid plan records your intent and opens the beta app; no charge is made yet.": "Nota beta: el pago se está conectando. Elegir un plan pago registra tu intención y abre la beta; aún no se cobra.",
+  "Note: paid checkout is being connected. Choosing a paid plan records your intent and opens the app; no charge is made yet.": "Nota: el pago se está conectando. Elegir un plan pago registra tu intención y abre la app; aún no se cobra.",
   "Loading your workspace...": "Cargando tu espacio...",
   "Previewing {plan} — this does not change your plan.": "Vista previa de {plan}: esto no cambia tu plan.",
   "Exit preview": "Salir de la vista previa",
@@ -605,7 +605,7 @@ export const esES: Record<string, string> = {
   "Up to 5 users with permissions": "Hasta 5 usuarios con permisos",
   "Team chat included (1 user on Starter)": "Chat del equipo incluido (1 usuario en Starter)",
   "Start with 15 free days on the plan you choose. Your card is collected upfront at checkout and your plan is charged on day 16 unless you cancel or change plan before then. We remind you before the charge.": "Empieza con 15 días gratis en el plan que elijas. Tu tarjeta se recoge en el checkout, al inicio, y tu plan se cobra el día 16, salvo cancelación o cambio de plan antes. Te avisamos antes del cargo.",
-  "Beta note: card checkout is being connected, so no charge is made yet in the beta. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.": "Nota beta: el checkout con tarjeta se está conectando, así que aún no hay cargo en la beta. Elegir un plan registra tu intención; cuando el checkout esté activo, la tarjeta se recoge al inicio y tu plan se cobra el día 16, salvo cancelación o cambio de plan.",
+  "Note: card checkout is being connected, so no charge is made yet. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.": "Nota: el checkout con tarjeta se está conectando, así que aún no hay cargo. Elegir un plan registra tu intención; cuando el checkout esté activo, la tarjeta se recoge al inicio y tu plan se cobra el día 16, salvo cancelación o cambio de plan.",
 }
 
 export const frFR: Record<string, string> = {
@@ -1191,7 +1191,7 @@ export const frFR: Record<string, string> = {
   "year": "an",
   "Start free Business trial": "Démarrer Business gratuit",
   "Choose {plan}": "Choisir {plan}",
-  "Beta note: paid checkout is being connected. Choosing a paid plan records your intent and opens the beta app; no charge is made yet.": "Note bêta : le paiement est en cours de connexion. Choisir une formule payante enregistre votre intention et ouvre la bêta ; aucun débit pour le moment.",
+  "Note: paid checkout is being connected. Choosing a paid plan records your intent and opens the app; no charge is made yet.": "Note : le paiement est en cours de connexion. Choisir une formule payante enregistre votre intention et ouvre l’app ; aucun débit pour le moment.",
   "Loading your workspace...": "Chargement de votre espace...",
   "Previewing {plan} — this does not change your plan.": "Aperçu {plan} — cela ne change pas votre forfait.",
   "Exit preview": "Quitter l’aperçu",
@@ -1215,7 +1215,7 @@ export const frFR: Record<string, string> = {
   "Up to 5 users with permissions": "Jusqu’à 5 utilisateurs avec permissions",
   "Team chat included (1 user on Starter)": "Chat d’équipe inclus (1 utilisateur en Starter)",
   "Start with 15 free days on the plan you choose. Your card is collected upfront at checkout and your plan is charged on day 16 unless you cancel or change plan before then. We remind you before the charge.": "Commencez par 15 jours gratuits sur le forfait choisi. Votre carte est collectée au paiement, dès le départ, et votre forfait est débité le jour 16 sauf annulation ou changement de forfait avant. Nous vous prévenons avant le débit.",
-  "Beta note: card checkout is being connected, so no charge is made yet in the beta. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.": "Note bêta : le paiement par carte est en cours de connexion, donc aucun débit pour le moment en bêta. Choisir un forfait enregistre votre intention ; quand le paiement sera actif, la carte sera collectée dès le départ et votre forfait débité le jour 16 sauf annulation ou changement de forfait.",
+  "Note: card checkout is being connected, so no charge is made yet. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.": "Note : le paiement par carte est en cours de connexion, donc aucun débit pour le moment . Choisir un forfait enregistre votre intention ; quand le paiement sera actif, la carte sera collectée dès le départ et votre forfait débité le jour 16 sauf annulation ou changement de forfait.",
 }
 
 Object.assign(esES, {

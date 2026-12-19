@@ -21,7 +21,7 @@ export const homeSeo: Record<SiteLocale, SeoMeta> = {
 }
 
 export const pricingSeo: Record<SiteLocale, SeoMeta> = {
-  'en-US': { title: 'Contractor Quote Software Pricing | CrushTheQuote', description: 'Compare CrushTheQuote Starter, Pro and Business beta founding plans from US$9.99/month. Every plan starts with 15 free days on the plan you choose.', ogLocale: 'en_US' },
+  'en-US': { title: 'Contractor Quote Software Pricing | CrushTheQuote', description: 'Compare CrushTheQuote Starter, Pro and Business founding plans from US$9.99/month. Every plan starts with 15 free days on the plan you choose.', ogLocale: 'en_US' },
   'pt-BR': { title: 'Preços do software de orçamentos | CrushTheQuote', description: 'Compare Starter, Pro e Business do CrushTheQuote a partir de US$ 9,99/mês. Todo plano começa com 15 dias grátis no plano que você escolher.', ogLocale: 'pt_BR' },
   'es-ES': { title: 'Precios del software de presupuestos | CrushTheQuote', description: 'Compara Starter, Pro y Business de CrushTheQuote desde US$9.99/mes. Todo plan empieza con 15 días gratis en el plan que elijas.', ogLocale: 'es_ES' },
   'fr-FR': { title: 'Tarifs du logiciel de devis | CrushTheQuote', description: 'Comparez Starter, Pro et Business de CrushTheQuote dès 9,99 $ US/mois. Chaque forfait commence par 15 jours gratuits sur le forfait choisi.', ogLocale: 'fr_FR' },
@@ -135,7 +135,7 @@ const termsEn: LegalCopy = {
   sections: [
     { h: 'The service', items: [
       'CrushTheQuote helps you price jobs, send proposals, track approvals and follow up. It does not provide leads, legal, tax or accounting advice, and it does not send automatic SMS or WhatsApp messages.',
-      'The product is in beta: features, limits and prices may evolve. Founding members keep their beta price while subscribed.',
+      'Features, limits and prices may evolve. Founding members keep their price while subscribed.',
     ] },
     { h: 'Accounts and teams', items: [
       'You are responsible for your login credentials and for everything done under your account, including team members you invite and the permissions you grant them.',
@@ -219,7 +219,7 @@ const termsPt: LegalCopy = {
   sections: [
     { h: 'O serviço', items: [
       'O CrushTheQuote ajuda a precificar, enviar propostas, acompanhar aprovações e fazer follow-up. Não fornece leads nem aconselhamento jurídico, fiscal ou contábil, e não envia SMS ou WhatsApp automático.',
-      'O produto está em beta: recursos, limites e preços podem evoluir. Fundadores mantêm o preço de beta enquanto assinarem.',
+      'Recursos, limites e preços podem evoluir. Fundadores mantêm o preço enquanto assinarem.',
     ] },
     { h: 'Conta e equipe', items: [
       'Você é responsável pelas suas credenciais e por tudo feito na sua conta, incluindo membros convidados e as permissões concedidas.',
@@ -303,7 +303,7 @@ const termsEs: LegalCopy = {
   sections: [
     { h: 'El servicio', items: [
       'CrushTheQuote te ayuda a poner precios, enviar propuestas, seguir aprobaciones y hacer seguimiento. No aporta leads ni asesoramiento legal, fiscal o contable, y no envía SMS ni WhatsApp automáticos.',
-      'El producto está en beta: funciones, límites y precios pueden evolucionar. Los fundadores mantienen su precio beta mientras estén suscritos.',
+      'Funciones, límites y precios pueden evolucionar. Los fundadores mantienen su precio mientras estén suscritos.',
     ] },
     { h: 'Cuenta y equipo', items: [
       'Eres responsable de tus credenciales y de todo lo hecho en tu cuenta, incluidos los miembros invitados y los permisos concedidos.',
@@ -387,7 +387,7 @@ const termsFr: LegalCopy = {
   sections: [
     { h: 'Le service', items: [
       'CrushTheQuote vous aide à chiffrer, envoyer des propositions, suivre les approbations et relancer. Il ne fournit ni leads ni conseils juridiques, fiscaux ou comptables, et n’envoie ni SMS ni WhatsApp automatiques.',
-      'Le produit est en bêta : fonctions, limites et prix peuvent évoluer. Les fondateurs gardent leur prix bêta tant qu’ils sont abonnés.',
+      'Les fonctions, limites et prix peuvent évoluer : fonctions, limites et prix peuvent évoluer. Les fondateurs gardent leur prix fondateur tant qu’ils sont abonnés.',
     ] },
     { h: 'Compte et équipe', items: [
       'Vous êtes responsable de vos identifiants et de tout ce qui est fait sous votre compte, y compris les membres invités et les permissions accordées.',

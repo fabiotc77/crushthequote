@@ -1147,7 +1147,7 @@ export const ptBR: Record<string, string> = {
   "year": "ano",
   "Start free Business trial": "Começar Business grátis",
   "Choose {plan}": "Escolher {plan}",
-  "Beta note: paid checkout is being connected. Choosing a paid plan records your intent and opens the beta app; no charge is made yet.": "Nota beta: a cobrança paga está sendo conectada. Escolher um plano pago registra sua intenção e abre o app beta; nenhuma cobrança é feita ainda.",
+  "Note: paid checkout is being connected. Choosing a paid plan records your intent and opens the app; no charge is made yet.": "Nota: a cobrança paga está sendo conectada. Escolher um plano pago registra sua intenção e abre o app; nenhuma cobrança é feita ainda.",
   "Loading your workspace...": "Carregando seu espaço...",
 
   "Previewing {plan} — this does not change your plan.": "Prévia do {plan} — isso não muda o seu plano.",
@@ -1172,7 +1172,7 @@ export const ptBR: Record<string, string> = {
   "Up to 5 users with permissions": "Até 5 usuários com permissões",
   "Team chat included (1 user on Starter)": "Chat da equipe incluído (1 usuário no Starter)",
   "Start with 15 free days on the plan you choose. Your card is collected upfront at checkout and your plan is charged on day 16 unless you cancel or change plan before then. We remind you before the charge.": "Comece com 15 dias grátis no plano que você escolher. Seu cartão é coletado no checkout, no início, e seu plano é cobrado no dia 16, salvo cancelamento ou troca de plano antes. Avisamos antes da cobrança.",
-  "Beta note: card checkout is being connected, so no charge is made yet in the beta. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.": "Nota beta: o checkout com cartão está sendo conectado, então ainda não há cobrança no beta. Escolher um plano registra sua intenção; quando o checkout entrar no ar, o cartão é coletado no início e seu plano é cobrado no dia 16, salvo cancelamento ou troca de plano.",
+  "Note: card checkout is being connected, so no charge is made yet. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.": "Nota: o checkout com cartão está sendo conectado, então ainda não há cobrança. Escolher um plano registra sua intenção; quando o checkout entrar no ar, o cartão é coletado no início e seu plano é cobrado no dia 16, salvo cancelamento ou troca de plano.",
   // Fase 5 (2026-12-19): chaves completadas — ver i18nParity.test.ts.
   "API & Zapier": "API e Zapier",
   "Starter": "Starter",

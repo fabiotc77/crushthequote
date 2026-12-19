@@ -74,7 +74,7 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
           <button className={plan.featured||plan.id==='trial'?'primary-button':'secondary-button'} onClick={()=>choosePlan(plan.id)}>{plan.id==='trial'?t('Start free Business trial'):t('Choose {plan}',{plan:t(plan.name)})}</button>
         </article>})}
       </div>
-      <p className="onboarding-beta-note">{t('Beta note: card checkout is being connected, so no charge is made yet in the beta. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.')}</p>
+      <p className="onboarding-founding-note">{t('Note: card checkout is being connected, so no charge is made yet. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.')}</p>
     </>}
   </section></main>
 }
