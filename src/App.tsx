@@ -266,6 +266,16 @@ export default function App() {
   }, [state, serverReady])
 
   useEffect(() => {
+    if (!serverReady) return
+    const timer = window.setInterval(() => {
+      void loadQuotesFromSupabase(state).then((remoteQuotes) => {
+        if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)) }))
+      })
+    }, 15000)
+    return () => window.clearInterval(timer)
+  }, [serverReady, state])
+
+  useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(''), 15000)
     return () => window.clearTimeout(timer)
