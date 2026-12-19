@@ -219,7 +219,7 @@ export function AuthView() {
       : t('Price it. Send it. Close it.')
 
   return (
-    <main className={mode === 'signup' ? 'auth-page auth-split' : 'auth-page'}>
+    <main className={'auth-page auth-split'}>
       <section className="panel auth-card auth-login-card" aria-labelledby="auth-title">
         <div className="auth-brand">
           <Logo />
@@ -340,7 +340,7 @@ export function AuthView() {
           {mode === 'signup' ? <p className="auth-trial-note">{t("You won't be charged until day 15. Cancel anytime.")}</p> : null}
           {mode === 'signup' && step > 1 ? <button className="link-button" type="button" onClick={() => setStep(step - 1)}>{t('Back')}</button> : null}
         </form>
-        {mode === 'signup' ? (
+        {mode === 'signup' || mode === 'signin' ? (
           <div className="auth-social">
             <p>{t('Or continue with')}</p>
             <div>
@@ -361,12 +361,12 @@ export function AuthView() {
           </span>
         </nav>
       </section>
-      {mode === 'signup' ? (
+      {(
         <aside className="auth-photo" aria-hidden="true">
           <img src={SIGNUP_PHOTOS[photo] ?? photo} alt="" />
           <div className="auth-photo-card"><strong>{t('Built for people who live off the job')}</strong><p>{t('Margin protected, follow-up that never lets a client slip, and your team under control.')}</p></div>
         </aside>
-      ) : null}
+      )}
     </main>
   )
 }
