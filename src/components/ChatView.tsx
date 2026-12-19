@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, CheckCheck, Search, Send, Users } from 'lucide-react'
+import { CheckCheck, Search, Send, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 
