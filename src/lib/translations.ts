@@ -1471,3 +1471,16 @@ Object.assign(frFR, {
   'Select notice': "Sélectionner l'avis",
   'Choose the language the app appears in.': "Choisissez la langue d'affichage de l'application.",
 })
+
+Object.assign(esES, {
+  'Company settings': 'Configuración de la empresa',
+  'My profile': 'Mi perfil',
+  'Team': 'Equipo',
+  'Notifications': 'Avisos',
+})
+Object.assign(frFR, {
+  'Company settings': "Paramètres de l'entreprise",
+  'My profile': 'Mon profil',
+  'Team': 'Équipe',
+  'Notifications': 'Avis',
+})
