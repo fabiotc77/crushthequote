@@ -823,3 +823,6 @@
 }
 .mkt-pricing-title-line { white-space: normal !important; }
 .mkt-pricing-hero h1 { overflow-wrap: break-word; }
+@media (min-width: 821px) {
+  .mkt-pricing-hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); white-space: nowrap; }
+}
