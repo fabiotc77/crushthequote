@@ -235,10 +235,10 @@ export default function App() {
           setMembership(myMembership)
           window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || (myMembership.role !== 'member' && (myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes)) ? '1' : '0')
           if (supabase) {
-            const { data: profileRow } = await supabase.from('profiles').select('display_name, phone').eq('user_id', data.session!.user.id).maybeSingle()
+            const { data: profileRow } = await supabase.from('profiles').select('display_name, phone, photo_url').eq('user_id', data.session!.user.id).maybeSingle()
             if (profileRow?.display_name) {
               window.localStorage.setItem('ctq-profile-name', profileRow.display_name as string)
-              setState((current) => ({ ...current, profile: { name: profileRow.display_name as string, phone: (profileRow.phone as string) || current.profile?.phone || '', photo: current.profile?.photo } }))
+              setState((current) => ({ ...current, profile: { name: profileRow.display_name as string, phone: (profileRow.phone as string) || current.profile?.phone || '', photo: (profileRow.photo_url as string) || current.profile?.photo } }))
             }
           }
           const companySettings = await loadCompanySettings(state)

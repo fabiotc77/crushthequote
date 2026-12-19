@@ -18,7 +18,23 @@ export function ProfileView({ state, email, onSave }: {
   const pickPhoto = (file?: File) => {
     if (!file) return
     const reader = new FileReader()
-    reader.onload = () => setPhoto(String(reader.result))
+    reader.onload = () => {
+      const image = new Image()
+      image.onload = () => {
+        const size = 256
+        const canvas = document.createElement('canvas')
+        canvas.width = size
+        canvas.height = size
+        const context = canvas.getContext('2d')
+        if (!context) { setPhoto(String(reader.result)); return }
+        const scale = Math.max(size / image.width, size / image.height)
+        const width = image.width * scale
+        const height = image.height * scale
+        context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height)
+        setPhoto(canvas.toDataURL('image/jpeg', 0.85))
+      }
+      image.src = String(reader.result)
+    }
     reader.readAsDataURL(file)
   }
 
