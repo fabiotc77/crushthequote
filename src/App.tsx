@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   FileText,
   Bell,
+  Megaphone,
   LayoutDashboard,
   Plus,
   Settings,
@@ -516,7 +517,14 @@ export default function App() {
             {notificationCount > 0 ? <span className="nav-count">{notificationCount}</span> : null}
           </button>
           <button className={view.name === 'chat' ? 'active' : ''} onClick={() => setView({ name: 'chat' })}>
-            <Bell size={19} className={unreadChat > 0 ? 'bell-blink' : ''} /> {t('Team chat')}
+            <span className={unreadChat > 0 ? 'mega-wrap active' : 'mega-wrap'}>
+              <Megaphone size={19} />
+              <svg className="mega-waves" viewBox="0 0 14 20" aria-hidden="true">
+                <path d="M2 6 Q5 10 2 14" />
+                <path d="M6 4 Q10 10 6 16" />
+                <path d="M10 2 Q15 10 10 18" />
+              </svg>
+            </span> {t('Team chat')}
             {unreadChat > 0 ? <span className="nav-count">{unreadChat}</span> : null}
           </button>
         </nav>
