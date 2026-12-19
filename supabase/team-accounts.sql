@@ -152,3 +152,9 @@ create policy "members can send team messages" on public.team_messages
 grant select, insert on public.team_messages to authenticated;
 grant all on public.team_messages to service_role;
 alter table public.team_messages add column if not exists recipient_id uuid references auth.users(id) on delete cascade;
+alter table public.team_messages add column if not exists read_at timestamptz;
+drop policy if exists "recipient can mark read" on public.team_messages;
+create policy "recipient can mark read" on public.team_messages
+  for update using (recipient_id = auth.uid() or (recipient_id is null and public.is_company_member(company_id)))
+  with check (recipient_id = auth.uid() or (recipient_id is null and public.is_company_member(company_id)));
+grant update on public.team_messages to authenticated;

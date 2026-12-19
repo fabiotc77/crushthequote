@@ -1,16 +1,25 @@
-import { useEffect, useState } from 'react'
-import { Send } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Check, CheckCheck, Search, Send, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 
-type Message = { id: string; sender_id: string; sender_name: string | null; recipient_id: string | null; body: string; created_at: string }
+type Message = {
+  id: string
+  sender_id: string
+  sender_name: string | null
+  recipient_id: string | null
+  body: string
+  created_at: string
+  read_at: string | null
+}
 type Member = { user_id: string; email: string; role: string; display_name: string | null }
 
 export function ChatView({ companyId, userId, userName }: { companyId: string | null; userId: string | null; userName: string }) {
   const { t } = useI18n()
   const [messages, setMessages] = useState<Message[]>([])
   const [members, setMembers] = useState<Member[]>([])
-  const [recipient, setRecipient] = useState<string>('all')
+  const [active, setActive] = useState<string>('all')
+  const [search, setSearch] = useState('')
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
 
@@ -20,20 +29,53 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
     setMembers(((memberRows ?? []) as Member[]).filter((member) => member.user_id !== userId))
     const { data, error: loadError } = await supabase
       .from('team_messages')
-      .select('id, sender_id, sender_name, recipient_id, body, created_at')
+      .select('id, sender_id, sender_name, recipient_id, body, created_at, read_at')
       .eq('company_id', companyId)
       .order('created_at', { ascending: true })
-      .limit(200)
+      .limit(300)
     if (loadError) { setError(loadError.message); return }
     setMessages((data ?? []) as Message[])
-    window.localStorage.setItem('ctq-chat-seen-' + (userId ?? ''), new Date().toISOString())
   }
 
   useEffect(() => {
     void load()
-    const timer = window.setInterval(() => { void load() }, 10000)
+    const timer = window.setInterval(() => { void load() }, 8000)
     return () => window.clearInterval(timer)
   }, [companyId])
+
+  const conversations = useMemo(() => {
+    const list = [
+      { id: 'all', name: t('Whole team'), role: '' },
+      ...members.map((member) => ({ id: member.user_id, name: member.display_name || member.email, role: member.role })),
+    ]
+    return list
+      .map((conversation) => {
+        const thread = messages.filter((message) =>
+          conversation.id === 'all'
+            ? message.recipient_id === null
+            : (message.sender_id === userId && message.recipient_id === conversation.id) ||
+              (message.sender_id === conversation.id && message.recipient_id === userId))
+        const last = thread[thread.length - 1]
+        const unread = thread.filter((message) => message.sender_id !== userId && !message.read_at).length
+        return { ...conversation, last, unread }
+      })
+      .filter((conversation) => conversation.name.toLowerCase().includes(search.toLowerCase()))
+      .sort((a, b) => (b.last?.created_at ?? '').localeCompare(a.last?.created_at ?? ''))
+  }, [members, messages, search, userId, t])
+
+  async function openConversation(id: string) {
+    setActive(id)
+    if (!supabase || !userId) return
+    const unreadIds = messages
+      .filter((message) => message.sender_id !== userId && !message.read_at &&
+        (id === 'all' ? message.recipient_id === null : message.sender_id === id && message.recipient_id === userId))
+      .map((message) => message.id)
+    if (unreadIds.length > 0) {
+      await supabase.from('team_messages').update({ read_at: new Date().toISOString() }).in('id', unreadIds)
+      window.localStorage.setItem('ctq-chat-seen-' + userId, new Date().toISOString())
+      await load()
+    }
+  }
 
   async function send() {
     if (!supabase || !companyId || !userId || !draft.trim()) return
@@ -43,7 +85,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
       company_id: companyId,
       sender_id: userId,
       sender_name: userName,
-      recipient_id: recipient === 'all' ? null : recipient,
+      recipient_id: active === 'all' ? null : active,
       body,
     })
     if (sendError) { setError(sendError.message); return }
@@ -51,45 +93,68 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
   }
 
   const visible = messages.filter((message) =>
-    recipient === 'all'
+    active === 'all'
       ? message.recipient_id === null
-      : (message.sender_id === userId && message.recipient_id === recipient) ||
-        (message.sender_id === recipient && message.recipient_id === userId))
+      : (message.sender_id === userId && message.recipient_id === active) ||
+        (message.sender_id === active && message.recipient_id === userId))
+  const activeName = conversations.find((conversation) => conversation.id === active)?.name ?? t('Whole team')
 
   return (
-    <section className="panel">
-      <h2>{t('Team chat')}</h2>
-      <p>{t('Talk to your team inside CrushTheQuote.')}</p>
-      <div className="chat-recipients">
-        <button type="button" className={recipient === 'all' ? 'chat-chip active' : 'chat-chip'} onClick={() => setRecipient('all')}>
-          {t('Whole team')}
-        </button>
-        {members.map((member) => (
-          <button key={member.user_id} type="button" className={recipient === member.user_id ? 'chat-chip active' : 'chat-chip'} onClick={() => setRecipient(member.user_id)}>
-            {member.display_name || member.email}
-          </button>
-        ))}
-      </div>
-      {error ? <p className="form-error">{error}</p> : null}
-      <div className="chat-messages">
-        {visible.length === 0 ? <p>{t('No messages yet. Say hello to your team.')}</p> : visible.map((message) => (
-          <div key={message.id} className={message.sender_id === userId ? 'chat-bubble mine' : 'chat-bubble'}>
-            <strong>{message.sender_name || t('Team member')}</strong>
-            <span>{message.body}</span>
-            <small>{new Date(message.created_at).toLocaleString()}</small>
+    <section className="panel chat-panel">
+      <div className="chat-layout">
+        <aside className="chat-list">
+          <h2>{t('Team chat')}</h2>
+          <label className="chat-search">
+            <Search size={16} />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('Search people')} />
+          </label>
+          {conversations.map((conversation) => (
+            <button
+              key={conversation.id}
+              type="button"
+              className={active === conversation.id ? 'chat-person active' : 'chat-person'}
+              onClick={() => void openConversation(conversation.id)}
+            >
+              <span className="chat-avatar">{conversation.id === 'all' ? <Users size={17} /> : conversation.name.slice(0, 2).toUpperCase()}</span>
+              <span className="chat-person-main">
+                <strong>{conversation.name}</strong>
+                <small>{conversation.last ? conversation.last.body : t('No messages yet.')}</small>
+              </span>
+              {conversation.unread > 0 ? <span className="chat-unread">{conversation.unread}</span> : null}
+            </button>
+          ))}
+        </aside>
+        <div className="chat-thread">
+          <header className="chat-thread-head"><strong>{activeName}</strong></header>
+          {error ? <p className="form-error">{error}</p> : null}
+          <div className="chat-messages">
+            {visible.length === 0 ? <p className="chat-empty">{t('No messages yet. Say hello to your team.')}</p> : visible.map((message) => (
+              <div key={message.id} className={message.sender_id === userId ? 'chat-bubble mine' : 'chat-bubble'}>
+                {message.sender_id !== userId ? <strong>{message.sender_name || t('Team member')}</strong> : null}
+                <span>{message.body}</span>
+                <small>
+                  {new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {message.sender_id === userId ? (
+                    message.read_at
+                      ? <CheckCheck size={15} className="ticks read" />
+                      : <CheckCheck size={15} className="ticks" />
+                  ) : null}
+                </small>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <div className="chat-compose">
-        <input
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => { if (event.key === 'Enter') void send() }}
-          placeholder={t('Write a message to your team')}
-        />
-        <button type="button" className="primary-button" onClick={() => void send()}>
-          <Send size={17} /> {t('Send')}
-        </button>
+          <div className="chat-compose">
+            <input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') void send() }}
+              placeholder={t('Write a message')}
+            />
+            <button type="button" className="primary-button" onClick={() => void send()} aria-label={t('Send')}>
+              <Send size={17} />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   )
