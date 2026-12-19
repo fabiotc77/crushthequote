@@ -267,15 +267,6 @@ export function SettingsView({
         </div>
       </section>
 
-      <section className="panel">
-        <h2>{t('Account')}</h2>
-        <p>{accountEmail ? `${t('Signed in as')} ${accountEmail}` : t('You are not signed in.')}</p>
-        <div className="inline-actions">
-          {accountEmail
-            ? <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button>
-            : <a className="secondary-button" href="/login">{t('Sign in')}</a>}
-        </div>
-      </section>
     </div>
   )
 }

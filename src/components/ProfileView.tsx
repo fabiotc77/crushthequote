@@ -3,6 +3,7 @@ import { Camera, Trash2 } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 import type { AppState } from '../types'
 import { Field } from './shared'
+import { supabase } from '../lib/supabase'
 
 export function ProfileView({ state, email, onSave }: {
   state: AppState
@@ -72,6 +73,9 @@ export function ProfileView({ state, email, onSave }: {
           {t('Save profile')}
         </button>
         {saved ? <p className="fine-print" role="status">{t('Profile saved.')}</p> : null}
+        <div className="inline-actions" style={{ marginTop: 18 }}>
+          <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('https://www.crushthequote.com/')) }}>{t('Sign out')}</button>
+        </div>
       </section>
     </div>
   )
