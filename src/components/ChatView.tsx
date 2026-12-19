@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CheckCheck, Search, Send, Users } from 'lucide-react'
+import { CheckCheck, Pencil, Search, Send, Trash2, Users } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 
@@ -11,6 +11,8 @@ type Message = {
   body: string
   created_at: string
   read_at: string | null
+  edited_at?: string | null
+  deleted_at?: string | null
 }
 type Member = { user_id: string; email: string; role: string; display_name: string | null; photo_url?: string | null }
 
@@ -22,6 +24,8 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState<string | null>(null)
+  const [editDraft, setEditDraft] = useState('')
 
   async function load() {
     if (!supabase || !companyId) return
@@ -29,7 +33,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
     setMembers(((memberRows ?? []) as Member[]).filter((member) => member.user_id !== userId))
     const { data, error: loadError } = await supabase
       .from('team_messages')
-      .select('id, sender_id, sender_name, recipient_id, body, created_at, read_at')
+      .select('id, sender_id, sender_name, recipient_id, body, created_at, read_at, edited_at, deleted_at')
       .eq('company_id', companyId)
       .order('created_at', { ascending: true })
       .limit(300)
@@ -92,6 +96,26 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
     await load()
   }
 
+  const withinFiveMinutes = (message: Message) => Date.now() - new Date(message.created_at).getTime() < 5 * 60 * 1000
+
+  async function saveEdit(message: Message) {
+    if (!supabase || !editDraft.trim()) return
+    const { error: editError } = await supabase.from('team_messages')
+      .update({ body: editDraft.trim(), edited_at: new Date().toISOString() }).eq('id', message.id)
+    if (editError) { setError(editError.message); return }
+    setEditing(null)
+    await load()
+  }
+
+  async function deleteMessage(message: Message) {
+    if (!supabase) return
+    if (!window.confirm(t('Delete this message for everyone?'))) return
+    const { error: deleteError } = await supabase.from('team_messages')
+      .update({ deleted_at: new Date().toISOString(), body: '' }).eq('id', message.id)
+    if (deleteError) { setError(deleteError.message); return }
+    await load()
+  }
+
   const visible = messages.filter((message) =>
     active === 'all'
       ? message.recipient_id === null
@@ -131,7 +155,23 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
             {visible.length === 0 ? <p className="chat-empty">{t('No messages yet. Say hello to your team.')}</p> : visible.map((message) => (
               <div key={message.id} className={message.sender_id === userId ? 'chat-bubble mine' : 'chat-bubble'}>
                 {message.sender_id !== userId ? <strong>{message.sender_name || t('Team member')}</strong> : null}
-                <span>{message.body}</span>
+                {message.deleted_at ? (
+                  <span className="chat-deleted">{t('This message was deleted')}</span>
+                ) : editing === message.id ? (
+                  <span className="chat-edit">
+                    <input value={editDraft} onChange={(event) => setEditDraft(event.target.value)} autoFocus />
+                    <button type="button" onClick={() => void saveEdit(message)}>{t('Save')}</button>
+                    <button type="button" onClick={() => setEditing(null)}>{t('Cancel')}</button>
+                  </span>
+                ) : (
+                  <span>{message.body}{message.edited_at ? <em className="chat-edited"> · {t('edited')}</em> : null}</span>
+                )}
+                {message.sender_id === userId && !message.deleted_at && editing !== message.id && withinFiveMinutes(message) ? (
+                  <span className="chat-actions">
+                    <button type="button" aria-label={t('Edit message')} onClick={() => { setEditing(message.id); setEditDraft(message.body) }}><Pencil size={13} /></button>
+                    <button type="button" aria-label={t('Delete message')} onClick={() => void deleteMessage(message)}><Trash2 size={13} /></button>
+                  </span>
+                ) : null}
                 <small>
                   {new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   {message.sender_id === userId ? (

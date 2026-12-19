@@ -172,3 +172,9 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.list_team_members() from public, anon;
 grant execute on function public.list_team_members() to authenticated;
+alter table public.team_messages add column if not exists edited_at timestamptz;
+alter table public.team_messages add column if not exists deleted_at timestamptz;
+drop policy if exists "sender can edit own recent message" on public.team_messages;
+create policy "sender can edit own recent message" on public.team_messages
+  for update using (sender_id = auth.uid() and created_at > now() - interval '5 minutes')
+  with check (sender_id = auth.uid());
