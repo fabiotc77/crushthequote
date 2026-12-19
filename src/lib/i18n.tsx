@@ -1154,7 +1154,7 @@ export const ptBR: Record<string, string> = {
   "15 days": "15 dias",
   "month": "mês",
   "year": "ano",
-  "Start free Business trial": "Começar Business grátis",
+  "Start free trial": "Começar grátis",
   "Choose {plan}": "Escolher {plan}",
   "Note: paid checkout is being connected. Choosing a paid plan records your intent and opens the app; no charge is made yet.": "Nota: a cobrança paga está sendo conectada. Escolher um plano pago registra sua intenção e abre o app; nenhuma cobrança é feita ainda.",
   "Loading your workspace...": "Carregando seu espaço...",

@@ -910,7 +910,7 @@ function AppWorkspace() {
           </div>
         ) : access.isOwner && trial === 'active' ? (
           <div className="trial-banner">
-            <span>{t('Trial')} · Business{daysLeft !== null ? ` · ${daysLeft} ${t('days left')}` : ''} · {t('Card upfront, then your plan renews on day 16 unless you cancel or change plan.')}</span>
+            <span>{t('Trial')}{daysLeft !== null ? ` · ${daysLeft} ${t('days left')}` : ''} · {t('Card upfront, then your plan renews on day 16 unless you cancel or change plan.')}</span>
             <button type="button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
           </div>
         ) : access.isOwner && trial === 'expired' ? (

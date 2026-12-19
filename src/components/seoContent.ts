@@ -226,7 +226,7 @@ const termsPt: LegalCopy = {
       'Remover um membro apaga o acesso e o login dele; os orçamentos criados ficam com a empresa.',
     ] },
     { h: 'Trial, planos e cobrança', items: [
-      'Todo plano começa com 15 dias grátis no plano que você escolher. O cartão é coletado no checkout; no dia 16 o plano Pro (US$14.99/mês) começa automaticamente, salvo cancelamento ou troca de plano antes disso. Avisamos antes da primeira cobrança.',
+      'Todo plano começa com 15 dias grátis no plano que você escolher. O cartão é coletado no checkout; no dia 16 esse mesmo plano renova automaticamente, salvo cancelamento ou troca de plano antes disso. Avisamos antes da primeira cobrança.',
       'Planos: Starter US$9.99/mês (US$99/ano), Pro US$14.99/mês (US$149/ano), Business US$29.99/mês (US$299/ano), em dólares americanos, impostos podem incidir. Upgrade cobra a diferença proporcional; downgrade vale no ciclo seguinte, sem crédito ou reembolso do período atual.',
       'Cancele quando quiser para parar renovações futuras. Valores já pagos não são reembolsados, salvo exigência legal.',
     ] },
@@ -310,7 +310,7 @@ const termsEs: LegalCopy = {
       'Eliminar un miembro borra su acceso; los presupuestos que creó quedan en la empresa.',
     ] },
     { h: 'Prueba, planes y facturación', items: [
-      'Todo plan empieza con 15 días gratis en el plan que elijas. La tarjeta se recoge en el checkout; el día 16 el plan Pro (US$14.99/mes) empieza automáticamente salvo cancelación o cambio de plan antes. Te avisamos antes del primer cargo.',
+      'Todo plan empieza con 15 días gratis en el plan que elijas. La tarjeta se recoge en el checkout; el día 16 ese mismo plan se renueva automáticamente salvo cancelación o cambio de plan antes. Te avisamos antes del primer cargo.',
       'Planes: Starter US$9.99/mes (US$99/año), Pro US$14.99/mes (US$149/año), Business US$29.99/mes (US$299/año), en dólares estadounidenses, pueden aplicar impuestos. Subir de plan cobra la diferencia prorrateada; bajar aplica en el ciclo siguiente, sin crédito ni reembolso del período actual.',
       'Cancela cuando quieras para detener renovaciones futuras. Los importes ya pagados no se reembolsan salvo obligación legal.',
     ] },

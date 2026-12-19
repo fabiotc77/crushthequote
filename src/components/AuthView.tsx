@@ -321,7 +321,7 @@ export function AuthView() {
           ) : null}
 
           {mode === 'signup' && step === 1 ? (
-            <label className="auth-agree"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> {t('I agree to the Terms and Privacy Policy')}</label>
+            <label className="auth-agree"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> {t('I agree to the Terms and Privacy Policy')} <a href="https://crushthequote.com/terms/" target="_blank" rel="noreferrer">Terms</a> · <a href="https://crushthequote.com/privacy/" target="_blank" rel="noreferrer">Privacy</a></label>
           ) : null}
           {mode === 'signup' && step < 3 ? (
             <button className="primary-button auth-submit" type="button" disabled={step === 1 ? (!email.trim() || password.length < 10 || !agreed) : false} onClick={() => setStep(step + 1)}>
@@ -344,7 +344,7 @@ export function AuthView() {
           {mode === 'signup' ? <p className="auth-trial-note">{t("You won't be charged until day 15. Cancel anytime.")}</p> : null}
           {mode === 'signup' && step > 1 ? <button className="link-button" type="button" onClick={() => setStep(step - 1)}>{t('Back')}</button> : null}
         </form>
-        {mode === 'signup' || mode === 'signin' ? (
+        {false ? (
           <div className="auth-social">
             <p>{t('Or continue with')}</p>
             <div>
