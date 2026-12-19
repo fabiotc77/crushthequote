@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrushTheQuote — animações de loading</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b1207;color:#fff}
+h1{text-align:center;font-size:20px;padding:22px 12px 4px}p{text-align:center;color:#cbd5c0;margin:0 12px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;padding:0 16px 28px;max-width:1200px;margin:auto}
+.card{background:radial-gradient(circle at 50% 38%,rgba(132,204,22,.28),transparent 60%),#101a0b;border:1px solid #2c3d1e;border-radius:20px;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+.card h2{font-size:16px;margin:0}.card small{color:#aebfa0;text-align:center}
+.bar{width:150px;height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar span{display:block;height:100%;width:42%;border-radius:99px;background:#84cc16;animation:slide 1.15s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(-55%)}to{transform:translateX(190%)}}
+.logo{width:74px;height:74px;border-radius:20px;background:#84cc16;display:grid;place-items:center;animation:float 2.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.orbit{position:relative;width:230px;height:230px;display:grid;place-items:center}
+.tool{position:absolute;font-size:30px;opacity:.3;animation:glow 3.5s ease-in-out infinite}
+.tool:nth-child(1){top:0;left:50%;margin-left:-16px}.tool:nth-child(2){top:33%;right:0;animation-delay:.7s}
+.tool:nth-child(3){bottom:0;left:62%;animation-delay:1.4s}.tool:nth-child(4){bottom:0;left:16%;animation-delay:2.1s}
+.tool:nth-child(5){top:33%;left:0;animation-delay:2.8s}
+@keyframes glow{0%,100%{opacity:.28;transform:scale(1)}50%{opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 10px rgba(163,230,53,.9))}}
+.stage{font-size:64px;height:110px;display:grid;place-items:center}
+.stage span{grid-area:1/1;opacity:0;animation:cycle 10s infinite}
+.stage span:nth-child(2){animation-delay:2s}.stage span:nth-child(3){animation-delay:4s}
+.stage span:nth-child(4){animation-delay:6s}.stage span:nth-child(5){animation-delay:8s}
+@keyframes cycle{0%{opacity:0;transform:translateY(14px) scale(.85)}4%,16%{opacity:1;transform:none}20%,100%{opacity:0;transform:translateY(-14px) scale(.85)}}
+.house path,.house rect{stroke:#fff;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 3.6s ease-in-out infinite}
+.house .win{fill:#84cc16;stroke:none;opacity:0;animation:win 3.6s infinite}
+.house .check{stroke:#a3e635;stroke-width:7}
+@keyframes draw{0%{stroke-dashoffset:420}55%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:420}}
+@keyframes win{0%,50%{opacity:0}65%,85%{opacity:1}100%{opacity:0}}
+</style></head><body>
+<h1>Animações de loading — escolha uma</h1><p>As três rodando ao mesmo tempo para comparar.</p>
+<div class="grid">
+<section class="card"><h2>Opção 1 — Ferramentas em volta da logo</h2>
+<div class="orbit"><span class="tool">🔨</span><span class="tool">🔧</span><span class="tool">🪛</span><span class="tool">📐</span><span class="tool">🎨</span>
+<div class="logo"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M6 22 24 8l18 14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 27l7 7 13-14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+<div class="bar"><span></span></div><small>Martelo, chave, furadeira, nível e pintura acendendo em verde, um de cada vez.</small></section>
+
+<section class="card"><h2>Opção 2 — Mistura por ofício</h2>
+<div class="stage"><span>🔨</span><span>💡</span><span>🚰</span><span>❄️</span><span>⚡</span></div>
+<div class="logo"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M6 22 24 8l18 14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 27l7 7 13-14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="bar"><span></span></div><small>Martelo, lâmpada, encanamento, ar-condicionado e elétrica se alternando.</small></section>
+
+<section class="card"><h2>Opção 3 — Casa sendo construída</h2>
+<svg class="house" width="190" height="150" viewBox="0 0 190 150">
+<path d="M20 72 95 18l75 54"/><path d="M42 62v66h106V62"/><path d="M82 128V92h26v36"/>
+<rect class="win" x="56" y="82" width="16" height="16" rx="3"/><rect class="win" x="120" y="82" width="16" height="16" rx="3"/>
+<path class="check" d="M76 52l13 13 27-30"/></svg>
+<div class="bar"><span></span></div><small>Telhado, paredes e porta se desenhando, janela acendendo em verde e o check da marca.</small></section>
+</div></body></html>
