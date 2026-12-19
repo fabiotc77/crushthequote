@@ -4,10 +4,10 @@
 # app checks), so they rewrite to the clean app shell. Everything else
 # unknown falls through to 404.html with a real 404 status
 # (wrangler.jsonc not_found_handling: "404-page").
-/login /app-shell.html 200
-/join /app-shell.html 200
-/p/* /app-shell.html 200
-/site /app-shell.html 200
-/site/ /app-shell.html 200
+/login /app-shell 200
+/join /app-shell 200
+/p/* /app-shell 200
+/site /app-shell 200
+/site/ /app-shell 200
 # www -> apex and http -> https cannot be expressed here (path-only file):
 # they are Cloudflare panel rules, see docs/seo-cloudflare-search-console.md.
