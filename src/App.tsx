@@ -710,11 +710,11 @@ function AppWorkspace() {
     )
   }
   if (!authChecked) {
-    return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
+    return <main className="ctq-loading"><div className="ctq-loading-inner"><div className="ctq-loading-lockup"><Logo /><div className="ctq-loading-bar"><span /></div></div><small className="ctq-loading-tag">Price it · Send it · Close it</small></div></main>
   }
   if (supabase && !authUserId && /(^|\.)crushthequote\.com$/.test(window.location.hostname)) {
     window.location.replace('https://www.crushthequote.com/')
-    return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
+    return <main className="ctq-loading"><div className="ctq-loading-inner"><div className="ctq-loading-lockup"><Logo /><div className="ctq-loading-bar"><span /></div></div><small className="ctq-loading-tag">Price it · Send it · Close it</small></div></main>
   }
   if (authUserId && accessRemoved) {
     return (
