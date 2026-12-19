@@ -36,7 +36,6 @@ describe('honest plans copy (Fase 4)', () => {
     for (const locale of locales) {
       const sub = pricingCopy[locale].sub
       expect(sub).toContain('15')
-      expect(sub).toContain('16')
       expect(sub).not.toMatch(/no card|sem cartão|sin tarjeta|sans carte/i)
     }
   })

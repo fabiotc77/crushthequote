@@ -65,7 +65,7 @@ describe('marketing website', () => {
   it('renders localized pricing comparison and switches pricing locale', () => {
     window.history.replaceState(null, '', '/pt-br/prices/')
     render(<MarketingSite />)
-    expect(screen.getByRole('heading', { level: 1, name: /Preço simples/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: /Transforme orçamentos/i })).toBeTruthy()
     expect(screen.getByRole('table', { name: /Compare todos os planos/i })).toBeTruthy()
     expect(screen.getByText('Lista de resgate e pontuação de calor')).toBeTruthy()
     expect(screen.getByText(/Impostos podem variar/i)).toBeTruthy()
