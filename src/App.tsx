@@ -196,9 +196,9 @@ export default function App() {
   useEffect(() => {
     if (!supabase || !companyId || !authUserId) return
     const check = async () => {
-      const seen = window.localStorage.getItem('ctq-chat-seen-' + authUserId) || '1970-01-01'
       const { count } = await supabase!.from('team_messages').select('id', { count: 'exact', head: true })
-        .eq('company_id', companyId).neq('sender_id', authUserId).gt('created_at', seen)
+        .eq('company_id', companyId).neq('sender_id', authUserId).is('read_at', null)
+        .or(`recipient_id.is.null,recipient_id.eq.${authUserId}`)
       setUnreadChat(count ?? 0)
     }
     void check()
