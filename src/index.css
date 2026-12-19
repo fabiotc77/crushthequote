@@ -966,3 +966,7 @@ html, body { overflow-x: clip; }
 .ticks{color:rgba(11,18,32,.4)}
 .ticks.read{color:#0284c7}
 @media(max-width:760px){.chat-layout{grid-template-columns:1fr}.chat-list{border-right:0;border-bottom:1px solid rgba(11,18,32,.08)}}
+.chat-bubble.mine{background:#dcfce7;color:#14532d}
+.chat-bubble{background:#ffffff;border:1px solid rgba(11,18,32,.07)}
+.ticks{color:#94a3b8}
+.ticks.read{color:#0284c7}
