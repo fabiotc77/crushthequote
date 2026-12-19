@@ -61,7 +61,7 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
   if (!supabase) return
   try {
     const companyId = await ensureCompanyId(state)
-    if (!companyId) return
+    if (!companyId) { window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: 'empresa não encontrada para sincronizar' })); return }
 
     const rows = state.quotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)).map((quote) => ({
       company_id: companyId,
@@ -101,8 +101,8 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       if (error) { window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: error.message })); return }
     }
 
-  } catch {
-    // Sync must never break the local alpha/demo flow.
+  } catch (error) {
+    window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: String(error) }))
   }
 }
 

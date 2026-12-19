@@ -267,7 +267,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return
-    const timer = window.setTimeout(() => setToast(''), 3200)
+    const timer = window.setTimeout(() => setToast(''), 15000)
     return () => window.clearTimeout(timer)
   }, [toast])
 
