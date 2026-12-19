@@ -347,8 +347,8 @@ export interface PricingPageCopy {
 }
 
 const pricingEn: PricingPageCopy = {
-  kicker: '15 DAYS FREE — NO CHARGE TODAY', title: 'Simple pricing. Serious closing tools.',
-  sub: '15 free days on the plan you choose. Card upfront, Pro US$14.99/month on day 16 unless you cancel — we remind you first.',
+  kicker: '15 DAYS FREE — NO CHARGE TODAY', title: 'Turn quotes into signed work.',
+  sub: 'Margin protected on every quote. Follow-up that never lets a client slip. Team organized. 15 free days on the plan you choose.',
   annualSave: 'Annual = about 2 months free',
   compareTitle: 'Compare every plan', compareSub: 'No per-message fees. No automatic SMS or WhatsApp charges. You stay in control of every send.',
   feature: 'Feature', included: 'Included', notIncluded: 'Not included',
@@ -418,8 +418,8 @@ const pricingEn: PricingPageCopy = {
 }
 
 const pricingPt: PricingPageCopy = {
-  kicker: '15 DIAS GRÁTIS — SEM COBRANÇA HOJE', title: 'Preço simples. Ferramentas sérias para fechar.',
-  sub: '15 dias grátis no plano que você escolher. Cartão no checkout, seu plano renova no dia 16 salvo cancelamento — avisamos antes.',
+  kicker: '15 DIAS GRÁTIS — SEM COBRANÇA HOJE', title: 'Transforme orçamentos em trabalho assinado.',
+  sub: 'Margem protegida em cada orçamento. Follow-up que não deixa cliente escapar. Equipe organizada. 15 dias grátis no plano que você escolher.',
   annualSave: 'Anual = cerca de 2 meses grátis',
   compareTitle: 'Compare todos os planos', compareSub: 'Sem taxa por mensagem. Sem custo de SMS ou WhatsApp automático. Você controla cada envio.',
   feature: 'Recurso', included: 'Incluído', notIncluded: 'Não incluído',
@@ -489,8 +489,8 @@ const pricingPt: PricingPageCopy = {
 }
 
 const pricingEs: PricingPageCopy = {
-  kicker: '15 DÍAS GRATIS — SIN CARGO HOY', title: 'Precio simple. Herramientas serias para cerrar.',
-  sub: '15 días gratis en el plan que elijas. Tarjeta en el checkout, tu plan se renueva el día 16 salvo cancelación — te avisamos antes.',
+  kicker: '15 DÍAS GRATIS — SIN CARGO HOY', title: 'Convierte presupuestos en trabajo firmado.',
+  sub: 'Margen protegido en cada presupuesto. Seguimiento que no deja escapar clientes. Equipo organizado. 15 días gratis en el plan que elijas.',
   annualSave: 'Anual = unos 2 meses gratis',
   compareTitle: 'Compara todos los planes', compareSub: 'Sin costo por mensaje. Sin SMS ni WhatsApp automático. Tú controlas cada envío.',
   feature: 'Función', included: 'Incluido', notIncluded: 'No incluido',
@@ -560,8 +560,8 @@ const pricingEs: PricingPageCopy = {
 }
 
 const pricingFr: PricingPageCopy = {
-  kicker: '15 JOURS GRATUITS — RIEN À PAYER AUJOURD’HUI', title: 'Un prix simple. Des outils sérieux pour signer.',
-  sub: '15 jours gratuits sur le forfait choisi. Carte au paiement, votre forfait se renouvelle le jour 16 sauf annulation — nous vous prévenons avant.',
+  kicker: '15 JOURS GRATUITS — RIEN À PAYER AUJOURD’HUI', title: 'Transformez vos devis en chantiers signés.',
+  sub: 'Marge protégée sur chaque devis. Relances qui ne laissent aucun client s’échapper. Équipe organisée. 15 jours gratuits sur le forfait choisi.',
   annualSave: 'Annuel = environ 2 mois gratuits',
   compareTitle: 'Comparez tous les forfaits', compareSub: 'Aucun frais par message. Aucun SMS ni WhatsApp automatique. Vous contrôlez chaque envoi.',
   feature: 'Fonction', included: 'Inclus', notIncluded: 'Non inclus',
