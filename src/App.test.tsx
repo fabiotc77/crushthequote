@@ -5,7 +5,7 @@ import App from './App'
 function completeOnboarding() {
   fireEvent.click(screen.getByRole('button', { name: /Continue to plans/i }))
   expect(screen.getByText(/Choose your plan/i)).toBeTruthy()
-  expect(screen.getByText(/Full Business access for 15 days/i)).toBeTruthy()
+  expect(screen.getByText(/15 free days on your chosen plan/i)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: /Start free Business trial/i }))
 }
 
@@ -71,7 +71,7 @@ describe('CrushTheQuote alpha', () => {
     fireEvent.change(screen.getByLabelText(/País/i), { target: { value: 'BR' } })
     expect((screen.getByLabelText(/Moeda do espaço de trabalho/i) as HTMLSelectElement).value).toBe('BRL')
     fireEvent.click(screen.getByRole('button', { name: /Continuar para os planos/i }))
-    expect(screen.getByText(/Business completo por 15 dias/i)).toBeTruthy()
+    expect(screen.getByText(/15 dias grátis no plano escolhido/i)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Começar Business grátis/i }))
     expect(screen.getAllByText('Hoje').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Novo orçamento').length).toBeGreaterThan(0)

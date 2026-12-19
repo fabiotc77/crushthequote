@@ -887,7 +887,7 @@ function AppWorkspace() {
             <>
               <span className="alpha-badge">TRIAL</span>
               <strong>{daysLeft !== null ? `${daysLeft} ${t('days of Business left')}` : t('Business unlocked')}</strong>
-              <p>{t('Then Pro at US$14.99/month. Cancel anytime before day 16.')}</p>
+              <p>{t('Then your plan renews. Cancel anytime before day 16.')}</p>
               <button type="button" className="primary-button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
             </>
           ) : (
@@ -910,7 +910,7 @@ function AppWorkspace() {
           </div>
         ) : access.isOwner && trial === 'active' ? (
           <div className="trial-banner">
-            <span>{t('Trial')} · Business{daysLeft !== null ? ` · ${daysLeft} ${t('days left')}` : ''} · {t('Card upfront, then Pro on day 16 unless you cancel or change plan.')}</span>
+            <span>{t('Trial')} · Business{daysLeft !== null ? ` · ${daysLeft} ${t('days left')}` : ''} · {t('Card upfront, then your plan renews on day 16 unless you cancel or change plan.')}</span>
             <button type="button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
           </div>
         ) : access.isOwner && trial === 'expired' ? (

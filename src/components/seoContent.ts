@@ -21,10 +21,10 @@ export const homeSeo: Record<SiteLocale, SeoMeta> = {
 }
 
 export const pricingSeo: Record<SiteLocale, SeoMeta> = {
-  'en-US': { title: 'Contractor Quote Software Pricing | CrushTheQuote', description: 'Compare CrushTheQuote Starter, Pro and Business beta founding plans from US$9.99/month. Every plan starts with 15 days of full Business free.', ogLocale: 'en_US' },
-  'pt-BR': { title: 'Preços do software de orçamentos | CrushTheQuote', description: 'Compare Starter, Pro e Business do CrushTheQuote a partir de US$ 9,99/mês. Todo plano começa com 15 dias de Business completo grátis.', ogLocale: 'pt_BR' },
-  'es-ES': { title: 'Precios del software de presupuestos | CrushTheQuote', description: 'Compara Starter, Pro y Business de CrushTheQuote desde US$9.99/mes. Todo plan empieza con 15 días de Business completo gratis.', ogLocale: 'es_ES' },
-  'fr-FR': { title: 'Tarifs du logiciel de devis | CrushTheQuote', description: 'Comparez Starter, Pro et Business de CrushTheQuote dès 9,99 $ US/mois. Chaque forfait commence par 15 jours de Business complet gratuits.', ogLocale: 'fr_FR' },
+  'en-US': { title: 'Contractor Quote Software Pricing | CrushTheQuote', description: 'Compare CrushTheQuote Starter, Pro and Business beta founding plans from US$9.99/month. Every plan starts with 15 free days on the plan you choose.', ogLocale: 'en_US' },
+  'pt-BR': { title: 'Preços do software de orçamentos | CrushTheQuote', description: 'Compare Starter, Pro e Business do CrushTheQuote a partir de US$ 9,99/mês. Todo plano começa com 15 dias grátis no plano que você escolher.', ogLocale: 'pt_BR' },
+  'es-ES': { title: 'Precios del software de presupuestos | CrushTheQuote', description: 'Compara Starter, Pro y Business de CrushTheQuote desde US$9.99/mes. Todo plan empieza con 15 días gratis en el plan que elijas.', ogLocale: 'es_ES' },
+  'fr-FR': { title: 'Tarifs du logiciel de devis | CrushTheQuote', description: 'Comparez Starter, Pro et Business de CrushTheQuote dès 9,99 $ US/mois. Chaque forfait commence par 15 jours gratuits sur le forfait choisi.', ogLocale: 'fr_FR' },
 }
 
 export interface SiteChrome {
@@ -142,7 +142,7 @@ const termsEn: LegalCopy = {
       'Removing a team member deletes their access and login; quotes they created remain with the company.',
     ] },
     { h: 'Trial, plans and billing', items: [
-      'Every plan starts with 15 days of full Business free. A card is collected upfront at checkout; on day 16 the Pro plan (US$14.99/month) starts automatically unless you cancel or change plan before then. We remind you before the first charge.',
+      'Every plan starts with 15 free days on the plan you choose. A card is collected upfront at checkout; on day 16 the Pro plan (US$14.99/month) starts automatically unless you cancel or change plan before then. We remind you before the first charge.',
       'Plans: Starter US$9.99/month (US$99/year), Pro US$14.99/month (US$149/year), Business US$29.99/month (US$299/year), in US dollars, taxes may apply. Upgrades charge the prorated difference; downgrades take effect at the next cycle with no credit or refund for the current period.',
       'Cancel anytime to stop future renewals. Fees already paid are not refunded unless required by law.',
     ] },
@@ -226,7 +226,7 @@ const termsPt: LegalCopy = {
       'Remover um membro apaga o acesso e o login dele; os orçamentos criados ficam com a empresa.',
     ] },
     { h: 'Trial, planos e cobrança', items: [
-      'Todo plano começa com 15 dias de Business completo grátis. O cartão é coletado no checkout; no dia 16 o plano Pro (US$14.99/mês) começa automaticamente, salvo cancelamento ou troca de plano antes disso. Avisamos antes da primeira cobrança.',
+      'Todo plano começa com 15 dias grátis no plano que você escolher. O cartão é coletado no checkout; no dia 16 o plano Pro (US$14.99/mês) começa automaticamente, salvo cancelamento ou troca de plano antes disso. Avisamos antes da primeira cobrança.',
       'Planos: Starter US$9.99/mês (US$99/ano), Pro US$14.99/mês (US$149/ano), Business US$29.99/mês (US$299/ano), em dólares americanos, impostos podem incidir. Upgrade cobra a diferença proporcional; downgrade vale no ciclo seguinte, sem crédito ou reembolso do período atual.',
       'Cancele quando quiser para parar renovações futuras. Valores já pagos não são reembolsados, salvo exigência legal.',
     ] },
@@ -310,7 +310,7 @@ const termsEs: LegalCopy = {
       'Eliminar un miembro borra su acceso; los presupuestos que creó quedan en la empresa.',
     ] },
     { h: 'Prueba, planes y facturación', items: [
-      'Todo plan empieza con 15 días de Business completo gratis. La tarjeta se recoge en el checkout; el día 16 el plan Pro (US$14.99/mes) empieza automáticamente salvo cancelación o cambio de plan antes. Te avisamos antes del primer cargo.',
+      'Todo plan empieza con 15 días gratis en el plan que elijas. La tarjeta se recoge en el checkout; el día 16 el plan Pro (US$14.99/mes) empieza automáticamente salvo cancelación o cambio de plan antes. Te avisamos antes del primer cargo.',
       'Planes: Starter US$9.99/mes (US$99/año), Pro US$14.99/mes (US$149/año), Business US$29.99/mes (US$299/año), en dólares estadounidenses, pueden aplicar impuestos. Subir de plan cobra la diferencia prorrateada; bajar aplica en el ciclo siguiente, sin crédito ni reembolso del período actual.',
       'Cancela cuando quieras para detener renovaciones futuras. Los importes ya pagados no se reembolsan salvo obligación legal.',
     ] },
@@ -394,7 +394,7 @@ const termsFr: LegalCopy = {
       'Retirer un membre supprime son accès ; les devis qu’il a créés restent dans l’entreprise.',
     ] },
     { h: 'Essai, forfaits et facturation', items: [
-      'Chaque forfait commence par 15 jours de Business complet gratuits. La carte est collectée au paiement ; le jour 16, le forfait Pro (14,99 $ US/mois) commence automatiquement sauf annulation ou changement de forfait avant. Nous vous prévenons avant le premier débit.',
+      'Chaque forfait commence par 15 jours gratuits sur le forfait choisi. La carte est collectée au paiement ; le jour 16, le forfait Pro (14,99 $ US/mois) commence automatiquement sauf annulation ou changement de forfait avant. Nous vous prévenons avant le premier débit.',
       'Forfaits : Starter 9,99 $ US/mois (99 $ US/an), Pro 14,99 $ US/mois (149 $ US/an), Business 29,99 $ US/mois (299 $ US/an), en dollars américains, taxes possibles en sus. Monter de forfait facture la différence au prorata ; descendre prend effet au cycle suivant, sans crédit ni remboursement de la période en cours.',
       'Annulez à tout moment pour arrêter les renouvellements futurs. Les montants déjà payés ne sont pas remboursés sauf obligation légale.',
     ] },

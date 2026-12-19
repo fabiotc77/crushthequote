@@ -47,7 +47,7 @@ const en: Record<GuideTopic, GuideCopy> = {
       { q: 'How long should an estimate stay valid?', a: 'Long enough to decide, short enough to protect you from material price changes — 14 to 30 days is common for small jobs. Put the date in writing and use it as a natural follow-up reason.' },
     ],
     ctaTitle: 'Turn this template into a proposal clients open',
-    ctaText: 'CrushTheQuote builds the estimate with your margin showing, sends it as a link with photos and options, and reminds you who to follow up. Start with 15 days of full Business free.',
+    ctaText: 'CrushTheQuote builds the estimate with your margin showing, sends it as a link with photos and options, and reminds you who to follow up. Start with 15 free days on the plan you choose.',
   },
   'painting-estimate': {
     title: 'Painting Estimate Guide: How to Price Interior & Exterior Jobs | CrushTheQuote',
@@ -82,7 +82,7 @@ const en: Record<GuideTopic, GuideCopy> = {
       { q: 'How do I compete with a much cheaper painting quote?', a: 'Make the invisible visible: prep steps, coats, paint product, warranty and cleanup, each as a line. Then follow up while the other painter goes quiet — many painting jobs are won by the second call, not the first price.' },
     ],
     ctaTitle: 'Send painting estimates clients actually open',
-    ctaText: 'Price prep, paint and labor with your margin showing, add photos and options, and get reminded who to call back. Start with 15 days of full Business free.',
+    ctaText: 'Price prep, paint and labor with your margin showing, add photos and options, and get reminded who to call back. Start with 15 free days on the plan you choose.',
   },
   'bathroom-remodel-quote': {
     title: 'Bathroom Remodel Quote Guide: Scope, Allowances & Pricing | CrushTheQuote',
@@ -117,7 +117,7 @@ const en: Record<GuideTopic, GuideCopy> = {
       { q: 'How do I handle hidden damage found during demo?', a: 'Agree the process in the quote before demo starts: stop, photograph, price the repair, get written approval, then continue. Clients accept this when it is explained upfront; they fight it when it appears as a surprise bill.' },
     ],
     ctaTitle: 'Quote bathrooms with margin and allowances under control',
-    ctaText: 'Build the quote stage by stage, add upgrade options and photos, and track approval and follow-up in one place. Start with 15 days of full Business free.',
+    ctaText: 'Build the quote stage by stage, add upgrade options and photos, and track approval and follow-up in one place. Start with 15 free days on the plan you choose.',
   },
   'kitchen-remodel-estimate': {
     title: 'Kitchen Remodel Estimate Guide: Cabinets, Counters & Scope | CrushTheQuote',
@@ -153,7 +153,7 @@ const en: Record<GuideTopic, GuideCopy> = {
       { q: 'Why do kitchen estimates take so long to close?', a: 'It is a big, emotional purchase with many decisions. Stay in touch with useful touches — a layout idea, a cabinet lead-time update, a smaller-scope phase-one option — instead of one “just checking in” message. Structured follow-up closes kitchens.' },
     ],
     ctaTitle: 'Present kitchen estimates worth approving',
-    ctaText: 'Stage the scope, price allowances and upgrades as options, and follow up on schedule until it signs. Start with 15 days of full Business free.',
+    ctaText: 'Stage the scope, price allowances and upgrades as options, and follow up on schedule until it signs. Start with 15 free days on the plan you choose.',
   },
 }
 
@@ -190,7 +190,7 @@ const pt: Record<GuideTopic, GuideCopy> = {
       { q: 'Por quanto tempo o orçamento deve valer?', a: 'Tempo suficiente para decidir e curto o bastante para se proteger de reajuste de material — 14 a 30 dias é comum em trabalhos pequenos. Coloque a data por escrito e use como motivo natural de follow-up.' },
     ],
     ctaTitle: 'Transforme este modelo numa proposta que o cliente abre',
-    ctaText: 'O CrushTheQuote monta o orçamento com sua margem visível, envia como link com fotos e opções e lembra quem contatar. Comece com 15 dias de Business completo grátis.',
+    ctaText: 'O CrushTheQuote monta o orçamento com sua margem visível, envia como link com fotos e opções e lembra quem contatar. Comece com 15 dias grátis no plano que você escolher.',
   },
   'painting-estimate': {
     title: 'Orçamento de Pintura: como precificar e fechar | CrushTheQuote',
@@ -225,7 +225,7 @@ const pt: Record<GuideTopic, GuideCopy> = {
       { q: 'Como competir com um orçamento de pintura muito mais barato?', a: 'Torne o invisível visível: preparação, demãos, produto, garantia e limpeza, cada um numa linha. Depois faça follow-up enquanto o outro pintor some — muito trabalho de pintura se fecha na segunda ligação, não no primeiro preço.' },
     ],
     ctaTitle: 'Envie orçamentos de pintura que o cliente abre',
-    ctaText: 'Precifique preparação, tinta e mão de obra com a margem visível, adicione fotos e opções e receba lembrete de quem ligar. Comece com 15 dias de Business completo grátis.',
+    ctaText: 'Precifique preparação, tinta e mão de obra com a margem visível, adicione fotos e opções e receba lembrete de quem ligar. Comece com 15 dias grátis no plano que você escolher.',
   },
   'bathroom-remodel-quote': {
     title: 'Orçamento de Reforma de Banheiro: escopo e preços | CrushTheQuote',
@@ -260,7 +260,7 @@ const pt: Record<GuideTopic, GuideCopy> = {
       { q: 'Como lidar com dano escondido achado na demolição?', a: 'Combine o processo no orçamento antes de demolir: parar, fotografar, precificar o reparo, aprovar por escrito e seguir. O cliente aceita quando é explicado antes; briga quando aparece como conta surpresa.' },
     ],
     ctaTitle: 'Orce banheiros com margem e verbas sob controle',
-    ctaText: 'Monte o orçamento etapa por etapa, adicione opções de upgrade e fotos e acompanhe aprovação e follow-up num lugar só. Comece com 15 dias de Business completo grátis.',
+    ctaText: 'Monte o orçamento etapa por etapa, adicione opções de upgrade e fotos e acompanhe aprovação e follow-up num lugar só. Comece com 15 dias grátis no plano que você escolher.',
   },
   'kitchen-remodel-estimate': {
     title: 'Orçamento de Reforma de Cozinha: armários e escopo | CrushTheQuote',
@@ -296,7 +296,7 @@ const pt: Record<GuideTopic, GuideCopy> = {
       { q: 'Por que orçamento de cozinha demora para fechar?', a: 'É compra grande e emocional, com muitas decisões. Mantenha contato útil — uma ideia de layout, prazo dos armários, uma fase um de escopo menor — em vez de um “só passando para saber”. Follow-up estruturado fecha cozinhas.' },
     ],
     ctaTitle: 'Apresente orçamentos de cozinha que merecem aprovação',
-    ctaText: 'Divida o escopo em etapas, precifique verbas e upgrades como opções e faça follow-up no ritmo até assinar. Comece com 15 dias de Business completo grátis.',
+    ctaText: 'Divida o escopo em etapas, precifique verbas e upgrades como opções e faça follow-up no ritmo até assinar. Comece com 15 dias grátis no plano que você escolher.',
   },
 }
 
@@ -334,7 +334,7 @@ const es: Record<GuideTopic, GuideCopy> = {
       { q: '¿Cuánto tiempo debe valer un presupuesto?', a: 'Lo suficiente para decidir y lo bastante corto para protegerte de subidas de material: 14 a 30 días es común en trabajos pequeños. Pon la fecha por escrito y úsala como motivo natural de seguimiento.' },
     ],
     ctaTitle: 'Convierte esta plantilla en una propuesta que el cliente abre',
-    ctaText: 'CrushTheQuote arma el presupuesto con tu margen visible, lo envía como enlace con fotos y opciones y te recuerda a quién seguir. Empieza con 15 días de Business completo gratis.',
+    ctaText: 'CrushTheQuote arma el presupuesto con tu margen visible, lo envía como enlace con fotos y opciones y te recuerda a quién seguir. Empieza con 15 días gratis en el plan que elijas.',
   },
   'painting-estimate': {
     title: 'Presupuesto de Pintura: cómo poner precio y cerrar | CrushTheQuote',
@@ -369,7 +369,7 @@ const es: Record<GuideTopic, GuideCopy> = {
       { q: '¿Cómo competir con un presupuesto de pintura mucho más barato?', a: 'Haz visible lo invisible: preparación, manos, producto, garantía y limpieza, cada uno en una línea. Después haz seguimiento mientras el otro pintor desaparece: muchos trabajos de pintura se cierran en la segunda llamada, no en el primer precio.' },
     ],
     ctaTitle: 'Envía presupuestos de pintura que el cliente abre',
-    ctaText: 'Pon precio a preparación, pintura y mano de obra con el margen visible, añade fotos y opciones y recibe recordatorio de a quién llamar. Empieza con 15 días de Business completo gratis.',
+    ctaText: 'Pon precio a preparación, pintura y mano de obra con el margen visible, añade fotos y opciones y recibe recordatorio de a quién llamar. Empieza con 15 días gratis en el plan que elijas.',
   },
   'bathroom-remodel-quote': {
     title: 'Presupuesto de Reforma de Baño: alcance y precios | CrushTheQuote',
@@ -404,7 +404,7 @@ const es: Record<GuideTopic, GuideCopy> = {
       { q: '¿Cómo manejar daño oculto hallado en la demolición?', a: 'Acuerda el proceso en el presupuesto antes de demoler: parar, fotografiar, poner precio a la reparación, aprobar por escrito y seguir. El cliente lo acepta cuando se explica antes; lo pelea cuando aparece como factura sorpresa.' },
     ],
     ctaTitle: 'Presupuesta baños con margen y partidas bajo control',
-    ctaText: 'Arma el presupuesto etapa por etapa, añade opciones de mejora y fotos y sigue aprobación y seguimiento en un solo lugar. Empieza con 15 días de Business completo gratis.',
+    ctaText: 'Arma el presupuesto etapa por etapa, añade opciones de mejora y fotos y sigue aprobación y seguimiento en un solo lugar. Empieza con 15 días gratis en el plan que elijas.',
   },
   'kitchen-remodel-estimate': {
     title: 'Presupuesto de Reforma de Cocina: muebles y alcance | CrushTheQuote',
@@ -440,7 +440,7 @@ const es: Record<GuideTopic, GuideCopy> = {
       { q: '¿Por qué el presupuesto de cocina tarda en cerrarse?', a: 'Es una compra grande y emocional, con muchas decisiones. Mantén contacto útil —una idea de distribución, el plazo de los muebles, una primera fase de alcance menor— en vez de un “solo quería saber”. El seguimiento estructurado cierra cocinas.' },
     ],
     ctaTitle: 'Presenta presupuestos de cocina que merecen aprobación',
-    ctaText: 'Divide el alcance en etapas, pon precio a partidas y mejoras como opciones y haz seguimiento a ritmo hasta firmar. Empieza con 15 días de Business completo gratis.',
+    ctaText: 'Divide el alcance en etapas, pon precio a partidas y mejoras como opciones y haz seguimiento a ritmo hasta firmar. Empieza con 15 días gratis en el plan que elijas.',
   },
 }
 
@@ -477,7 +477,7 @@ const fr: Record<GuideTopic, GuideCopy> = {
       { q: 'Combien de temps un devis doit-il rester valable ?', a: 'Assez pour décider, assez court pour vous protéger des hausses de matériaux — 14 à 30 jours est courant pour les petits chantiers. Mettez la date par écrit et servez-vous-en comme motif naturel de relance.' },
     ],
     ctaTitle: 'Transformez ce modèle en proposition que le client ouvre',
-    ctaText: 'CrushTheQuote construit le devis avec votre marge visible, l’envoie en lien avec photos et options et vous rappelle qui relancer. Commencez avec 15 jours de Business complet gratuits.',
+    ctaText: 'CrushTheQuote construit le devis avec votre marge visible, l’envoie en lien avec photos et options et vous rappelle qui relancer. Commencez avec 15 jours gratuits sur le forfait choisi.',
   },
   'painting-estimate': {
     title: 'Devis Peinture : comment chiffrer et signer | CrushTheQuote',
@@ -512,7 +512,7 @@ const fr: Record<GuideTopic, GuideCopy> = {
       { q: 'Comment rivaliser avec un devis peinture beaucoup moins cher ?', a: 'Rendez l’invisible visible : préparation, couches, produit, garantie et nettoyage, chacun en ligne. Puis relancez pendant que l’autre peintre disparaît — beaucoup de chantiers peinture se signent au deuxième appel, pas au premier prix.' },
     ],
     ctaTitle: 'Envoyez des devis peinture que le client ouvre',
-    ctaText: 'Chiffrez préparation, peinture et main-d’œuvre avec la marge visible, ajoutez photos et options et recevez le rappel de qui rappeler. Commencez avec 15 jours de Business complet gratuits.',
+    ctaText: 'Chiffrez préparation, peinture et main-d’œuvre avec la marge visible, ajoutez photos et options et recevez le rappel de qui rappeler. Commencez avec 15 jours gratuits sur le forfait choisi.',
   },
   'bathroom-remodel-quote': {
     title: 'Devis Rénovation Salle de Bain : périmètre et prix | CrushTheQuote',
@@ -547,7 +547,7 @@ const fr: Record<GuideTopic, GuideCopy> = {
       { q: 'Comment gérer un dégât caché découvert à la démolition ?', a: 'Convenez du processus dans le devis avant de démolir : arrêter, photographier, chiffrer la réparation, approuver par écrit, continuer. Le client l’accepte quand c’est expliqué d’avance ; il le conteste quand ça arrive en facture surprise.' },
     ],
     ctaTitle: 'Chiffrez les salles de bain avec marge et enveloppes sous contrôle',
-    ctaText: 'Construisez le devis étape par étape, ajoutez options et photos et suivez approbation et relances au même endroit. Commencez avec 15 jours de Business complet gratuits.',
+    ctaText: 'Construisez le devis étape par étape, ajoutez options et photos et suivez approbation et relances au même endroit. Commencez avec 15 jours gratuits sur le forfait choisi.',
   },
   'kitchen-remodel-estimate': {
     title: 'Devis Rénovation Cuisine : armoires et périmètre | CrushTheQuote',
@@ -583,7 +583,7 @@ const fr: Record<GuideTopic, GuideCopy> = {
       { q: 'Pourquoi les devis cuisine prennent-ils du temps à signer ?', a: 'C’est un achat gros et émotionnel, plein de décisions. Gardez un contact utile — une idée de plan, le délai des armoires, une phase un au périmètre réduit — plutôt qu’un « je prenais des nouvelles ». La relance structurée signe les cuisines.' },
     ],
     ctaTitle: 'Présentez des devis cuisine qui méritent approbation',
-    ctaText: 'Divisez le périmètre en étapes, chiffrez enveloppes et améliorations en options et relancez au rythme jusqu’à la signature. Commencez avec 15 jours de Business complet gratuits.',
+    ctaText: 'Divisez le périmètre en étapes, chiffrez enveloppes et améliorations en options et relancez au rythme jusqu’à la signature. Commencez avec 15 jours gratuits sur le forfait choisi.',
   },
 }
 

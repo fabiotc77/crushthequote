@@ -32,12 +32,11 @@ describe('honest plans copy (Fase 4)', () => {
     }
   })
 
-  it('trial terms are stated: 15 days, card upfront, Pro on day 16', () => {
+  it('trial terms are stated: 15 free days on chosen plan, renews day 16', () => {
     for (const locale of locales) {
       const sub = pricingCopy[locale].sub
       expect(sub).toContain('15')
       expect(sub).toContain('16')
-      expect(sub).toMatch(/14[.,]99/)
       expect(sub).not.toMatch(/no card|sem cartão|sin tarjeta|sans carte/i)
     }
   })
