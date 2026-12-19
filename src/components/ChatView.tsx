@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCheck, FileText, Paperclip, Pencil, Search, Send, Trash2, Users, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
@@ -29,6 +29,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
   const [error, setError] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
   const [editDraft, setEditDraft] = useState('')
+  const messagesRef = useRef<HTMLDivElement>(null)
   const [attachment, setAttachment] = useState<{ name: string; type: string; data: string } | null>(null)
 
   async function load() {
@@ -150,6 +151,11 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
     await load()
   }
 
+  useEffect(() => {
+    const box = messagesRef.current
+    if (box) box.scrollTop = box.scrollHeight
+  }, [messages, active])
+
   const visible = messages.filter((message) =>
     active === 'all'
       ? message.recipient_id === null
@@ -185,7 +191,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
         <div className="chat-thread">
           <header className="chat-thread-head"><strong>{activeName}</strong></header>
           {error ? <p className="form-error">{error}</p> : null}
-          <div className="chat-messages">
+          <div className="chat-messages" ref={messagesRef}>
             {visible.length === 0 ? <p className="chat-empty">{t('No messages yet. Say hello to your team.')}</p> : visible.map((message, index) => {
               const day = new Date(message.created_at).toDateString()
               const previousDay = index > 0 ? new Date(visible[index - 1].created_at).toDateString() : ''
@@ -219,10 +225,12 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
                 ) : (
                   <span>{message.body}{message.edited_at ? <em className="chat-edited"> · {t('edited')}</em> : null}</span>
                 )}
-                {message.sender_id === userId && !message.deleted_at && editing !== message.id && withinFiveMinutes(message) ? (
+                {message.sender_id === userId && !message.deleted_at && editing !== message.id ? (
                   <span className="chat-actions">
-                    <button type="button" aria-label={t('Edit message')} onClick={() => { setEditing(message.id); setEditDraft(message.body) }}><Pencil size={13} /></button>
-                    <button type="button" aria-label={t('Delete message')} onClick={() => void deleteMessage(message)}><Trash2 size={13} /></button>
+                    {withinFiveMinutes(message) ? (
+                      <button type="button" aria-label={t('Edit message')} onClick={() => { setEditing(message.id); setEditDraft(message.body) }}><Pencil size={13} /></button>
+                    ) : null}
+                    <button type="button" className="chat-delete" aria-label={t('Delete message')} onClick={() => void deleteMessage(message)}><Trash2 size={14} /></button>
                   </span>
                 ) : null}
                 <small>
