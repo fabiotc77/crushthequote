@@ -434,7 +434,7 @@ export default function App() {
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
   }
   if (supabase && !authUserId && /(^|\.)crushthequote\.com$/.test(window.location.hostname)) {
-    window.location.replace('/login')
+    window.location.replace('https://www.crushthequote.com/')
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
   }
   if (authUserId && !serverReady) {

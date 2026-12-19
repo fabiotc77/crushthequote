@@ -62,7 +62,7 @@ export function AuthView() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [mode, setMode] = useState<AuthMode>(() => new URLSearchParams(window.location.search).get('mode') === 'signin' ? 'signin' : 'signup')
+  const [mode, setMode] = useState<AuthMode>(() => new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'signin')
   const [phone, setPhone] = useState('')
   const [username, setUsername] = useState('')
   const [message, setMessage] = useState('')
@@ -326,7 +326,7 @@ export function AuthView() {
 
         <nav className="auth-links" aria-label={t('Account options')}>
           <button className="link-button auth-link-primary" type="button" onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}>
-            {mode === 'signup' ? t('I already have an account') : t('Create a new account')}
+            {mode === 'signup' ? t('I already have an account') : t("Don't have an account? Create yours")}
           </button>
           <span className="auth-link-row">
             <button className="link-button" type="button" onClick={() => switchMode('reset')}>{t('Forgot my password')}</button>

@@ -923,6 +923,7 @@ const ptBR: Record<string, string> = {
   'Create account': 'Criar conta',
   'I already have an account': 'Já tenho conta',
   'Create a new account': 'Criar nova conta',
+  "Don't have an account? Create yours": 'Não tem conta? Crie a sua',
   'Loading proposal...': 'Carregando proposta...',
   'Proposal not found': 'Proposta não encontrada',
   'This link may have expired. Please contact the company that sent it.': 'Este link pode ter expirado. Fale com a empresa que enviou.',
