@@ -186,6 +186,7 @@ export default function App() {
   const [authUserId, setAuthUserId] = useState<string | null>(null)
   const [authEmail, setAuthEmail] = useState('')
   const [membership, setMembership] = useState<{ role: string; permissions?: Record<string, boolean> } | null>(null)
+  const [serverReady, setServerReady] = useState(false)
   const [authChecked, setAuthChecked] = useState(() => !supabase || !Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token')))
 
   useEffect(() => {
@@ -222,9 +223,9 @@ export default function App() {
           }
           const companySettings = await loadCompanySettings(state)
           if (companySettings) setState((current) => ({ ...current, settings: { ...current.settings, businessName: companySettings.businessName || current.settings.businessName, ownerName: companySettings.ownerName || current.settings.ownerName } }))
-          await syncQuotesToSupabase(state)
           const remoteQuotes = await loadQuotesFromSupabase(state)
-          if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes }))
+          if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !quote.id.startsWith('quote-')) }))
+          setServerReady(true)
           const isTeamMember = rows.some((row) => row.role !== 'owner')
           if (rows.length > 0) {
             setState((current) => ({
@@ -256,12 +257,13 @@ export default function App() {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     // Beta: when signed in with Supabase configured, mirror quotes to the
     // database. No-op in the local alpha (no env vars / no session).
+    if (!serverReady) return
     const timer = window.setTimeout(() => {
       void syncQuotesToSupabase(state)
       dispatchQuoteStatusWebhooks(state)
     }, 800)
     return () => window.clearTimeout(timer)
-  }, [state])
+  }, [state, serverReady])
 
   useEffect(() => {
     if (!toast) return

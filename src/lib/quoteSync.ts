@@ -63,7 +63,7 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
     const companyId = await ensureCompanyId(state)
     if (!companyId) return
 
-    const rows = state.quotes.map((quote) => ({
+    const rows = state.quotes.filter((quote) => !quote.id.startsWith('quote-')).map((quote) => ({
       company_id: companyId,
       local_id: quote.id,
       number: quote.number,
@@ -86,8 +86,8 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
     }))
 
     const { error: companyError } = await supabase.from('companies').update({
-      name: state.settings.businessName,
-      owner_name: state.settings.ownerName,
+      name: state.settings.businessName === 'Apex Home Services' ? undefined : state.settings.businessName,
+      owner_name: state.settings.ownerName === 'Mike Alvarez' ? undefined : state.settings.ownerName,
       email: state.settings.email || null,
       phone: state.settings.phone || null,
       city: state.settings.cityState || null,
