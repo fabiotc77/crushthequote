@@ -821,3 +821,5 @@
 @media (max-width: 820px) {
   .mkt-pricing-hero h1, .mkt-pricing-hero .mkt-section-sub { text-align: left !important; }
 }
+.mkt-pricing-title-line { white-space: normal !important; }
+.mkt-pricing-hero h1 { overflow-wrap: break-word; }
