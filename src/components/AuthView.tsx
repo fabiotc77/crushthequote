@@ -70,6 +70,8 @@ export function AuthView() {
   const [resending, setResending] = useState(false)
   const [confirmationEmail, setConfirmationEmail] = useState('')
   const [resendSeconds, setResendSeconds] = useState(0)
+  const [step, setStep] = useState(1)
+  const [photo] = useState(() => ['/signup/team.webp','/signup/plumber.webp','/signup/electrician.webp','/signup/hvac.webp'][Math.floor(Math.random()*4)])
 
   useEffect(() => {
     if (!supabase) return
@@ -121,6 +123,11 @@ export function AuthView() {
       setMessage(t('If this account still needs confirmation, a new confirmation email is on its way.'))
       setResending(false)
     }
+  }
+
+  async function oauth(provider: 'google' | 'apple') {
+    if (!supabase) return
+    await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: `${window.location.origin}/login` } })
   }
 
   async function submit(event: FormEvent) {
@@ -198,7 +205,7 @@ export function AuthView() {
   }
 
   const title = mode === 'signup'
-    ? t('Create your account')
+    ? t('Start your free 15-day trial')
     : mode === 'reset'
       ? t('Recover password')
       : mode === 'forgotEmail'
@@ -211,7 +218,7 @@ export function AuthView() {
       : t('Price it. Send it. Close it.')
 
   return (
-    <main className="auth-page">
+    <main className={mode === 'signup' ? 'auth-page auth-split' : 'auth-page'}>
       <section className="panel auth-card auth-login-card" aria-labelledby="auth-title">
         <div className="auth-brand">
           <Logo />
@@ -219,6 +226,7 @@ export function AuthView() {
         </div>
 
         <div className="auth-heading">
+          {mode === 'signup' ? (<><p className="auth-step">{t('Step {step} of 3', { step })} · {step === 1 ? t('Account') : step === 2 ? t('Your details') : t('Almost there')}</p><div className="auth-progress"><i style={{ width: `${step * 33.333}%` }} /></div></>) : null}
           <h1 id="auth-title">{title}</h1>
           <p>{subtitle}</p>
         </div>
@@ -234,7 +242,7 @@ export function AuthView() {
             </AuthField>
           )}
 
-          {mode === 'signup' ? (
+          {mode === 'signup' && step === 2 ? (
             <>
               <AuthField label={t('Username')} icon={<UserRound size={18} />}>
                 <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
@@ -245,7 +253,7 @@ export function AuthView() {
             </>
           ) : null}
 
-          {mode === 'signup' || mode === 'signin' ? (
+          {mode === 'signin' || (mode === 'signup' && step === 1) ? (
             <AuthField
               label={t('Password')}
               icon={<LockKeyhole size={18} />}
@@ -268,7 +276,7 @@ export function AuthView() {
             </AuthField>
           ) : null}
 
-          {mode === 'signup' ? (
+          {mode === 'signup' && step === 3 ? (
             <AuthField
               label={t('Confirm password')}
               icon={<LockKeyhole size={18} />}
@@ -310,6 +318,11 @@ export function AuthView() {
             </div>
           ) : null}
 
+          {mode === 'signup' && step < 3 ? (
+            <button className="primary-button auth-submit" type="button" disabled={step === 1 ? (!email.trim() || password.length < 10) : false} onClick={() => setStep(step + 1)}>
+              {t('Continue')} <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          ) : (
           <button className="primary-button auth-submit" type="submit" disabled={submitDisabled}>
             {busy
               ? t('Please wait...')
@@ -322,7 +335,19 @@ export function AuthView() {
                     : t('Sign in')}
             {!busy ? <ArrowRight size={18} aria-hidden="true" /> : null}
           </button>
+          )}
+          {mode === 'signup' ? <p className="auth-trial-note">{t("You won't be charged until day 15. Cancel anytime.")}</p> : null}
+          {mode === 'signup' && step > 1 ? <button className="link-button" type="button" onClick={() => setStep(step - 1)}>{t('Back')}</button> : null}
         </form>
+        {mode === 'signup' ? (
+          <div className="auth-social">
+            <p>{t('Or continue with')}</p>
+            <div>
+              <button type="button" onClick={() => void oauth('apple')}>Apple</button>
+              <button type="button" onClick={() => void oauth('google')}>Google</button>
+            </div>
+          </div>
+        ) : null}
 
         <nav className="auth-links" aria-label={t('Account options')}>
           <button className="link-button auth-link-primary" type="button" onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}>
@@ -335,6 +360,12 @@ export function AuthView() {
           </span>
         </nav>
       </section>
+      {mode === 'signup' ? (
+        <aside className="auth-photo" aria-hidden="true">
+          <img src={photo} alt="" />
+          <div className="auth-photo-card"><strong>{t('Built for people who live off the job')}</strong><p>{t('Margin protected, follow-up that never lets a client slip, and your team under control.')}</p></div>
+        </aside>
+      ) : null}
     </main>
   )
 }
