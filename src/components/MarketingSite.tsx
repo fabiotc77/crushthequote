@@ -324,7 +324,7 @@ export function MarketingSite() {
         </nav>
         <div className="mkt-header-actions">
           <a className="mkt-login" href={loginUrl}>{copy.login}</a>
-          <a className="primary-button mkt-cta-small" href={pricingPath}>{copy.cta}</a>
+          <a className="primary-button mkt-cta-small" href={pricingPath}>{copy.startTrial}</a>
           <LanguagePicker locale={locale} label={copy.language} onChange={changeLocale} />
           <button
             type="button"
@@ -344,7 +344,7 @@ export function MarketingSite() {
             <a href={pricingPath} aria-current={page === 'pricing' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{copy.navPricing}</a>
             <a href={anchor('faq')} onClick={() => setMenuOpen(false)}>{copy.navFaq}</a>
             <a href={loginUrl}>{copy.login}</a>
-            <a className="primary-button mkt-mobile-menu-cta" href={pricingPath}>{copy.cta}</a>
+            <a className="primary-button mkt-mobile-menu-cta" href={pricingPath}>{copy.startTrial}</a>
           </nav>
         ) : null}
       </header>
