@@ -1029,3 +1029,4 @@ html, body { overflow-x: clip; }
 .language-option.active{background:#0b1220;color:#fff;border-color:#0b1220}
 .chat-actions{opacity:.55}
 .chat-bubble:hover .chat-actions{opacity:1}
+.language-flag{width:24px;height:17px;object-fit:cover;border-radius:3px;box-shadow:0 1px 4px rgba(11,18,32,.25)}

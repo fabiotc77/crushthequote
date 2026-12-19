@@ -68,10 +68,10 @@ export function SettingsView({
         </div>
         <div className="language-options">
           {([
-            { locale: 'en-US', flag: '🇺🇸', label: 'English (US)' },
-            { locale: 'pt-BR', flag: '🇧🇷', label: 'Português (BR)' },
-            { locale: 'es-ES', flag: '🇪🇸', label: 'Español' },
-            { locale: 'fr-FR', flag: '🇫🇷', label: 'Français' },
+            { locale: 'en-US', flag: 'us', label: 'English (US)' },
+            { locale: 'pt-BR', flag: 'br', label: 'Português (BR)' },
+            { locale: 'es-ES', flag: 'es', label: 'Español' },
+            { locale: 'fr-FR', flag: 'fr', label: 'Français' },
           ] as const).map((option) => (
             <button
               key={option.locale}
@@ -79,7 +79,7 @@ export function SettingsView({
               className={normalizeLocale(settings.locale) === option.locale ? 'language-option active' : 'language-option'}
               onClick={() => { patch({ locale: option.locale }); onLanguageChange(option.locale) }}
             >
-              <span>{option.flag}</span> {option.label}
+              <img className="language-flag" src={`https://flagcdn.com/w40/${option.flag}.png`} alt="" /> {option.label}
             </button>
           ))}
         </div>
