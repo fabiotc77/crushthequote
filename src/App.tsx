@@ -3,7 +3,6 @@ import {
   BadgeCheck,
   FileText,
   Bell,
-  Megaphone,
   LayoutDashboard,
   Plus,
   Settings,
@@ -517,12 +516,13 @@ export default function App() {
             {notificationCount > 0 ? <span className="nav-count">{notificationCount}</span> : null}
           </button>
           <button className={view.name === 'chat' ? 'active' : ''} onClick={() => setView({ name: 'chat' })}>
-            <span className={unreadChat > 0 ? 'mega-wrap active' : 'mega-wrap'}>
-              <Megaphone size={19} />
-              <svg className="mega-waves" viewBox="0 0 12 20" aria-hidden="true">
-                <path d="M1 5 L7 1" />
-                <path d="M2 10 L10 10" />
-                <path d="M1 15 L7 19" />
+            <span className={unreadChat > 0 ? 'chat-icon active' : 'chat-icon'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path className="bubble-back" d="M17.5 4.5c2.8.7 4.5 2.9 4.5 5.7 0 3.4-2.7 6.1-6.1 6.1h-1l-2.7 2.4v-2.6" />
+                <path className="bubble-front" d="M6.8 3.2h7.4c3 0 5.3 2.3 5.3 5.2v4.2c0 2.9-2.3 5.2-5.3 5.2H9.4L5 21.5v-3.9C3.5 16.7 2.5 15 2.5 12.6V8.4c0-2.9 1.9-5.2 4.3-5.2z" />
+                <path className="bubble-line line-1" d="M6.5 8h9" />
+                <path className="bubble-line line-2" d="M6.5 11.4h9" />
+                <path className="bubble-line line-3" d="M6.5 14.8h6" />
               </svg>
             </span> {t('Team chat')}
             {unreadChat > 0 ? <span className="nav-count">{unreadChat}</span> : null}
