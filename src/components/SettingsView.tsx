@@ -4,6 +4,7 @@ import type { AppState, CompanySettings } from '../types'
 import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
 import { IntegrationsSettings } from './IntegrationsSettings'
+import { CurrencyPicker } from './CurrencyPicker'
 import { PhoneInput } from './PhoneInput'
 import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { uploadImageDataUrl } from '../lib/storage'
@@ -233,12 +234,13 @@ export function SettingsView({
             </select>
           </Field>
           <Field label={t('Currency')}>
-            <select value={settings.currency} onChange={(e) => patch({ currency: e.target.value })}>
-              <option value="USD">{t('USD — US dollar')}</option>
-              <option value="BRL">{t('BRL — Brazilian real')}</option>
-              <option value="CAD">{t('CAD — Canadian dollar')}</option>
-              <option value="EUR">{t('EUR — Euro')}</option>
-            </select>
+            <CurrencyPicker value={settings.currency} onChange={(currency) => patch({ currency })} label={t('Currency')} />
+          </Field>
+          <Field label={t('Website')}>
+            <input value={settings.website ?? ''} onChange={(e) => patch({ website: e.target.value })} placeholder="yourcompany.com" />
+          </Field>
+          <Field label={t('Address')}>
+            <input value={settings.address ?? ''} onChange={(e) => patch({ address: e.target.value })} />
           </Field>
         </div>
         <p className="fine-print">{t('Alpha is available in English and Português (BR). Country and currency fields are already prepared for Canada and Europe.')}</p>

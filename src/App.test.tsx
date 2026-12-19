@@ -69,7 +69,7 @@ describe('CrushTheQuote alpha', () => {
     render(<App />)
     fireEvent.change(screen.getByLabelText(/Language/i), { target: { value: 'pt-BR' } })
     fireEvent.change(screen.getByLabelText(/País/i), { target: { value: 'BR' } })
-    expect((screen.getByLabelText(/Moeda do espaço de trabalho/i) as HTMLSelectElement).value).toBe('BRL')
+    expect(screen.getByRole('button', { name: /Moeda do espaço de trabalho/i }).textContent).toContain('BRL')
     fireEvent.click(screen.getByRole('button', { name: /Continuar para os planos/i }))
     expect(screen.getByText(/15 dias grátis no plano escolhido/i)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Começar grátis/i }))
@@ -102,9 +102,7 @@ describe('CrushTheQuote alpha', () => {
     expect(screen.getByText(/Quelques questions rapides/i)).toBeTruthy()
     expect((screen.getByLabelText(/Langue/i) as HTMLSelectElement).value).toBe('fr-FR')
     expect((screen.getByLabelText(/Pays/i) as HTMLSelectElement).value).toBe('CA')
-    expect(
-      (screen.getByLabelText(/Devise de l’espace de travail/i) as HTMLSelectElement).value,
-    ).toBe('CAD')
+    expect(screen.getByRole('button', { name: /Devise de l’espace de travail/i }).textContent).toContain('CAD')
     fireEvent.change(screen.getByLabelText(/Langue/i), { target: { value: 'es-ES' } })
     expect(screen.getByText(/Algunas preguntas rápidas/i)).toBeTruthy()
     expect((screen.getByLabelText(/País/i) as HTMLSelectElement).value).toBe('ES')

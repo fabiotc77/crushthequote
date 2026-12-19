@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { createTranslator, LanguageSwitcher, normalizeLocale, regionForLocale, type SupportedLocale } from '../lib/i18n'
 import type { CompanySettings, SelectedPlan } from '../types'
 import { Field, Logo } from './shared'
+import { CurrencyPicker } from './CurrencyPicker'
 
 const currencyByCountry: Record<string,string> = { US:'USD', BR:'BRL', CA:'CAD', PT:'EUR', ES:'EUR', FR:'EUR' }
 const teamSizes = ['Just me','2–5 people','6–15 people','16+ people']
@@ -19,6 +20,7 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
   const [draft,setDraft]=useState<CompanySettings>(settings)
   const [step,setStep]=useState<'questions'|'plans'>('questions')
   const [billing,setBilling]=useState<'monthly'|'annual'>('monthly')
+  const [pendingPlan,setPendingPlan]=useState<SelectedPlan|null>(null)
   const locale=normalizeLocale(draft.locale); const t=createTranslator(locale)
   const patch=(changes:Partial<CompanySettings>)=>setDraft(c=>({...c,...changes}))
   const changeCountry=(country:string)=>patch({country,currency:currencyByCountry[country]??draft.currency})
@@ -38,9 +40,9 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
         <Field label={t('Country')}><select value={draft.country} onChange={e=>changeCountry(e.target.value)}>
           <option value="US">{t('United States')}</option><option value="BR">{t('Brazil')}</option><option value="CA">{t('Canada')}</option><option value="PT">{t('Portugal')}</option><option value="ES">{t('Spain')}</option><option value="FR">{t('France')}</option>
         </select></Field>
-        <Field label={t('Workspace currency')} hint={t('This currency will be used in new quotes and client proposals.')}><select value={draft.currency} onChange={e=>patch({currency:e.target.value})}>
-          <option value="USD">{t('USD — US dollar')}</option><option value="BRL">{t('BRL — Brazilian real')}</option><option value="EUR">{t('EUR — Euro')}</option><option value="CAD">{t('CAD — Canadian dollar')}</option>
-        </select></Field>
+        <Field label={t('Workspace currency')} hint={t('This currency will be used in new quotes and client proposals.')}><CurrencyPicker value={draft.currency} onChange={currency=>patch({currency})} label={t('Workspace currency')} /></Field>
+        <Field label={t('Website')}><input value={draft.website??''} onChange={e=>patch({website:e.target.value})} placeholder="yourcompany.com"/></Field>
+        <Field label={t('Address')}><input value={draft.address??''} onChange={e=>patch({address:e.target.value})}/></Field>
         <Field label={t('Business name')}><input value={draft.businessName} onChange={e=>patch({businessName:e.target.value})}/></Field>
         <Field label={t('Your trade')} hint={t('We use this to start your first quote with the right items. Skip the interrogation.')}><select value={draft.trade} onChange={e=>patch({trade:e.target.value})}>
           {['Remodeling','Electrical','Plumbing','HVAC','Roofing','Painting','Landscaping','General contractor'].map(x=><option key={x} value={x}>{t(x)}</option>)}
@@ -52,6 +54,9 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
       </div></div>
       <div className="onboarding-choice-group"><strong>{t('Main goal')} <small>{t('Optional')}</small></strong><div className="choice-chips">
         {goals.map(goal=><button type="button" key={goal} className={draft.mainGoal===goal?'active':''} onClick={()=>patch({mainGoal:draft.mainGoal===goal?undefined:goal})}>{t(goal)}</button>)}
+      </div></div>
+      <div className="onboarding-choice-group"><strong>{t('How did you hear about CrushTheQuote?')} <small>{t('Optional')}</small></strong><div className="choice-chips">
+        {['Google','YouTube','Facebook','Instagram','TikTok','App Store','X/Twitter','Friend','Referral','Other'].map(x=><button type="button" key={x} className={draft.referralSource===x?'active':''} onClick={()=>patch({referralSource:draft.referralSource===x?undefined:x})}>{({Google:'Google',YouTube:'YouTube',Facebook:'Facebook',Instagram:'Instagram',TikTok:'TikTok','App Store':'App Store','X/Twitter':'X/Twitter',Friend:t('Friend'),Referral:t('Referral'),Other:t('Other')} as Record<string,string>)[x]}</button>)}
       </div></div>
       <button className="primary-button large onboarding-continue" onClick={()=>setStep('plans')}>{t('Continue to plans')} <ArrowRight size={19}/></button>
       <button className="text-button onboarding-skip" onClick={()=>setStep('plans')}>{t('Skip questions')}</button>
@@ -71,9 +76,16 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
           <h2>{t(plan.name)}</h2><p>{t(plan.blurb)}</p>
           <div className="plan-price">US${price.toFixed(2)}<small>{plan.id==='trial'?` / ${t('15 days')}`:billing==='monthly'?`/${t('month')}`:`/${t('year')}`}</small></div>
           <ul>{plan.features.map(f=><li key={f}><Check size={16}/> {t(f)}</li>)}</ul>
-          <button className={plan.featured||plan.id==='trial'?'primary-button':'secondary-button'} onClick={()=>choosePlan(plan.id)}>{plan.id==='trial'?t('Start free trial'):t('Choose {plan}',{plan:t(plan.name)})}</button>
+          <button className={plan.featured||plan.id==='trial'?'primary-button':'secondary-button'} onClick={()=>{ if(plan.id!=='trial'&&billing==='monthly') setPendingPlan(plan.id); else choosePlan(plan.id) }}>{plan.id==='trial'?t('Start free trial'):t('Choose {plan}',{plan:t(plan.name)})}</button>
         </article>})}
       </div>
+      {pendingPlan ? <div className="currency-modal" role="dialog"><div className="currency-box">
+        <strong>{t('15 DAYS FREE')} · {t('Cancel anytime during trial')}</strong>
+        <p>{t('Annual = about 2 months free')} — {t('Recommended')}</p>
+        <button className="primary-button" onClick={()=>{setBilling('annual'); const p=pendingPlan; setPendingPlan(null); setTimeout(()=>choosePlan(p),0)}}>{t('Annual')}</button>
+        <button className="secondary-button" onClick={()=>{const p=pendingPlan; setPendingPlan(null); choosePlan(p)}}>{t('Monthly')}</button>
+        <button className="text-button" onClick={()=>setPendingPlan(null)}>{t('Cancel')}</button>
+      </div></div> : null}
       <p className="onboarding-note">{t('Note: card checkout is being connected, so no charge is made yet. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and your plan is charged on day 16 unless you cancel or change plan.')}</p>
     </>}
   </section></main>

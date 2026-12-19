@@ -52,6 +52,9 @@ export interface CompanySettings {
   reviewRating?: string
   yearsInBusiness?: string
   logoDataUrl?: string
+  website?: string
+  address?: string
+  referralSource?: string
   proposalFooterText?: string
   contractClause?: string
 }
