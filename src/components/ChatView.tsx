@@ -131,7 +131,6 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
     await load()
   }
 
-  const withinFiveMinutes = (message: Message) => Date.now() - new Date(message.created_at).getTime() < 5 * 60 * 1000
 
   async function saveEdit(message: Message) {
     if (!supabase || !editDraft.trim()) return
