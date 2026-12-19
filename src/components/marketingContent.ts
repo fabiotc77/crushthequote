@@ -347,7 +347,7 @@ export interface PricingPageCopy {
 }
 
 const pricingEn: PricingPageCopy = {
-  kicker: 'Pricing', title: 'Simple pricing. Serious closing tools.',
+  kicker: '15 DAYS FREE — NO CHARGE TODAY', title: 'Simple pricing. Serious closing tools.',
   sub: '15 free days on the plan you choose. Card upfront, Pro US$14.99/month on day 16 unless you cancel — we remind you first.',
   annualSave: 'Annual = about 2 months free',
   compareTitle: 'Compare every plan', compareSub: 'No per-message fees. No automatic SMS or WhatsApp charges. You stay in control of every send.',
@@ -418,7 +418,7 @@ const pricingEn: PricingPageCopy = {
 }
 
 const pricingPt: PricingPageCopy = {
-  kicker: 'Preços', title: 'Preço simples. Ferramentas sérias para fechar.',
+  kicker: '15 DIAS GRÁTIS — SEM COBRANÇA HOJE', title: 'Preço simples. Ferramentas sérias para fechar.',
   sub: '15 dias grátis no plano que você escolher. Cartão no checkout, seu plano renova no dia 16 salvo cancelamento — avisamos antes.',
   annualSave: 'Anual = cerca de 2 meses grátis',
   compareTitle: 'Compare todos os planos', compareSub: 'Sem taxa por mensagem. Sem custo de SMS ou WhatsApp automático. Você controla cada envio.',
@@ -489,7 +489,7 @@ const pricingPt: PricingPageCopy = {
 }
 
 const pricingEs: PricingPageCopy = {
-  kicker: 'Precios', title: 'Precio simple. Herramientas serias para cerrar.',
+  kicker: '15 DÍAS GRATIS — SIN CARGO HOY', title: 'Precio simple. Herramientas serias para cerrar.',
   sub: '15 días gratis en el plan que elijas. Tarjeta en el checkout, tu plan se renueva el día 16 salvo cancelación — te avisamos antes.',
   annualSave: 'Anual = unos 2 meses gratis',
   compareTitle: 'Compara todos los planes', compareSub: 'Sin costo por mensaje. Sin SMS ni WhatsApp automático. Tú controlas cada envío.',
@@ -560,7 +560,7 @@ const pricingEs: PricingPageCopy = {
 }
 
 const pricingFr: PricingPageCopy = {
-  kicker: 'Tarifs', title: 'Un prix simple. Des outils sérieux pour signer.',
+  kicker: '15 JOURS GRATUITS — RIEN À PAYER AUJOURD’HUI', title: 'Un prix simple. Des outils sérieux pour signer.',
   sub: '15 jours gratuits sur le forfait choisi. Carte au paiement, votre forfait se renouvelle le jour 16 sauf annulation — nous vous prévenons avant.',
   annualSave: 'Annuel = environ 2 mois gratuits',
   compareTitle: 'Comparez tous les forfaits', compareSub: 'Aucun frais par message. Aucun SMS ni WhatsApp automatique. Vous contrôlez chaque envoi.',

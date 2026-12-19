@@ -806,3 +806,5 @@
   .mkt-grid-3.mkt-plans { display: flex !important; flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
   .mkt-grid-3.mkt-plans > * { flex: 0 0 86% !important; scroll-snap-align: center; }
 }
+.mkt-pricing-hero .mkt-kicker { display: inline-block; background: #84cc16; color: #101828; font-weight: 900; font-size: 1rem; letter-spacing: .04em; padding: 10px 18px; border-radius: 999px; }
+@media (max-width: 820px) { .mkt-pricing-hero .mkt-kicker { font-size: .85rem; padding: 8px 14px; } }
