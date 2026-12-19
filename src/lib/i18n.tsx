@@ -91,6 +91,7 @@ const ptBR: Record<string, string> = {
   'Remove team members': 'Remover membros da equipe',
   'Team': 'Equipe',
   'Team chat': 'Chat da equipe',
+  'Yesterday': 'Ontem',
   'Delete this message for everyone?': 'Apagar esta mensagem para todos?',
   'Delete message': 'Apagar mensagem',
   'Edit message': 'Editar mensagem',

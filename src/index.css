@@ -1012,3 +1012,4 @@ html, body { overflow-x: clip; }
 .chat-thread .chat-messages{overflow-y:auto;min-height:0;padding-right:6px}
 .chat-compose{flex:none;margin-top:12px}
 @media(max-width:760px){.chat-layout{height:auto}.chat-thread .chat-messages{max-height:55vh}}
+.chat-day{align-self:center;background:#e8f5d8;color:#3f6212;border-radius:999px;padding:5px 14px;font-size:.78rem;font-weight:700;box-shadow:0 2px 8px rgba(11,18,32,.06)}

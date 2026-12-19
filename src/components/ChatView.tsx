@@ -152,7 +152,15 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
           <header className="chat-thread-head"><strong>{activeName}</strong></header>
           {error ? <p className="form-error">{error}</p> : null}
           <div className="chat-messages">
-            {visible.length === 0 ? <p className="chat-empty">{t('No messages yet. Say hello to your team.')}</p> : visible.map((message) => (
+            {visible.length === 0 ? <p className="chat-empty">{t('No messages yet. Say hello to your team.')}</p> : visible.map((message, index) => {
+              const day = new Date(message.created_at).toDateString()
+              const previousDay = index > 0 ? new Date(visible[index - 1].created_at).toDateString() : ''
+              const today = new Date().toDateString()
+              const yesterday = new Date(Date.now() - 86400000).toDateString()
+              const dayLabel = day === today ? t('Today') : day === yesterday ? t('Yesterday') : new Date(message.created_at).toLocaleDateString()
+              return (
+              <>
+              {day !== previousDay ? <div key={'day-' + message.id} className="chat-day">{dayLabel}</div> : null}
               <div key={message.id} className={message.sender_id === userId ? 'chat-bubble mine' : 'chat-bubble'}>
                 {message.sender_id !== userId ? <strong>{message.sender_name || t('Team member')}</strong> : null}
                 {message.deleted_at ? (
@@ -181,7 +189,9 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
                   ) : null}
                 </small>
               </div>
-            ))}
+              </>
+              )
+            })}
           </div>
           <div className="chat-compose">
             <input
