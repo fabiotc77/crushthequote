@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Building2, Download, ImagePlus, RotateCcw, Save, Settings, Trash2 } from 'lucide-react'
+import { Building2, Download, Globe2, ImagePlus, RotateCcw, Save, Settings, Trash2 } from 'lucide-react'
 import type { AppState, CompanySettings } from '../types'
 import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
@@ -60,6 +60,30 @@ export function SettingsView({
           <Save size={17} /> {t('Save settings')}
         </button>
       </div>
+
+      <section className="panel">
+        <div className="section-title">
+          <Globe2 size={21} />
+          <div><h2>{t('Language')}</h2><p>{t('Choose the language the app appears in.')}</p></div>
+        </div>
+        <div className="language-options">
+          {([
+            { locale: 'en-US', flag: '🇺🇸', label: 'English (US)' },
+            { locale: 'pt-BR', flag: '🇧🇷', label: 'Português (BR)' },
+            { locale: 'es-ES', flag: '🇪🇸', label: 'Español' },
+            { locale: 'fr-FR', flag: '🇫🇷', label: 'Français' },
+          ] as const).map((option) => (
+            <button
+              key={option.locale}
+              type="button"
+              className={normalizeLocale(settings.locale) === option.locale ? 'language-option active' : 'language-option'}
+              onClick={() => { patch({ locale: option.locale }); onLanguageChange(option.locale) }}
+            >
+              <span>{option.flag}</span> {option.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="panel">
         <div className="section-title">

@@ -91,6 +91,7 @@ const ptBR: Record<string, string> = {
   'Remove team members': 'Remover membros da equipe',
   'Team': 'Equipe',
   'Team chat': 'Chat da equipe',
+  'Choose the language the app appears in.': 'Escolha o idioma em que o aplicativo aparece.',
   'Attachment is too large. Maximum 3 MB.': 'Anexo muito grande. Máximo 3 MB.',
   'Remove attachment': 'Remover anexo',
   'Attach photo or document': 'Anexar foto ou documento',
