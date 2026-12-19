@@ -3,7 +3,7 @@ import { ensureCompanyId } from './quoteSync'
 import type { AppState, Quote } from '../types'
 
 /**
- * Secure public proposal links for the founding phase.
+ * Secure public proposal links .
  *
  * The plain token is shown to the contractor exactly once, inside the
  * proposal URL (/p/<token>). Only its SHA-256 hex hash is stored in

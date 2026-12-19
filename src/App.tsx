@@ -496,7 +496,7 @@ function AppWorkspace() {
         window.localStorage.setItem(storageScope, JSON.stringify(state))
       } catch { /* quota: server copy remains the source of truth */ }
     }
-    // founding: when signed in with Supabase configured, mirror quotes to the
+    // when signed in with Supabase configured, mirror quotes to the
     // database. No-op in the local alpha (no env vars / no session).
     if (!serverReady) return
     const timer = window.setTimeout(() => {

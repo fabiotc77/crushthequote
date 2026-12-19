@@ -308,7 +308,7 @@ export function MarketingSite() {
           </article>
         ))}
       </div>
-      <p className="mkt-founding-note">{copy.betaNote}</p>
+      <p className="mkt-note">{copy.betaNote}</p>
     </>
   )
 
