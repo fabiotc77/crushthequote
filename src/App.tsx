@@ -39,7 +39,7 @@ import {
   type SupportedLocale,
 } from './lib/i18n'
 import { addDays, formatCurrency } from './lib/pricing'
-import { ensureCompanyId, loadCompanySettings, loadQuotesFromSupabase, syncQuotesToSupabase } from './lib/quoteSync'
+import { loadCompanySettings, loadQuotesFromSupabase, syncQuotesToSupabase } from './lib/quoteSync'
 import { dispatchQuoteStatusWebhooks } from './lib/integrations'
 import { effectivePlan, PLAN_LABELS, quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, starterLimitReached } from './lib/plan'
 import { supabase } from './lib/supabase'
