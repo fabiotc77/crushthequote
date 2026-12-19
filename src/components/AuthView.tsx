@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 import { Logo } from './shared'
 import { PhoneInput } from './PhoneInput'
+import { SIGNUP_PHOTOS } from './signupPhotos'
 
 type AuthMode = 'signin' | 'signup' | 'reset' | 'forgotEmail'
 
@@ -362,7 +363,7 @@ export function AuthView() {
       </section>
       {mode === 'signup' ? (
         <aside className="auth-photo" aria-hidden="true">
-          <img src={photo} alt="" />
+          <img src={SIGNUP_PHOTOS[photo] ?? photo} alt="" />
           <div className="auth-photo-card"><strong>{t('Built for people who live off the job')}</strong><p>{t('Margin protected, follow-up that never lets a client slip, and your team under control.')}</p></div>
         </aside>
       ) : null}
