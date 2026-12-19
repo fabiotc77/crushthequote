@@ -36,14 +36,9 @@ svg.ic{width:19px;height:19px;stroke:#e8eee0;fill:none;stroke-width:1.7;stroke-l
 </style></head><body>
 <h1>Loading — três opções</h1><p>Pequeno, traço fino, branco e verde da marca.</p>
 <div class="grid">
-<section class="card"><h2>1 · Ferramentas e logo</h2>
-<div class="orbit"><div class="ring"></div>
-<span class="tool"><svg class="ic" viewBox="0 0 24 24"><path d="m15 12-8.5 8.5a2.1 2.1 0 1 1-3-3L12 9"/><path d="M17.6 15 22 10.6a3.4 3.4 0 0 1-4.8-4.8L13 10.2"/></svg></span>
-<span class="tool"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span>
-<span class="tool"><svg class="ic" viewBox="0 0 24 24"><path d="M3 8h9l3 3H9v4H6v5H3z"/><path d="M15 11h6"/></svg></span>
-<span class="tool"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m8 16 2 2M11 13l2 2M14 10l2 2"/></svg></span>
-<span class="tool"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="6" rx="1"/><path d="M16 6h3v5h-7v3"/><rect x="10" y="14" width="4" height="7" rx="1"/></svg></span>
-<div class="logo"><svg width="30" height="30" viewBox="0 0 48 48"><path d="M6 22 24 8l18 14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 27l7 7 13-14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+<section class="card"><h2>1 · Uma ferramenta por vez</h2>
+<div class="stage" id="random-tool"></div>
+<div class="logo"><svg width="30" height="30" viewBox="0 0 48 48"><path d="M6 22 24 8l18 14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 27l7 7 13-14" stroke="#16240c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div class="bar"><span></span></div></section>
 
 <section class="card"><h2>2 · Por ofício</h2>
@@ -63,4 +58,8 @@ svg.ic{width:19px;height:19px;stroke:#e8eee0;fill:none;stroke-width:1.7;stroke-l
 <rect class="win" x="56" y="82" width="15" height="15" rx="3"/><rect class="win" x="120" y="82" width="15" height="15" rx="3"/>
 <path class="check" d="M76 52l13 13 27-30"/></svg>
 <div class="bar"><span></span></div></section>
-</div></body></html>
+</div><script>
+const tools=[...document.querySelectorAll('.stage .tool')].map(el=>el.innerHTML);
+const pick=tools[Math.floor(Math.random()*tools.length)];
+document.getElementById('random-tool').innerHTML='<span class="tool" style="opacity:1;animation:none">'+pick+'</span>';
+</script></body></html>
