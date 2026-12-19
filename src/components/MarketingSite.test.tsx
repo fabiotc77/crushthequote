@@ -25,7 +25,7 @@ describe('marketing website', () => {
     expect(ctas.length).toBeGreaterThan(1)
     for (const cta of ctas) expect(cta.getAttribute('href')).toBe('https://app.crushthequote.com/login?lang=en-US')
     expect(screen.getAllByRole('link', { name: /Log in/i })[0].getAttribute('href'))
-      .toBe('https://app.crushthequote.com/login?mode=signin')
+      .toBe('https://app.crushthequote.com/login?mode=signin&lang=en-US')
     const language = screen.getByRole('button', { name: /Language: EN English/i })
     expect(language.textContent).toContain('EN')
     expect(language.querySelector('svg.country-flag')).toBeTruthy()
