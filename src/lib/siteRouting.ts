@@ -54,8 +54,11 @@ export function shouldShowMarketingSite(hostname: string, pathname: string): boo
 }
 
 /** Sign-up / log-in always happen inside the app. */
-export function appAuthUrl(hostname: string, mode: 'signup' | 'signin' = 'signup'): string {
-  const query = mode === 'signin' ? '?mode=signin' : ''
+export function appAuthUrl(hostname: string, mode: 'signup' | 'signin' = 'signup', locale?: string): string {
+  const params = new URLSearchParams()
+  if (mode === 'signin') params.set('mode', 'signin')
+  if (locale) params.set('lang', locale)
+  const query = params.toString() ? `?${params.toString()}` : ''
   if (hostname.toLowerCase() === APP_HOST) return `/login${query}`
   return `https://${APP_HOST}/login${query}`
 }

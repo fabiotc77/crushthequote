@@ -190,8 +190,8 @@ export function MarketingSite() {
   const copy = marketingCopy[locale]
   const pricing = pricingCopy[locale]
   const hostname = window.location.hostname
-  const signupUrl = appAuthUrl(hostname, 'signup')
-  const loginUrl = appAuthUrl(hostname, 'signin')
+  const signupUrl = appAuthUrl(hostname, 'signup', locale)
+  const loginUrl = appAuthUrl(hostname, 'signin', locale)
 
   useEffect(() => {
     document.documentElement.lang = locale

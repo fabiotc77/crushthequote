@@ -179,7 +179,9 @@ export default function App() {
     return <I18nProvider locale="en-US"><PublicProposal token={decodeURIComponent(publicToken)} /></I18nProvider>
   }
   if (window.location.pathname === '/login') {
-    return <I18nProvider locale="en-US"><AuthView /></I18nProvider>
+    const lang = new URLSearchParams(window.location.search).get('lang')
+    const locale = (['en-US', 'pt-BR', 'es-ES', 'fr-FR'] as const).includes(lang as never) ? (lang as 'en-US' | 'pt-BR' | 'es-ES' | 'fr-FR') : 'en-US'
+    return <I18nProvider locale={locale}><AuthView /></I18nProvider>
   }
   if (window.location.pathname === '/join') {
     return <I18nProvider locale="en-US"><JoinTeam /></I18nProvider>
