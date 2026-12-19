@@ -926,3 +926,21 @@ html, body { overflow-x: clip; }
 .chat-chip{border:1px solid rgba(11,18,32,.12);background:#fff;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer;transition:all .15s}
 .chat-chip:hover{border-color:#84cc16}
 .chat-chip.active{background:#0b1220;color:#fff;border-color:#0b1220}
+
+.notices-panel{max-width:860px}
+.notices-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.notices-head h2{display:flex;align-items:center;gap:10px;margin:0}
+.notices-head p{color:#64748b;margin:6px 0 0}
+.danger-button{display:inline-flex;align-items:center;gap:8px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(220,38,38,.28)}
+.notice-select-all{display:inline-flex;gap:10px;align-items:center;margin:18px 0 6px;font-weight:600;cursor:pointer}
+.notices-empty{color:#64748b;padding:28px 0;text-align:center}
+.notice-row{display:flex;gap:14px;align-items:center;padding:16px 18px;border:1px solid rgba(11,18,32,.07);border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(11,18,32,.05);transition:all .15s}
+.notice-row:hover{border-color:rgba(132,204,22,.6);transform:translateY(-1px)}
+.notice-row.unread{border-color:rgba(132,204,22,.65);background:linear-gradient(90deg,rgba(132,204,22,.14),#fff 55%)}
+.notice-row input[type=checkbox]{width:20px;height:20px;accent-color:#65a30d;cursor:pointer;flex:none}
+.notice-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;flex:none}
+.notice-icon.pending{background:#fef3c7;color:#d97706}
+.notice-icon.approved{background:#dcfce7;color:#16a34a}
+.notice-main{flex:1;text-align:left;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:0;color:inherit}
+.notice-row.unread .notice-main strong{font-weight:800}
+.notice-main small{color:#64748b}

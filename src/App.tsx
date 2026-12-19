@@ -21,6 +21,7 @@ import { QuotesView, TodayView } from './components/TodayQuotes'
 import { ToolsView } from './components/ToolsView'
 import { TeamView } from './components/TeamView'
 import { ChatView } from './components/ChatView'
+import { NoticesView } from './components/NoticesView'
 import { JoinTeam } from './components/JoinTeam'
 import { ProfileView } from './components/ProfileView'
 import { PlanLockProvider } from './components/PlanLock'
@@ -636,28 +637,7 @@ export default function App() {
         )}
 
         {view.name === 'notices' && (
-          <section className="panel">
-            <h2>{t('Notifications')}</h2>
-            <div className="notice-list">
-              {state.quotes.filter((quote) => quote.internalApproval).map((quote) => {
-                const seen = seenApprovals.has(quote.id) || quote.internalApproval?.status === 'approved'
-                const deleted = new Set(JSON.parse(window.localStorage.getItem('ctq-notices-deleted-' + (authUserId ?? '')) || '[]') as string[])
-                if (deleted.has(quote.id)) return null
-                return (
-                  <label key={quote.id} className={seen ? 'notice-row' : 'notice-row unread'}>
-                    <input type="checkbox" onChange={() => {
-                      const next = [...deleted, quote.id]
-                      window.localStorage.setItem('ctq-notices-deleted-' + (authUserId ?? ''), JSON.stringify(next))
-                      setView({ name: 'notices' })
-                    }} />
-                    <span onClick={() => setView({ name: 'detail', quoteId: quote.id })}>
-                      {quote.number} · {quote.projectTitle} · {quote.internalApproval?.status === 'pending' ? t('Pending approvals') : t('Approved')}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
-          </section>
+          <NoticesView quotes={state.quotes} userId={authUserId} seen={seenApprovals} onOpen={(quoteId) => setView({ name: 'detail', quoteId })} />
         )}
 
         {view.name === 'chat' && (
