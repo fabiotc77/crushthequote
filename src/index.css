@@ -1027,3 +1027,5 @@ html, body { overflow-x: clip; }
 .language-option{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(11,18,32,.12);background:#fff;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;transition:all .15s}
 .language-option:hover{border-color:#84cc16}
 .language-option.active{background:#0b1220;color:#fff;border-color:#0b1220}
+.chat-actions{opacity:.55}
+.chat-bubble:hover .chat-actions{opacity:1}

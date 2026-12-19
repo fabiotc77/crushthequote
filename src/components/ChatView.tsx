@@ -145,7 +145,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
     if (!supabase) return
     if (!window.confirm(t('Delete this message for everyone?'))) return
     const { error: deleteError } = await supabase.from('team_messages')
-      .update({ deleted_at: new Date().toISOString(), body: '' }).eq('id', message.id)
+      .update({ deleted_at: new Date().toISOString(), body: '', attachment_name: null, attachment_type: null, attachment_data: null }).eq('id', message.id)
     if (deleteError) { setError(deleteError.message); return }
     await load()
   }
