@@ -28,13 +28,6 @@ export function SettingsView({
   useEffect(() => {
     setSettings((current) => ({ ...current, locale: state.settings.locale }))
   }, [state.settings.locale])
-  const [accountEmail, setAccountEmail] = useState<string | null>(null)
-  useEffect(() => {
-    if (!supabase) return
-    void supabase.auth.getSession().then(({ data }) => setAccountEmail(data.session?.user.email ?? null))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setAccountEmail(session?.user.email ?? null))
-    return () => listener.subscription.unsubscribe()
-  }, [])
   const patch = (changes: Partial<CompanySettings>) =>
     setSettings((current) => ({ ...current, ...changes }))
 
