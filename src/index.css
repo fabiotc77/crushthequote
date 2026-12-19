@@ -1006,3 +1006,9 @@ html, body { overflow-x: clip; }
 .chat-edit input{flex:1;border:1px solid rgba(11,18,32,.15);border-radius:10px;padding:7px 10px}
 .chat-edit button{border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;background:#0b1220;color:#fff}
 .chat-edit button:last-child{background:#e2e8f0;color:#0b1220}
+.chat-layout{height:calc(100vh - 190px);min-height:480px}
+.chat-list{overflow-y:auto}
+.chat-thread{min-height:0}
+.chat-thread .chat-messages{overflow-y:auto;min-height:0;padding-right:6px}
+.chat-compose{flex:none;margin-top:12px}
+@media(max-width:760px){.chat-layout{height:auto}.chat-thread .chat-messages{max-height:55vh}}
