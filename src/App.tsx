@@ -519,10 +519,10 @@ export default function App() {
           <button className={view.name === 'chat' ? 'active' : ''} onClick={() => setView({ name: 'chat' })}>
             <span className={unreadChat > 0 ? 'mega-wrap active' : 'mega-wrap'}>
               <Megaphone size={19} />
-              <svg className="mega-waves" viewBox="0 0 14 20" aria-hidden="true">
-                <path d="M2 6 Q5 10 2 14" />
-                <path d="M6 4 Q10 10 6 16" />
-                <path d="M10 2 Q15 10 10 18" />
+              <svg className="mega-waves" viewBox="0 0 12 20" aria-hidden="true">
+                <path d="M1 5 L7 1" />
+                <path d="M2 10 L10 10" />
+                <path d="M1 15 L7 19" />
               </svg>
             </span> {t('Team chat')}
             {unreadChat > 0 ? <span className="nav-count">{unreadChat}</span> : null}
