@@ -39,7 +39,7 @@ import {
   type SupportedLocale,
 } from './lib/i18n'
 import { addDays, formatCurrency } from './lib/pricing'
-import { loadCompanySettings, loadQuotesFromSupabase, syncQuotesToSupabase } from './lib/quoteSync'
+import { ensureCompanyId, loadCompanySettings, loadQuotesFromSupabase, syncQuotesToSupabase } from './lib/quoteSync'
 import { dispatchQuoteStatusWebhooks } from './lib/integrations'
 import { effectivePlan, PLAN_LABELS, quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, starterLimitReached } from './lib/plan'
 import { supabase } from './lib/supabase'
@@ -365,8 +365,10 @@ export default function App() {
   const moneyForQuote = (quote?: Quote) => (value: number) =>
     formatCurrency(value, quote?.currency ?? state.settings.currency, locale)
   const changeLanguage = (nextLocale: SupportedLocale) => {
-    if (supabase && companyId && (!membership || membership.role === 'owner')) {
-      void supabase.from('companies').update({ locale: nextLocale }).eq('id', companyId)
+    if (supabase && (!membership || membership.role === 'owner')) {
+      void ensureCompanyId(state).then((id) => {
+        if (id) return supabase!.from('companies').update({ locale: nextLocale }).eq('id', id)
+      }).then((result: any) => { if (result?.error) setToast(result.error.message) })
     }
     setState((current) => ({
       ...current,

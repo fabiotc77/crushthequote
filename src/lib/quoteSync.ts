@@ -15,6 +15,7 @@ import type { AppState, Quote } from '../types'
 
 let cachedCompanyId: string | null = null
 let cachedUserId: string | null = null
+let cachedRole: string | null = null
 
 export async function ensureCompanyId(state: AppState): Promise<string | null> {
   if (!supabase) return null
@@ -33,6 +34,7 @@ export async function ensureCompanyId(state: AppState): Promise<string | null> {
   const preferred = all.find((row) => row.role !== 'owner') ?? all[0]
   if (preferred?.company_id) {
     cachedCompanyId = preferred.company_id
+    cachedRole = preferred.role
     return cachedCompanyId
   }
 
@@ -92,6 +94,7 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       phone: state.settings.phone || null,
       city: state.settings.cityState || null,
       trade: state.settings.trade || null,
+      ...(cachedRole === 'owner' ? { locale: state.settings.locale } : {}),
     }).eq('id', companyId)
     if (companyError) window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: companyError.message }))
     if (rows.length > 0) {
