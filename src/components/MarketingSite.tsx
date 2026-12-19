@@ -605,23 +605,32 @@ export function MarketingSite() {
       )}
 
       <footer className="mkt-footer">
-        <Logo />
-        <p><strong>{copy.footerTagline}</strong><br />{copy.footerNote}</p>
-        <nav aria-label={copy.footerLabel}>
-          <a href={anchor('features')}>{copy.navFeatures}</a>
-          <a href={pricingPath}>{copy.navPricing}</a>
-          <a href={anchor('faq')}>{copy.navFaq}</a>
-          <a href={loginUrl}>{copy.login}</a>
-          {GUIDE_TOPICS.map((topic) => (
-            <a key={topic} href={guidePaths(topic)[locale]}>{chrome.guideShort[topic]}</a>
-          ))}
-          <a href={routePath({ kind: 'privacy', locale }, locale)}>{chrome.privacy}</a>
-          <a href={routePath({ kind: 'terms', locale }, locale)}>{chrome.terms}</a>
-          <a href={routePath(route, 'en-US')} hrefLang="en">English</a>
-          <a href={routePath(route, 'pt-BR')} hrefLang="pt-BR">Português (BR)</a>
-          <a href={routePath(route, 'es-ES')} hrefLang="es">Español</a>
-          <a href={routePath(route, 'fr-FR')} hrefLang="fr">Français</a>
-        </nav>
+        <div className="mkt-footer-grid">
+          <div className="mkt-footer-brand">
+            <Logo />
+            <p><strong>{copy.footerTagline}</strong><br />{copy.footerNote}</p>
+          </div>
+          <nav aria-label={copy.footerLabel} className="mkt-footer-links">
+            <a href={anchor('features')}>{copy.navFeatures}</a>
+            <a href={pricingPath}>{copy.navPricing}</a>
+            <a href={anchor('faq')}>{copy.navFaq}</a>
+            <a href={loginUrl}>{copy.login}</a>
+          </nav>
+          <nav aria-label={chrome.privacy} className="mkt-footer-links">
+            {GUIDE_TOPICS.map((topic) => (
+              <a key={topic} href={guidePaths(topic)[locale]}>{chrome.guideShort[topic]}</a>
+            ))}
+            <a href={routePath({ kind: 'privacy', locale }, locale)}>{chrome.privacy}</a>
+            <a href={routePath({ kind: 'terms', locale }, locale)}>{chrome.terms}</a>
+          </nav>
+          <div className="mkt-footer-contact">
+            <a href="mailto:hello@crushthequote.com">hello@crushthequote.com</a>
+            <a href="https://wa.me/10000000000" target="_blank" rel="noreferrer">WhatsApp</a>
+            <a href="https://instagram.com/crushthequote" target="_blank" rel="noreferrer">Instagram</a>
+            <a href="https://facebook.com/crushthequote" target="_blank" rel="noreferrer">Facebook</a>
+          </div>
+        </div>
+        <p className="mkt-footer-copy">© {new Date().getFullYear()} CrushTheQuote</p>
       </footer>
       {page !== 'pricing' ? <div className="mkt-sticky-cta">
         <a className="primary-button" href={pricingPath}>{copy.cta} <ArrowRight size={18} /></a>
