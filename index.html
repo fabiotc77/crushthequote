@@ -58,12 +58,13 @@
   <body>
     <!-- Static SEO/no-JS fallback. React replaces #root content on mount, so it never duplicates visually. -->
     <div id="root">
-      <main style="font-family: system-ui, sans-serif; max-width: 720px; margin: 8vh auto; padding: 0 20px; color: #101828">
+      <main style="display:none;font-family: system-ui, sans-serif; max-width: 720px; margin: 8vh auto; padding: 0 20px; color: #101828">
         <h1>Contractor quote software — Price it. Send it. Close more of it.</h1>
         <p>CrushTheQuote is estimate and proposal software that helps small contractors price jobs with real margins, send proposals with photos and options that clients actually open, and follow up until the job is signed — without a bloated CRM or buying leads. Beta founding pricing from US$9.99/month (Starter), US$14.99/month (Pro) and US$29.99/month (Business).</p>
         <p><a href="https://app.crushthequote.com/login">Create my first quote</a> · <a href="https://app.crushthequote.com/login?mode=signin">Log in</a></p>
       </main>
     </div>
+    <noscript><style>#root main{display:block !important}</style></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
