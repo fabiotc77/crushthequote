@@ -178,3 +178,6 @@ drop policy if exists "sender can edit own recent message" on public.team_messag
 create policy "sender can edit own recent message" on public.team_messages
   for update using (sender_id = auth.uid() and created_at > now() - interval '5 minutes')
   with check (sender_id = auth.uid());
+alter table public.team_messages add column if not exists attachment_name text;
+alter table public.team_messages add column if not exists attachment_type text;
+alter table public.team_messages add column if not exists attachment_data text;
