@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import {
   ArrowRight, BadgeCheck, BellRing, Calculator, Check, ClipboardList,
-  ChevronDown, Images, Info, LayoutDashboard, Link2, Minus, ShieldCheck, X,
+  ChevronDown, Images, Info, LayoutDashboard, Link2, Menu, Minus, ShieldCheck, X,
 } from 'lucide-react'
 import { Logo } from './shared'
 import { CountryFlag } from './CountryFlag'
@@ -186,6 +186,7 @@ export function MarketingSite() {
   const [locale, setLocale] = useState<SiteLocale>(detectSiteLocale)
   const [annual, setAnnual] = useState(false)
   const [openTip, setOpenTip] = useState<string | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [page] = useState<'home' | 'pricing'>(() => isPricingPath(window.location.pathname) ? 'pricing' : 'home')
   const copy = marketingCopy[locale]
   const pricing = pricingCopy[locale]
@@ -304,7 +305,27 @@ export function MarketingSite() {
           <a className="mkt-login" href={loginUrl}>{copy.login}</a>
           <a className="primary-button mkt-cta-small" href={signupUrl}>{copy.cta}</a>
           <LanguagePicker locale={locale} label={copy.language} onChange={changeLocale} />
+          <button
+            type="button"
+            className="mkt-menu-button"
+            aria-label={menuOpen ? copy.menuClose : copy.menuOpen}
+            aria-expanded={menuOpen}
+            aria-controls="mkt-mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
         </div>
+        {menuOpen ? (
+          <nav className="mkt-mobile-menu" id="mkt-mobile-menu" aria-label="Main">
+            <a href={anchor('features')} onClick={() => setMenuOpen(false)}>{copy.navFeatures}</a>
+            <a href={anchor('how')} onClick={() => setMenuOpen(false)}>{copy.navHow}</a>
+            <a href={pricingPath} aria-current={page === 'pricing' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{copy.navPricing}</a>
+            <a href={anchor('faq')} onClick={() => setMenuOpen(false)}>{copy.navFaq}</a>
+            <a href={loginUrl}>{copy.login}</a>
+            <a className="primary-button mkt-mobile-menu-cta" href={signupUrl}>{copy.cta}</a>
+          </nav>
+        ) : null}
       </header>
 
       {page === 'pricing' ? (
@@ -498,6 +519,9 @@ export function MarketingSite() {
           <a href={page === 'pricing' ? PRICING_PATHS['fr-FR'] : LOCALE_PATHS['fr-FR']} hrefLang="fr">Français</a>
         </nav>
       </footer>
+      <div className="mkt-sticky-cta">
+        <a className="primary-button" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+      </div>
     </div>
   )
 }

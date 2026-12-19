@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CheckCheck, FileText, Paperclip, Pencil, Search, Send, Trash2, Users, X } from 'lucide-react'
+import { ArrowLeft, CheckCheck, FileText, Paperclip, Pencil, Search, Send, Trash2, Users, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
 
@@ -24,6 +24,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
   const [messages, setMessages] = useState<Message[]>([])
   const [members, setMembers] = useState<Member[]>([])
   const [active, setActive] = useState<string>('all')
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
@@ -74,6 +75,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
 
   async function openConversation(id: string) {
     setActive(id)
+    setMobileThreadOpen(true)
     if (!supabase || !userId) return
     const unreadIds = messages
       .filter((message) => message.sender_id !== userId && !message.read_at &&
@@ -164,7 +166,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
 
   return (
     <section className="panel chat-panel">
-      <div className="chat-layout">
+      <div className={mobileThreadOpen ? 'chat-layout thread-open' : 'chat-layout list-open'}>
         <aside className="chat-list">
           <h2>{t('Team chat')}</h2>
           <label className="chat-search">
@@ -188,7 +190,12 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
           ))}
         </aside>
         <div className="chat-thread">
-          <header className="chat-thread-head"><strong>{activeName}</strong></header>
+          <header className="chat-thread-head">
+            <button type="button" className="chat-back" onClick={() => setMobileThreadOpen(false)} aria-label={t('Back')}>
+              <ArrowLeft size={20} />
+            </button>
+            <strong>{activeName}</strong>
+          </header>
           {error ? <p className="form-error">{error}</p> : null}
           <div className="chat-messages" ref={messagesRef}>
             {visible.length === 0 ? <p className="chat-empty">{t('No messages yet. Say hello to your team.')}</p> : visible.map((message, index) => {
@@ -226,8 +233,8 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
                 )}
                 {message.sender_id === userId && !message.deleted_at && editing !== message.id && Date.now() - new Date(message.created_at).getTime() < 5 * 60 * 1000 ? (
                   <span className="chat-actions">
-                    {message.body.trim() ? <button type="button" aria-label={t('Edit message')} onClick={() => { setEditing(message.id); setEditDraft(message.body) }}><Pencil size={13} /></button> : null}
-                    <button type="button" className="chat-delete" aria-label={t('Delete message')} onClick={() => void deleteMessage(message)}><Trash2 size={14} /></button>
+                    {message.body.trim() ? <button type="button" aria-label={t('Edit message')} onClick={() => { setEditing(message.id); setEditDraft(message.body) }}><Pencil size={17} /></button> : null}
+                    <button type="button" className="chat-delete" aria-label={t('Delete message')} onClick={() => void deleteMessage(message)}><Trash2 size={17} /></button>
                   </span>
                 ) : null}
                 <small>

@@ -4,7 +4,9 @@ import {
   FileText,
   Bell,
   LayoutDashboard,
+  MoreHorizontal,
   Plus,
+  UserRound,
   Settings,
   Users,
   Wrench,
@@ -201,6 +203,7 @@ export default function App() {
   const [serverReady, setServerReady] = useState(false)
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [unreadChat, setUnreadChat] = useState(0)
+  const [moreOpen, setMoreOpen] = useState(false)
   useEffect(() => {
     if (!supabase || !companyId || !authUserId) return
     const check = async () => {
@@ -471,6 +474,14 @@ export default function App() {
     ? Math.max(0, Math.ceil((new Date(state.settings.trialEndsAt).getTime() - Date.now()) / 86400000))
     : null
   const openQuotes = state.quotes.filter((quote) => isOpen(quote) && !quote.archived)
+  const canSeeTeam = !membership || membership.role === 'owner' || Boolean(membership.permissions?.inviteMembers)
+  const openNotices = () => {
+    const approvedIds = state.quotes.filter((quote) => quote.internalApproval?.status === 'approved').map((quote) => quote.id)
+    window.localStorage.setItem('ctq-seen-approvals-' + (authUserId ?? ''), JSON.stringify(approvedIds))
+    setMoreOpen(false)
+    setView({ name: 'notices' })
+  }
+  const goMobile = (next: View) => { setMoreOpen(false); setView(next) }
 
   return (
     <I18nProvider locale={locale}>
@@ -507,7 +518,7 @@ export default function App() {
           >
             <Wrench size={19} /> {t('Tools')}
           </button>
-          {!membership || membership.role === 'owner' || membership.permissions?.inviteMembers ? (
+          {canSeeTeam ? (
           <button
             className={view.name === 'team' ? 'active' : ''}
             onClick={() => setView({ name: 'team' })}
@@ -523,11 +534,7 @@ export default function App() {
               <Settings size={19} /> {t('Company settings')}
             </button>
           ) : null}
-          <button className={view.name === 'today' ? '' : ''} onClick={() => {
-            const approvedIds = state.quotes.filter((quote) => quote.internalApproval?.status === 'approved').map((quote) => quote.id)
-            window.localStorage.setItem('ctq-seen-approvals-' + (authUserId ?? ''), JSON.stringify(approvedIds))
-            setView({ name: 'notices' })
-          }}>
+          <button className={view.name === 'notices' ? 'active' : ''} onClick={openNotices}>
             <Bell size={19} /> {t('Notifications')}
             {notificationCount > 0 ? <span className="nav-count">{notificationCount}</span> : null}
           </button>
@@ -820,34 +827,86 @@ export default function App() {
         )}
       </main>
 
+      {moreOpen ? (
+        <div className="mobile-more-backdrop" onClick={() => setMoreOpen(false)}>
+          <div
+            className="mobile-more-sheet"
+            role="dialog"
+            aria-label={t('More')}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button type="button" className={view.name === 'chat' ? 'active' : ''} onClick={() => goMobile({ name: 'chat' })}>
+              <span className={unreadChat > 0 ? 'chat-icon active' : 'chat-icon'}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path className="bubble-back" d="M17.5 4.5c2.8.7 4.5 2.9 4.5 5.7 0 3.4-2.7 6.1-6.1 6.1h-1l-2.7 2.4v-2.6" />
+                  <path className="bubble-front" d="M6.8 3.2h7.4c3 0 5.3 2.3 5.3 5.2v4.2c0 2.9-2.3 5.2-5.3 5.2H9.4L5 21.5v-3.9C3.5 16.7 2.5 15 2.5 12.6V8.4c0-2.9 1.9-5.2 4.3-5.2z" />
+                  <path className="bubble-line line-1" d="M6.5 8h9" />
+                  <path className="bubble-line line-2" d="M6.5 11.4h9" />
+                  <path className="bubble-line line-3" d="M6.5 14.8h6" />
+                </svg>
+              </span>
+              <span>{t('Team chat')}</span>
+              {unreadChat > 0 ? <span className="nav-count">{unreadChat}</span> : null}
+            </button>
+            <button type="button" className={view.name === 'notices' ? 'active' : ''} onClick={openNotices}>
+              <Bell size={20} />
+              <span>{t('Notifications')}</span>
+              {notificationCount > 0 ? <span className="nav-count">{notificationCount}</span> : null}
+            </button>
+            {canSeeTeam ? (
+              <button type="button" className={view.name === 'team' ? 'active' : ''} onClick={() => goMobile({ name: 'team' })}>
+                <Users size={20} />
+                <span>{t('Team')}</span>
+              </button>
+            ) : null}
+            <button type="button" className={view.name === 'profile' ? 'active' : ''} onClick={() => goMobile({ name: 'profile' })}>
+              <UserRound size={20} />
+              <span>{t('My profile')}</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <nav className="mobile-nav" aria-label={t('Mobile navigation')}>
         <button
           className={view.name === 'today' ? 'active' : ''}
-          onClick={() => setView({ name: 'today' })}
+          onClick={() => goMobile({ name: 'today' })}
         >
           <LayoutDashboard size={20} />
           <span>{t('Today')}</span>
         </button>
         <button
           className={view.name === 'quotes' ? 'active' : ''}
-          onClick={() => setView({ name: 'quotes' })}
+          onClick={() => goMobile({ name: 'quotes' })}
         >
           <FileText size={20} />
           <span>{t('Quotes')}</span>
         </button>
         <button
           className="mobile-new"
-          onClick={() => setView({ name: 'editor' })}
+          onClick={() => goMobile({ name: 'editor' })}
           aria-label={t('New quote')}
         >
           <Plus size={24} />
         </button>
         <button
           className={view.name === 'tools' ? 'active' : ''}
-          onClick={() => setView({ name: 'tools' })}
+          onClick={() => goMobile({ name: 'tools' })}
         >
           <Wrench size={20} />
           <span>{t('Tools')}</span>
+        </button>
+        <button
+          className={moreOpen || ['chat', 'notices', 'team', 'profile'].includes(view.name) ? 'active' : ''}
+          onClick={() => setMoreOpen((open) => !open)}
+          aria-expanded={moreOpen}
+          aria-haspopup="dialog"
+        >
+          <MoreHorizontal size={20} />
+          <span>{t('More')}</span>
+          {unreadChat + notificationCount > 0 ? (
+            <span className="mobile-nav-badge">{unreadChat + notificationCount}</span>
+          ) : null}
         </button>
       </nav>
 

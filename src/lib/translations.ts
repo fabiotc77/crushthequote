@@ -1486,3 +1486,12 @@ Object.assign(frFR, {
   'Team': 'Équipe',
   'Notifications': 'Avis',
 })
+
+Object.assign(esES, {
+  'More': 'Más',
+  'Back': 'Volver',
+})
+Object.assign(frFR, {
+  'More': 'Plus',
+  'Back': 'Retour',
+})

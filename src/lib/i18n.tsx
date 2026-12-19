@@ -53,6 +53,7 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  'More': 'Mais',
   'Waiting for approval from a manager or the owner. Sending unlocks after approval.': 'Aguardando aprovação de um gerente ou do dono. O envio libera depois da aprovação.',
   'Notifications': 'Avisos',
   'Waiting for approval from a manager or the owner. Sending unlocks after approval. Use “Send for approval” on the quote page.': 'Aguardando aprovação de um gerente ou do dono. O envio libera depois da aprovação. Use “Enviar para aprovação” na página do orçamento.',
