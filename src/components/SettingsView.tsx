@@ -5,6 +5,7 @@ import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
 import { IntegrationsSettings } from './IntegrationsSettings'
 import { CurrencyPicker } from './CurrencyPicker'
+import { AddressInput } from './AddressInput'
 import { LogoCrop } from './LogoCrop'
 import { PhoneInput } from './PhoneInput'
 import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
@@ -243,7 +244,7 @@ export function SettingsView({
             <input value={settings.website ?? ''} onChange={(e) => patch({ website: e.target.value })} placeholder="yourcompany.com" />
           </Field>
           <Field label={t('Address')}>
-            <input value={settings.address ?? ''} onChange={(e) => patch({ address: e.target.value })} />
+            <AddressInput value={settings.address ?? ''} onChange={(address) => patch({ address })} ariaLabel={t('Address')} />
           </Field>
         </div>
         <p className="fine-print">{t('Alpha is available in English and Português (BR). Country and currency fields are already prepared for Canada and Europe.')}</p>

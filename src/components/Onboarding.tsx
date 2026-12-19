@@ -4,6 +4,7 @@ import { createTranslator, LanguageSwitcher, normalizeLocale, regionForLocale, t
 import type { CompanySettings, SelectedPlan } from '../types'
 import { Field, Logo } from './shared'
 import { CurrencyPicker } from './CurrencyPicker'
+import { AddressInput } from './AddressInput'
 
 const currencyByCountry: Record<string,string> = { US:'USD', BR:'BRL', CA:'CAD', PT:'EUR', ES:'EUR', FR:'EUR' }
 const teamSizes = ['Just me','2–5 people','6–15 people','16+ people']
@@ -42,7 +43,7 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
         </select></Field>
         <Field label={t('Workspace currency')} hint={t('This currency will be used in new quotes and client proposals.')}><CurrencyPicker value={draft.currency} onChange={currency=>patch({currency})} label={t('Workspace currency')} /></Field>
         <Field label={t('Website')}><input value={draft.website??''} onChange={e=>patch({website:e.target.value})} placeholder="yourcompany.com"/></Field>
-        <Field label={t('Address')}><input value={draft.address??''} onChange={e=>patch({address:e.target.value})}/></Field>
+        <Field label={t('Address')}><AddressInput value={draft.address??''} onChange={address=>patch({address})} ariaLabel={t('Address')}/></Field>
         <Field label={t('Business name')}><input value={draft.businessName} onChange={e=>patch({businessName:e.target.value})}/></Field>
         <Field label={t('Your trade')} hint={t('We use this to start your first quote with the right items. Skip the interrogation.')}><select value={draft.trade} onChange={e=>patch({trade:e.target.value})}>
           {['Remodeling','Electrical','Plumbing','HVAC','Roofing','Painting','Landscaping','General contractor'].map(x=><option key={x} value={x}>{t(x)}</option>)}
