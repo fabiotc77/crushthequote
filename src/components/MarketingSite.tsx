@@ -360,6 +360,16 @@ export function MarketingSite() {
           {planCards}
         </section>
 
+        <section className="mkt-section mkt-proof" aria-labelledby="proof-title">
+          <h2 id="proof-title">{pricing.proofTitle}</h2>
+          <div className="mkt-proof-cards">
+            {pricing.proofCards.map((card) => (
+              <article key={card.title} className="mkt-proof-card"><h3>{card.title}</h3><p>{card.text}</p></article>
+            ))}
+          </div>
+          <p className="mkt-proof-trust">{pricing.proofTrust}</p>
+        </section>
+
         <section className="mkt-section" aria-labelledby="plan-compare-title">
           <h2 id="plan-compare-title">{pricing.compareTitle}</h2>
           <p className="mkt-section-sub">{pricing.compareSub}</p>

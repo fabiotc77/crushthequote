@@ -826,3 +826,13 @@
 @media (min-width: 821px) {
   .mkt-pricing-hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.4rem); white-space: nowrap; }
 }
+.mkt-proof-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.mkt-proof-card { background: #fff; border: 1px solid rgba(16,24,40,.08); border-radius: 20px; padding: 22px; }
+.mkt-proof-card h3 { margin: 0 0 8px; }
+.mkt-proof-card p { margin: 0; color: var(--ink-2); line-height: 1.55; }
+.mkt-proof-trust { text-align: center; font-weight: 800; color: var(--lime-dark); margin-top: 20px; }
+@media (max-width: 820px) {
+  .mkt-proof-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .mkt-proof-cards::-webkit-scrollbar { display: none; }
+  .mkt-proof-card { flex: 0 0 86%; scroll-snap-align: center; }
+}

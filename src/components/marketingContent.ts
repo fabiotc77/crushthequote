@@ -344,12 +344,15 @@ export interface PricingPageCopy {
   groups: { title: string; rows: { label: string; values: [PricingCell, PricingCell, PricingCell] }[] }[]
   noteTitle: string; notes: string[]
   faqTitle: string; faqs: { q: string; a: string }[]
+  proofTitle: string; proofCards: { title: string; text: string }[]; proofTrust: string
 }
 
 const pricingEn: PricingPageCopy = {
   kicker: '15 DAYS FREE — NO CHARGE TODAY', title: 'Turn quotes into signed work.',
   sub: 'Margin protected on every quote. Follow-up that never lets a client slip. Team organized. 15 free days on the plan you choose.',
   annualSave: 'Annual = about 2 months free',
+  proofTitle: 'Built for people who live off the job', proofTrust: '15 days free · No charge today · Cancel anytime · In 4 languages',
+  proofCards: [{title:'Margin protected',text:'You see cost and profit. The client only sees the final price.'},{title:'No client slips away',text:'Follow-up reminds you who still has not answered.'},{title:'Team under control',text:'Internal approval before anything reaches the client.'}],
   compareTitle: 'Compare every plan', compareSub: 'No per-message fees. No automatic SMS or WhatsApp charges. You stay in control of every send.',
   feature: 'Feature', included: 'Included', notIncluded: 'Not included',
   groups: [
@@ -421,6 +424,8 @@ const pricingPt: PricingPageCopy = {
   kicker: '15 DIAS GRÁTIS — SEM COBRANÇA HOJE', title: 'Transforme orçamentos em trabalho assinado.',
   sub: 'Margem protegida em cada orçamento. Follow-up que não deixa cliente escapar. Equipe organizada. 15 dias grátis no plano que você escolher.',
   annualSave: 'Anual = cerca de 2 meses grátis',
+  proofTitle: 'Feito para quem vive de obra', proofTrust: '15 dias grátis · Sem cobrança hoje · Cancele quando quiser · Em 4 idiomas',
+  proofCards: [{title:'Margem protegida',text:'Você vê custo e lucro. O cliente só vê o preço final.'},{title:'Cliente não escapa',text:'O follow-up lembra de quem ainda não respondeu.'},{title:'Equipe sob controle',text:'Aprovação interna antes de enviar ao cliente.'}],
   compareTitle: 'Compare todos os planos', compareSub: 'Sem taxa por mensagem. Sem custo de SMS ou WhatsApp automático. Você controla cada envio.',
   feature: 'Recurso', included: 'Incluído', notIncluded: 'Não incluído',
   groups: [
@@ -492,6 +497,8 @@ const pricingEs: PricingPageCopy = {
   kicker: '15 DÍAS GRATIS — SIN CARGO HOY', title: 'Convierte presupuestos en trabajo firmado.',
   sub: 'Margen protegido en cada presupuesto. Seguimiento que no deja escapar clientes. Equipo organizado. 15 días gratis en el plan que elijas.',
   annualSave: 'Anual = unos 2 meses gratis',
+  proofTitle: 'Hecho para quien vive de la obra', proofTrust: '15 días gratis · Sin cargo hoy · Cancela cuando quieras · En 4 idiomas',
+  proofCards: [{title:'Margen protegido',text:'Tú ves costo y ganancia. El cliente solo ve el precio final.'},{title:'Ningún cliente se escapa',text:'El seguimiento te recuerda quién aún no respondió.'},{title:'Equipo bajo control',text:'Aprobación interna antes de enviar al cliente.'}],
   compareTitle: 'Compara todos los planes', compareSub: 'Sin costo por mensaje. Sin SMS ni WhatsApp automático. Tú controlas cada envío.',
   feature: 'Función', included: 'Incluido', notIncluded: 'No incluido',
   groups: [
@@ -563,6 +570,8 @@ const pricingFr: PricingPageCopy = {
   kicker: '15 JOURS GRATUITS — RIEN À PAYER AUJOURD’HUI', title: 'Transformez vos devis en chantiers signés.',
   sub: 'Marge protégée sur chaque devis. Relances qui ne laissent aucun client s’échapper. Équipe organisée. 15 jours gratuits sur le forfait choisi.',
   annualSave: 'Annuel = environ 2 mois gratuits',
+  proofTitle: 'Conçu pour ceux qui vivent du chantier', proofTrust: '15 jours gratuits · Rien à payer aujourd’hui · Annulez quand vous voulez · En 4 langues',
+  proofCards: [{title:'Marge protégée',text:'Vous voyez coûts et profit. Le client ne voit que le prix final.'},{title:'Aucun client ne s’échappe',text:'Les relances vous rappellent qui n’a pas encore répondu.'},{title:'Équipe sous contrôle',text:'Approbation interne avant tout envoi au client.'}],
   compareTitle: 'Comparez tous les forfaits', compareSub: 'Aucun frais par message. Aucun SMS ni WhatsApp automatique. Vous contrôlez chaque envoi.',
   feature: 'Fonction', included: 'Inclus', notIncluded: 'Non inclus',
   groups: [
