@@ -366,9 +366,8 @@ export default function App() {
     formatCurrency(value, quote?.currency ?? state.settings.currency, locale)
   const changeLanguage = (nextLocale: SupportedLocale) => {
     if (supabase && (!membership || membership.role === 'owner')) {
-      void ensureCompanyId(state).then((id) => {
-        if (id) return supabase!.from('companies').update({ locale: nextLocale }).eq('id', id)
-      }).then((result: any) => { if (result?.error) setToast(result.error.message) })
+      void supabase.rpc('set_company_locale', { new_locale: nextLocale })
+        .then(({ error }) => { if (error) setToast(error.message) })
     }
     setState((current) => ({
       ...current,

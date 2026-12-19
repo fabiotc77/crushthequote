@@ -185,3 +185,12 @@ drop policy if exists "sender can edit own recent message" on public.team_messag
 create policy "sender can edit own recent message" on public.team_messages
   for update using (sender_id = auth.uid())
   with check (sender_id = auth.uid());
+create or replace function public.set_company_locale(new_locale text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.companies c set locale = new_locale
+  where c.id in (select company_id from public.company_members where user_id = auth.uid() and role = 'owner');
+end;
+$$;
+revoke all on function public.set_company_locale(text) from public, anon;
+grant execute on function public.set_company_locale(text) to authenticated;
