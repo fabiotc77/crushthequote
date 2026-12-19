@@ -8,6 +8,7 @@ import { IntegrationsSettings } from './IntegrationsSettings'
 import { PhoneInput } from './PhoneInput'
 import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { uploadImageDataUrl } from '../lib/storage'
+import { isOnlineConfigured } from '../lib/supabase'
 import { PLAN_LABELS } from '../lib/plan'
 import type { SelectedPlan } from '../types'
 
