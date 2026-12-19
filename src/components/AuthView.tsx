@@ -78,7 +78,7 @@ export function AuthView() {
   useEffect(() => {
     if (!supabase) return
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) window.location.assign('/')
+      if (data.session) window.location.assign('https://app.crushthequote.com/')
     })
   }, [])
 
