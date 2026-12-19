@@ -725,7 +725,7 @@
     border-top: 1px solid rgba(16, 24, 40, .08);
   }
   .mkt-sticky-cta .primary-button { width: 100%; min-height: 54px; }
-  .mkt-login { display: none; }
+  .mkt-login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .mkt-lang-button { min-height: 44px; }
   .mkt-header-actions { gap: 8px; }
 

@@ -45,9 +45,9 @@ describe('site routing', () => {
   })
 
   it('sends auth CTAs to the app subdomain', () => {
-    expect(appAuthUrl('crushthequote.com')).toBe('https://app.crushthequote.com/login')
+    expect(appAuthUrl('crushthequote.com')).toBe('https://app.crushthequote.com/login?mode=signup')
     expect(appAuthUrl('localhost', 'signin')).toBe('https://app.crushthequote.com/login?mode=signin')
-    expect(appAuthUrl('app.crushthequote.com')).toBe('/login')
+    expect(appAuthUrl('app.crushthequote.com')).toBe('/login?mode=signup')
   })
 })
 
