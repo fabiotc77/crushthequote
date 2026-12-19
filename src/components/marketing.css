@@ -808,3 +808,10 @@
 }
 .mkt-pricing-hero .mkt-kicker { display: inline-block; background: #84cc16; color: #101828; font-weight: 900; font-size: 1rem; letter-spacing: .04em; padding: 10px 18px; border-radius: 999px; }
 @media (max-width: 820px) { .mkt-pricing-hero .mkt-kicker { font-size: .85rem; padding: 8px 14px; } }
+.mkt-pricing-hero { text-align: center; }
+.mkt-pricing-hero h1 { margin-inline: auto; text-align: center; }
+.mkt-pricing-hero .mkt-section-sub { margin-inline: auto; text-align: center; }
+@media (max-width: 820px) {
+  .mkt-pricing-hero { text-align: left; }
+  .mkt-pricing-hero h1, .mkt-pricing-hero .mkt-section-sub { text-align: left; margin-inline: 0; }
+}
