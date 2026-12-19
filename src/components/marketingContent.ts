@@ -348,7 +348,7 @@ export interface PricingPageCopy {
 
 const pricingEn: PricingPageCopy = {
   kicker: 'Pricing', title: 'Simple pricing. Serious closing tools.',
-  sub: 'Start lean, upgrade when quoting becomes your growth engine. Beta founding prices, in US dollars, with the follow-up and rescue tools included where they matter. Every plan starts with 15 days of full Business free: card collected upfront at checkout, then Pro at US$14.99/month on day 16 unless you cancel or change plan — we remind you before the charge.',
+  sub: '15 days of full Business free. Card upfront, Pro US$14.99/month on day 16 unless you cancel — we remind you first.',
   annualSave: 'Annual = about 2 months free',
   compareTitle: 'Compare every plan', compareSub: 'No per-message fees. No automatic SMS or WhatsApp charges. You stay in control of every send.',
   feature: 'Feature', included: 'Included', notIncluded: 'Not included',
@@ -419,7 +419,7 @@ const pricingEn: PricingPageCopy = {
 
 const pricingPt: PricingPageCopy = {
   kicker: 'Preços', title: 'Preço simples. Ferramentas sérias para fechar.',
-  sub: 'Comece enxuto e suba de plano quando orçar virar seu motor de crescimento. Preços de fundador no beta, em dólares americanos, com follow-up e resgate incluídos onde importam. Todo plano começa com 15 dias de Business completo grátis: cartão coletado no checkout e Pro por US$14.99/mês no dia 16, salvo cancelamento ou troca de plano — avisamos antes da cobrança.',
+  sub: '15 dias de Business completo grátis. Cartão no checkout, Pro US$14.99/mês no dia 16 salvo cancelamento — avisamos antes.',
   annualSave: 'Anual = cerca de 2 meses grátis',
   compareTitle: 'Compare todos os planos', compareSub: 'Sem taxa por mensagem. Sem custo de SMS ou WhatsApp automático. Você controla cada envio.',
   feature: 'Recurso', included: 'Incluído', notIncluded: 'Não incluído',
@@ -490,7 +490,7 @@ const pricingPt: PricingPageCopy = {
 
 const pricingEs: PricingPageCopy = {
   kicker: 'Precios', title: 'Precio simple. Herramientas serias para cerrar.',
-  sub: 'Empieza ligero y sube de plan cuando presupuestar sea tu motor de crecimiento. Precios fundador en beta, en dólares estadounidenses, con seguimiento y rescate incluidos donde importan. Todo plan empieza con 15 días de Business completo gratis: tarjeta recogida en el checkout y Pro por US$14.99/mes el día 16, salvo cancelación o cambio de plan — te avisamos antes del cargo.',
+  sub: '15 días de Business completo gratis. Tarjeta en el checkout, Pro US$14.99/mes el día 16 salvo cancelación — te avisamos antes.',
   annualSave: 'Anual = unos 2 meses gratis',
   compareTitle: 'Compara todos los planes', compareSub: 'Sin costo por mensaje. Sin SMS ni WhatsApp automático. Tú controlas cada envío.',
   feature: 'Función', included: 'Incluido', notIncluded: 'No incluido',
@@ -561,7 +561,7 @@ const pricingEs: PricingPageCopy = {
 
 const pricingFr: PricingPageCopy = {
   kicker: 'Tarifs', title: 'Un prix simple. Des outils sérieux pour signer.',
-  sub: 'Commencez léger, montez en gamme quand chiffrer devient votre moteur de croissance. Tarifs fondateurs en bêta, en dollars américains, avec relances et sauvetage inclus là où ça compte. Chaque forfait commence par 15 jours de Business complet gratuits : carte collectée au paiement, puis Pro à 14,99 $ US/mois le jour 16 sauf annulation ou changement de forfait — nous vous prévenons avant le débit.',
+  sub: '15 jours de Business complet gratuits. Carte au paiement, Pro 14,99 $ US/mois le jour 16 sauf annulation — nous vous prévenons avant.',
   annualSave: 'Annuel = environ 2 mois gratuits',
   compareTitle: 'Comparez tous les forfaits', compareSub: 'Aucun frais par message. Aucun SMS ni WhatsApp automatique. Vous contrôlez chaque envoi.',
   feature: 'Fonction', included: 'Inclus', notIncluded: 'Non inclus',

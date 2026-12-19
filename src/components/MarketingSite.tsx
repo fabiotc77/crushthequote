@@ -613,9 +613,9 @@ export function MarketingSite() {
           <a href={routePath(route, 'fr-FR')} hrefLang="fr">Français</a>
         </nav>
       </footer>
-      <div className="mkt-sticky-cta">
+      {page !== 'pricing' ? <div className="mkt-sticky-cta">
         <a className="primary-button" href={pricingPath}>{copy.cta} <ArrowRight size={18} /></a>
-      </div>
+      </div> : null}
     </div>
   )
 }

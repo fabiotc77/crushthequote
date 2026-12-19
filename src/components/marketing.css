@@ -794,3 +794,11 @@
   .mkt-login { font-size: .85rem; }
   .mkt-menu-button { width: 40px; height: 40px; padding: 0; }
 }
+@media (max-width: 820px) {
+  .mkt-pricing-hero { padding-top: 20px; }
+  .mkt-pricing-hero h1 { font-size: 2rem; }
+  .mkt-pricing-hero .mkt-section-sub { font-size: .95rem; margin-top: 8px; }
+  .mkt-plans { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding: 18px 4px 10px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .mkt-plans::-webkit-scrollbar { display: none; }
+  .mkt-plans > * { flex: 0 0 86%; scroll-snap-align: center; }
+}
