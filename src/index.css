@@ -892,3 +892,11 @@ html, body { overflow-x: clip; }
 @media (max-width: 640px) { .role-picker { grid-template-columns: 1fr; } }
 .approval-notice { background: #fef9c3; border: 1px solid #fde68a; color: #713f12; border-radius: 12px; padding: 10px 12px; font-weight: 650; }
 .send-proposal-actions button:disabled { opacity: .45; filter: grayscale(.6); cursor: not-allowed; }
+
+.ctq-loading{min-height:100vh;display:grid;place-items:center;background:radial-gradient(600px 400px at 50% 40%,rgba(132,204,22,.18),transparent 70%),#0b1220}
+.ctq-loading-inner{display:flex;flex-direction:column;align-items:center;gap:28px;animation:ctq-float 2.4s ease-in-out infinite}
+.ctq-loading-inner .logo{transform:scale(1.6)}
+.ctq-loading-bar{width:180px;height:6px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.ctq-loading-bar span{display:block;height:100%;width:40%;border-radius:999px;background:#84cc16;animation:ctq-slide 1.2s ease-in-out infinite}
+@keyframes ctq-slide{0%{transform:translateX(-100%)}100%{transform:translateX(450%)}}
+@keyframes ctq-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}

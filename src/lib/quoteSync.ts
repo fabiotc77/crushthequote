@@ -63,7 +63,7 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
     const companyId = await ensureCompanyId(state)
     if (!companyId) return
 
-    const rows = state.quotes.filter((quote) => !quote.id.startsWith('quote-')).map((quote) => ({
+    const rows = state.quotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)).map((quote) => ({
       company_id: companyId,
       local_id: quote.id,
       number: quote.number,

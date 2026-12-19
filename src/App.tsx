@@ -224,7 +224,7 @@ export default function App() {
           const companySettings = await loadCompanySettings(state)
           if (companySettings) setState((current) => ({ ...current, settings: { ...current.settings, businessName: companySettings.businessName || current.settings.businessName, ownerName: companySettings.ownerName || current.settings.ownerName } }))
           const remoteQuotes = await loadQuotesFromSupabase(state)
-          if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !quote.id.startsWith('quote-')) }))
+          if (remoteQuotes) setState((current) => ({ ...current, quotes: remoteQuotes.filter((quote) => !['quote-kitchen','quote-panel','quote-bathroom','quote-deck','quote-office','quote-roof'].includes(quote.id)) }))
           setServerReady(true)
           const isTeamMember = rows.some((row) => row.role !== 'owner')
           if (rows.length > 0) {
@@ -394,6 +394,9 @@ export default function App() {
   if (supabase && !authUserId && /(^|\.)crushthequote\.com$/.test(window.location.hostname)) {
     window.location.replace('/login')
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
+  }
+  if (authUserId && !serverReady) {
+    return <main className="ctq-loading"><div className="ctq-loading-inner"><Logo /><div className="ctq-loading-bar"><span /></div></div></main>
   }
   if (!state.settings.onboardingCompleted || accountNeedsOnboarding) {
     const onboardingSettings = accountNeedsOnboarding
