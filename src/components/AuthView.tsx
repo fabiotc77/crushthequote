@@ -72,6 +72,7 @@ export function AuthView() {
   const [confirmationEmail, setConfirmationEmail] = useState('')
   const [resendSeconds, setResendSeconds] = useState(0)
   const [step, setStep] = useState(1)
+  const [agreed, setAgreed] = useState(false)
   const [photo] = useState(() => ['/signup/team.webp','/signup/plumber.webp','/signup/electrician.webp','/signup/hvac.webp'][Math.floor(Math.random()*4)])
 
   useEffect(() => {
@@ -319,8 +320,11 @@ export function AuthView() {
             </div>
           ) : null}
 
+          {mode === 'signup' && step === 1 ? (
+            <label className="auth-agree"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> {t('I agree to the Terms and Privacy Policy')}</label>
+          ) : null}
           {mode === 'signup' && step < 3 ? (
-            <button className="primary-button auth-submit" type="button" disabled={step === 1 ? (!email.trim() || password.length < 10) : false} onClick={() => setStep(step + 1)}>
+            <button className="primary-button auth-submit" type="button" disabled={step === 1 ? (!email.trim() || password.length < 10 || !agreed) : false} onClick={() => setStep(step + 1)}>
               {t('Continue')} <ArrowRight size={18} aria-hidden="true" />
             </button>
           ) : (

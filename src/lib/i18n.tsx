@@ -954,6 +954,7 @@ export const ptBR: Record<string, string> = {
   'Account options': 'Opções da conta',
   'Signed in.': 'Login feito.',
   'Create your account': 'Crie sua conta',
+  'I agree to the Terms and Privacy Policy': 'Concordo com os Termos e a Política de Privacidade',
   'Start your free 15-day trial': 'Comece seus 15 dias grátis',
   'Step {step} of 3': 'Passo {step} de 3',
   "You won't be charged until day 15. Cancel anytime.": 'Você não será cobrado até o dia 15. Cancele quando quiser.',

@@ -40,6 +40,7 @@ describe('AuthView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Don't have an account/i }))
     fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: 'owner@example.com' } })
     fireEvent.change(container.querySelectorAll('input[autocomplete="new-password"]')[0], { target: { value: 'long-password' } })
+    fireEvent.click(screen.getByLabelText(/I agree/i))
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }))
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }))
     fireEvent.change(screen.getByLabelText(/Confirm password/i), { target: { value: 'different-password' } })
