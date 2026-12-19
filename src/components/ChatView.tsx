@@ -12,7 +12,7 @@ type Message = {
   created_at: string
   read_at: string | null
 }
-type Member = { user_id: string; email: string; role: string; display_name: string | null }
+type Member = { user_id: string; email: string; role: string; display_name: string | null; photo_url?: string | null }
 
 export function ChatView({ companyId, userId, userName }: { companyId: string | null; userId: string | null; userName: string }) {
   const { t } = useI18n()
@@ -45,8 +45,8 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
 
   const conversations = useMemo(() => {
     const list = [
-      { id: 'all', name: t('Whole team'), role: '' },
-      ...members.map((member) => ({ id: member.user_id, name: member.display_name || member.email, role: member.role })),
+      { id: 'all', name: t('Whole team'), role: '', photo: null as string | null | undefined },
+      ...members.map((member) => ({ id: member.user_id, name: member.display_name || member.email, role: member.role, photo: member.photo_url })),
     ]
     return list
       .map((conversation) => {
@@ -115,7 +115,7 @@ export function ChatView({ companyId, userId, userName }: { companyId: string | 
               className={active === conversation.id ? 'chat-person active' : 'chat-person'}
               onClick={() => void openConversation(conversation.id)}
             >
-              <span className="chat-avatar">{conversation.id === 'all' ? <Users size={17} /> : conversation.name.slice(0, 2).toUpperCase()}</span>
+              <span className="chat-avatar">{conversation.photo ? <img src={conversation.photo} alt={conversation.name} /> : conversation.id === 'all' ? <Users size={17} /> : conversation.name.slice(0, 2).toUpperCase()}</span>
               <span className="chat-person-main">
                 <strong>{conversation.name}</strong>
                 <small>{conversation.last ? conversation.last.body : t('No messages yet.')}</small>

@@ -629,7 +629,7 @@ export default function App() {
         {view.name === 'profile' && (
           <ProfileView state={displayState} email={authEmail} onSave={(profile) => {
             setState((current) => ({ ...current, profile }))
-            if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone }).then(({ error }) => { if (error) setToast(error.message) })
+            if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone, photo_url: profile.photo || null }).then(({ error }) => { if (error) setToast(error.message) })
             if (authUserId) window.localStorage.setItem('ctq-profile-done-' + authUserId, '1')
             window.localStorage.setItem('ctq-profile-name', profile.name)
             setView({ name: 'today' })
