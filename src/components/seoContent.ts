@@ -11,7 +11,7 @@ import type { GuideTopic, LegalKind } from '../lib/siteRouting.ts'
 
 export interface SeoMeta { title: string; description: string; ogLocale: string }
 
-export const OG_IMAGE = 'https://crushthequote.com/og-image.png'
+export const OG_IMAGE = 'https://crushthequote.com/og-image.svg'
 
 export const homeSeo: Record<SiteLocale, SeoMeta> = {
   'en-US': { title: 'Contractor Quote & Estimate Software | CrushTheQuote', description: 'CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. 15-day free trial, then from US$9.99/month.', ogLocale: 'en_US' },
