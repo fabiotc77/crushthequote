@@ -48,6 +48,10 @@ import { createProposalLink } from '../lib/proposalLinks'
 import { coachPlan } from '../lib/coach'
 import { ProposalPhotoGallery } from './ProposalPhotos'
 import { paymentPlanForQuote } from '../lib/paymentOptions'
+import {
+  canApproveQuote, canCreateQuotes, canDeleteQuote, canEditQuote, canSeeCosts,
+  canSendQuote, isOwnQuote, needsInternalApproval, type Access,
+} from '../lib/permissions'
 
 type UpdateQuote = (
   quote: Quote,
@@ -111,6 +115,7 @@ export function QuoteDetail({
   quote,
   settings,
   money,
+  access,
   onBack,
   onEdit,
   onProposal,
@@ -123,6 +128,7 @@ export function QuoteDetail({
   quote: Quote
   settings: CompanySettings
   money: MoneyFormatter
+  access: Access
   onBack: () => void
   onEdit: () => void
   onProposal: () => void
@@ -144,6 +150,27 @@ export function QuoteDetail({
   const coach = coachPlan(effectiveQuote, settings, money, t)
   const [lostReason, setLostReason] = useState<LostReason>(quote.lostReason ?? 'price')
   const playbook = recoveryPlaybooks[quote.lostReason ?? lostReason]
+  const seeCosts = canSeeCosts(access)
+  const mayEdit = canEditQuote(access, quote)
+  const mayDelete = canDeleteQuote(access, quote)
+  const maySend = canSendQuote(access, quote)
+  const mayApprove = canApproveQuote(access, quote)
+  const mustAskApproval = needsInternalApproval(access)
+  const requestApproval = () => onUpdate({
+    ...quote,
+    internalApproval: {
+      status: 'pending', requestedBy: access.userName,
+      requestedById: access.userId ?? undefined, requestedAt: new Date().toISOString(),
+    },
+  })
+  const decideApproval = (status: 'approved' | 'changes_requested') => onUpdate({
+    ...quote,
+    internalApproval: {
+      ...quote.internalApproval!, status,
+      decidedBy: access.userName, decidedById: access.userId ?? undefined,
+      decidedAt: new Date().toISOString(),
+    },
+  })
 
   useEffect(() => {
     setMessage(followUpMessage(effectiveQuote, settings, money, t))
@@ -152,6 +179,7 @@ export function QuoteDetail({
   }, [locale])
 
   const setStatus = (status: QuoteStatus) => {
+    if (status === 'sent' ? !maySend : !mayEdit) return
     const now = new Date().toISOString()
     const labels: Record<QuoteStatus, string> = {
       draft: t('Moved back to draft'),
@@ -197,6 +225,7 @@ export function QuoteDetail({
   }
 
   const addProposalLink = async () => {
+    if (!maySend) return
     const link = await createProposalLink(
       { version: 1, settings, quotes: [effectiveQuote] },
       effectiveQuote,
@@ -233,11 +262,11 @@ export function QuoteDetail({
 
       <div className="detail-actions">
         <button className="primary-button" onClick={onProposal}><Eye size={17} /> {t('Client proposal')}</button>
-        <button className="secondary-button" onClick={onEdit}>{t('Edit quote')}</button>
-        <button className="secondary-button" onClick={onDuplicate}><Copy size={16} /> {t('Duplicate')}</button>
-        {onSaveTemplate ? <button className="secondary-button" onClick={onSaveTemplate}>{t('Save as template')}</button> : null}
-        {onChangeOrder && quote.status === 'approved' ? <button className="secondary-button" onClick={onChangeOrder}>{t('Create change order')}</button> : null}
-        {quote.clientEmail ? (
+        {mayEdit ? <button className="secondary-button" onClick={onEdit}>{t('Edit quote')}</button> : null}
+        {canCreateQuotes(access) ? <button className="secondary-button" onClick={onDuplicate}><Copy size={16} /> {t('Duplicate')}</button> : null}
+        {onSaveTemplate && seeCosts ? <button className="secondary-button" onClick={onSaveTemplate}>{t('Save as template')}</button> : null}
+        {onChangeOrder && quote.status === 'approved' && canCreateQuotes(access) ? <button className="secondary-button" onClick={onChangeOrder}>{t('Create change order')}</button> : null}
+        {quote.clientEmail && maySend ? (
           <a className="secondary-button" href={`mailto:${quote.clientEmail}?subject=${encodeURIComponent(t('Your proposal from {business}', { business: settings.businessName }))}&body=${encodeURIComponent(message)}`}>
             <Mail size={16} /> {t('Email')}
           </a>
@@ -250,29 +279,35 @@ export function QuoteDetail({
       </div>
 
 
-      {quote.status !== 'approved' && quote.status !== 'lost' ? (
+      {quote.status !== 'approved' && quote.status !== 'lost' && (quote.internalApproval || mustAskApproval) ? (
         <section className="panel">
           <h2>{t('Internal approval')}</h2>
           {!quote.internalApproval ? (
             <>
               <p>{t('Team members without approval permission send the quote here first. A manager, administrator or the owner approves before it goes to the client.')}</p>
-              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } })}>
-                {t('Send for approval')}
-              </button>
+              {mayEdit ? (
+                <button type="button" className="secondary-button" onClick={requestApproval}>
+                  {t('Send for approval')}
+                </button>
+              ) : null}
             </>
           ) : quote.internalApproval.status === 'pending' ? (
             <>
               <p><strong>{t('Waiting for internal approval')}</strong> · {t('Requested by')} {quote.internalApproval.requestedBy}</p>
-              {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p> : (
+              {mayApprove ? (
               <div className="inline-actions">
-                <button type="button" className="primary-button" onClick={() => onUpdate({ ...quote, internalApproval: { ...quote.internalApproval!, status: 'approved', decidedBy: settings.ownerName, decidedAt: new Date().toISOString() } })}>
+                <button type="button" className="primary-button" onClick={() => decideApproval('approved')}>
                   {t('Approve and release sending')}
                 </button>
-                <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { ...quote.internalApproval!, status: 'changes_requested', decidedBy: settings.ownerName, decidedAt: new Date().toISOString() } })}>
+                <button type="button" className="secondary-button" onClick={() => decideApproval('changes_requested')}>
                   {t('Request changes')}
                 </button>
-                <button type="button" className="secondary-button" onClick={onEdit}>{t('Edit and approve')}</button>
+                {mayEdit ? <button type="button" className="secondary-button" onClick={onEdit}>{t('Edit and approve')}</button> : null}
               </div>
+              ) : isOwnQuote(access, quote) && access.permissions.approveQuotes ? (
+                <p className="approval-notice">{t('You cannot approve your own quote. A manager, administrator or the owner must approve it.')}</p>
+              ) : (
+                <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p>
               )}
             </>
           ) : quote.internalApproval.status === 'approved' ? (
@@ -280,9 +315,11 @@ export function QuoteDetail({
           ) : (
             <>
               <p>{t('Changes requested by')} {quote.internalApproval.decidedBy}. {t('Adjust the quote and send for approval again.')}</p>
-              <button type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } })}>
-                {t('Send for approval again')}
-              </button>
+              {mayEdit ? (
+                <button type="button" className="secondary-button" onClick={requestApproval}>
+                  {t('Send for approval again')}
+                </button>
+              ) : null}
             </>
           )}
         </section>
@@ -294,15 +331,15 @@ export function QuoteDetail({
           {!quote.invoice ? (
             <>
               <p>{t('Turn this approved proposal into an invoice with a due date. Record cash, check or Zelle payments here.')}</p>
-              <button type="button" className="primary-button" onClick={() => {
+              {mayEdit ? <button type="button" className="primary-button" onClick={() => {
                 const due = new Date(); due.setDate(due.getDate() + 14)
                 onUpdate({ ...quote, invoice: { number: quote.number.replace('CTQ', 'INV'), total: totals.total, dueDate: due.toISOString(), status: 'open', createdAt: new Date().toISOString() } })
-              }}>{t('Create invoice')}</button>
+              }}>{t('Create invoice')}</button> : null}
             </>
           ) : (
             <>
               <p><strong>{quote.invoice.number}</strong> · {money(quote.invoice.total)} · {t('Due')} {new Date(quote.invoice.dueDate).toLocaleDateString(locale)} · {quote.invoice.status === 'paid' ? t('Paid') : t('Open')}</p>
-              {quote.invoice.status === 'open' ? (
+              {quote.invoice.status === 'open' && mayEdit ? (
                 <div className="inline-actions">
                   {(['cash', 'check', 'zelle', 'other'] as const).map((method) => (
                     <button key={method} type="button" className="secondary-button" onClick={() => onUpdate({ ...quote, invoice: { ...quote.invoice!, status: 'paid', paidAt: new Date().toISOString(), paymentMethod: method } })}>
@@ -327,7 +364,7 @@ export function QuoteDetail({
             const checked = (quote.visitChecklist ?? []).includes(item)
             return (
               <label key={item} className={checked ? 'checked' : ''}>
-                <input type="checkbox" checked={checked} onChange={() => {
+                <input type="checkbox" checked={checked} disabled={!mayEdit} onChange={() => {
                   const next = checked ? (quote.visitChecklist ?? []).filter((value) => value !== item) : [...(quote.visitChecklist ?? []), item]
                   onUpdate({ ...quote, visitChecklist: next }, 'Visit checklist updated', 'note')
                 }} />
@@ -339,6 +376,7 @@ export function QuoteDetail({
         <p className="checklist-progress">{t('{done} of {total} done', { done: (quote.visitChecklist ?? []).length, total: 8 })}</p>
       </section>
 
+      {maySend ? (
       <section className="panel coach-panel">
         <div className="section-title">
           <BrainCircuit size={22} />
@@ -376,6 +414,7 @@ export function QuoteDetail({
           ))}
         </div>
       </section>
+      ) : null}
 
       <section className="panel packages-panel">
         <div className="section-title">
@@ -399,6 +438,7 @@ export function QuoteDetail({
             </article>
           ))}
         </div>
+        {maySend ? (
         <button
           className="secondary-button"
           onClick={async () => {
@@ -415,6 +455,7 @@ export function QuoteDetail({
         >
           <Copy size={16} /> {copiedPackage ? t('Copied') : t('Copy package message')}
         </button>
+        ) : null}
 
         <div className="objection-box">
           <h3>{t('What is blocking the client?')}</h3>
@@ -465,24 +506,24 @@ export function QuoteDetail({
                 <span>{t('Day {day}', { day })}</span>
                 <strong>{formatDate(date.toISOString(), settings.locale)}</strong>
                 <p>{text}</p>
-                <button className="secondary-button" onClick={() => copyText(text)}><Copy size={15} /> {t('Copy message')}</button>
+                {maySend ? <button className="secondary-button" onClick={() => copyText(text)}><Copy size={15} /> {t('Copy message')}</button> : null}
               </article>
             )
           })}
         </div>
-        {quote.status === 'approved' ? (
+        {quote.status === 'approved' && seeCosts ? (
           <div className="profit-box">
             <h3>{t('Estimated vs actual profit')}</h3>
             <Field label={`${t('Actual job cost')} (${quote.currency ?? settings.currency})`}>
-              <input inputMode="decimal" value={quote.actualCost ?? ''} placeholder={String(Math.round(totals.totalCost))} onChange={(e) => onUpdate({ ...quote, actualCost: Number(e.target.value.replace(',', '.')) || undefined })} />
+              <input inputMode="decimal" disabled={!mayEdit} value={quote.actualCost ?? ''} placeholder={String(Math.round(totals.totalCost))} onChange={(e) => onUpdate({ ...quote, actualCost: Number(e.target.value.replace(',', '.')) || undefined })} />
             </Field>
             <p>
               {t('Estimated profit')}: <strong>{money(totals.grossProfit)}</strong>
               {quote.actualCost ? <> · {t('Actual profit')}: <strong>{money(totals.priceBeforeTax - quote.actualCost)}</strong></> : null}
             </p>
-            <button className="secondary-button" onClick={() => copyText(t('Hi {name}, thank you for trusting {business}. Would you leave a quick review and tell one neighbor who needs similar work? It helps a local business more than you know. — {owner}', { name: quote.clientName.split(' ')[0], business: settings.businessName, owner: settings.ownerName }))}>
+            {maySend ? <button className="secondary-button" onClick={() => copyText(t('Hi {name}, thank you for trusting {business}. Would you leave a quick review and tell one neighbor who needs similar work? It helps a local business more than you know. — {owner}', { name: quote.clientName.split(' ')[0], business: settings.businessName, owner: settings.ownerName }))}>
               <Copy size={15} /> {t('Copy review + referral request')}
-            </button>
+            </button> : null}
           </div>
         ) : null}
       </section>
@@ -500,19 +541,23 @@ export function QuoteDetail({
             {quote.status !== 'approved' && quote.status !== 'lost' ? (
               <>
                 <div className="status-actions">
-                  {quote.status === 'draft' ? (
+                  {quote.status === 'draft' && maySend ? (
                     <button className="primary-button" onClick={() => setStatus('sent')}><Send size={16} /> {t('Mark sent')}</button>
                   ) : null}
-                  {quote.status === 'sent' ? (
+                  {quote.status === 'draft' && mustAskApproval && !maySend ? (
+                    <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p>
+                  ) : null}
+                  {quote.status === 'sent' && mayEdit ? (
                     <button className="secondary-button" onClick={() => setStatus('viewed')}><Eye size={16} /> {t('Mark viewed')}</button>
                   ) : null}
-                  <button className="secondary-button" onClick={() => setStatus('follow_up')}><CalendarClock size={16} /> {t('Follow-up')}</button>
-                  <button className="success-button" onClick={() => setStatus('approved')}><BadgeCheck size={16} /> {t('Approved')}</button>
+                  {mayEdit ? <button className="secondary-button" onClick={() => setStatus('follow_up')}><CalendarClock size={16} /> {t('Follow-up')}</button> : null}
+                  {mayEdit ? <button className="success-button" onClick={() => setStatus('approved')}><BadgeCheck size={16} /> {t('Approved')}</button> : null}
                 </div>
                 <div className="form-grid two detail-form">
                   <Field label={t('Follow-up date')}>
                     <input
                       type="date"
+                      disabled={!mayEdit}
                       value={quote.followUpAt?.slice(0, 10) ?? ''}
                       onChange={(event) =>
                         onUpdate({
@@ -525,16 +570,18 @@ export function QuoteDetail({
                     />
                   </Field>
                   <Field label={t('If lost, why?')}>
-                    <select value={lostReason} onChange={(event) => setLostReason(event.target.value as LostReason)}>
+                    <select value={lostReason} disabled={!mayEdit} onChange={(event) => setLostReason(event.target.value as LostReason)}>
                       {Object.entries(lostReasonLabels).map(([value, label]) => (
                         <option key={value} value={value}>{t(label)}</option>
                       ))}
                     </select>
                   </Field>
                 </div>
+                {mayEdit ? (
                 <button className="text-button danger-text" onClick={() => setStatus('lost')}>
                   {t('Mark as lost')}
                 </button>
+                ) : null}
               </>
             ) : null}
 
@@ -546,10 +593,12 @@ export function QuoteDetail({
                 </ul>
                 <blockquote>{t(playbook.message)}</blockquote>
                 <div className="inline-actions">
+                  {maySend ? (
                   <button className="primary-button" onClick={() => copyMessage(t(playbook.message))}>
                     {copied ? <Check size={16} /> : <ClipboardCopy size={16} />} {copied ? t('Copied') : t('Copy recovery message')}
                   </button>
-                  <button className="secondary-button" onClick={() => setStatus('follow_up')}>{t('Reopen as follow-up')}</button>
+                  ) : null}
+                  {mayEdit ? <button className="secondary-button" onClick={() => setStatus('follow_up')}>{t('Reopen as follow-up')}</button> : null}
                 </div>
               </div>
             ) : null}
@@ -573,30 +622,35 @@ export function QuoteDetail({
               </div>
               <button className="text-button" onClick={() => setMessage(followUpMessage(effectiveQuote, settings, money, t))}>{t('Regenerate')}</button>
             </div>
-            <textarea className="message-box" rows={5} value={message} onChange={(event) => setMessage(event.target.value)} />
+            <textarea className="message-box" rows={5} value={message} readOnly={!maySend} onChange={(event) => setMessage(event.target.value)} />
             <div className={`inline-actions send-actions country-${settings.country}`}>
-              {quote.clientPhone ? (
+              {!maySend ? <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p> : null}
+              {quote.clientPhone && maySend ? (
                 <a className="primary-button whatsapp-button channel-whatsapp" href={`https://wa.me/${internationalPhone(quote.clientPhone, settings.country)}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
                   <Send size={16} /> {t('Send by WhatsApp')}
                 </a>
               ) : null}
-              {quote.clientPhone ? (
+              {quote.clientPhone && maySend ? (
                 <a className="secondary-button sms-send-button channel-sms" href={`sms:${quote.clientPhone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(message)}`}>
                   {t('Send by SMS')}
                 </a>
               ) : null}
+              {maySend ? (
               <button className="secondary-button" onClick={() => void addProposalLink()}>
                 <Send size={16} /> {t('Add proposal link')}
               </button>
+              ) : null}
+              {maySend ? (
               <button className="secondary-button" onClick={() => copyMessage(message)}>
                 {copied ? <Check size={16} /> : <ClipboardCopy size={16} />} {copied ? t('Copied') : t('Copy message')}
               </button>
+              ) : null}
               {linkNote ? <span className="fine-print" role="status">{linkNote}</span> : null}
               <span className="fine-print">{quote.clientPhone || quote.clientEmail ? t('Opens the app with the client and message ready. You only press send.') : t('Add the client phone or email to send directly.')}</span>
             </div>
           </section>
 
-          <SendProposalButtons quote={effectiveQuote} settings={settings} money={money} onRequestApproval={() => onUpdate({ ...quote, internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } })} />
+          <SendProposalButtons quote={effectiveQuote} settings={settings} money={money} access={access} onRequestApproval={mayEdit ? requestApproval : undefined} />
 
           <section className="panel">
             <h2>{t('Scope')}</h2>
@@ -611,7 +665,7 @@ export function QuoteDetail({
                 <ul>{(quote.exclusions || '—').split('\n').filter(Boolean).map((item) => <li key={item}><X size={15} /> {item}</li>)}</ul>
               </div>
             </div>
-            {quote.notes ? (
+            {quote.notes && seeCosts ? (
               <div className="private-note">
                 <strong>{t('Private note')}</strong>
                 <p>{quote.notes}</p>
@@ -622,10 +676,12 @@ export function QuoteDetail({
 
         <aside className="detail-side">
           <section className="summary-card static-card">
-            <p className="eyebrow">{t('Your economics')}</p>
+            <p className="eyebrow">{seeCosts ? t('Your economics') : t('Client total')}</p>
             <span className="summary-total">{money(totals.total)}</span>
             <small>{t('Client total')}</small>
             <dl>
+              {seeCosts ? (
+                <>
               <div><dt>{t('Materials')}</dt><dd>{money(totals.materialsCost)}</dd></div>
               <div><dt>{t('Labor')}</dt><dd>{money(totals.laborCost)}</dd></div>
               <div><dt>{t('Other costs')}</dt><dd>{money(totals.otherCost)}</dd></div>
@@ -633,6 +689,8 @@ export function QuoteDetail({
               <div><dt>{t('Total cost')}</dt><dd>{money(totals.totalCost)}</dd></div>
               <div className="profit-row"><dt>{t('Gross profit')}</dt><dd>{money(totals.grossProfit)}</dd></div>
               <div><dt>{t('Margin')}</dt><dd>{totals.effectiveMarginPercent}%</dd></div>
+                </>
+              ) : null}
               <div><dt>{t('Deposit')}</dt><dd>{money(totals.depositDue)}</dd></div>
               <div><dt>{t('Balance')}</dt><dd>{money(totals.balanceDue)}</dd></div>
             </dl>
@@ -651,6 +709,7 @@ export function QuoteDetail({
                 </li>
               ))}
             </ol>
+            {mayDelete ? (
             <button
               className="text-button danger-text"
               onClick={() => {
@@ -659,6 +718,7 @@ export function QuoteDetail({
             >
               <Trash2 size={15} /> {t('Delete quote')}
             </button>
+            ) : null}
           </section>
         </aside>
       </div>
@@ -670,12 +730,14 @@ export function CustomerProposal({
   quote,
   settings,
   money,
+  access,
   onBack,
   onUpdate,
 }: {
   quote: Quote
   settings: CompanySettings
   money: MoneyFormatter
+  access: Access
   onBack: () => void
   onUpdate: UpdateQuote
 }) {
@@ -687,9 +749,12 @@ export function CustomerProposal({
   const firstName = quote.clientName.split(' ')[0] || 'there'
   const [signatureName, setSignatureName] = useState(quote.signatureName ?? '')
   const packageFactor = quote.selectedPackage === 'essential' ? 0.9 : quote.selectedPackage === 'premium' ? 1.18 : 1
+  const mayEdit = canEditQuote(access, quote)
+  const maySend = canSendQuote(access, quote)
   const packageTotal = totals.grandTotalWithSelectedOptions * packageFactor
 
   const toggleOptional = (id: string) => {
+    if (!mayEdit) return
     const selected = quote.selectedOptionalIds.includes(id)
       ? quote.selectedOptionalIds.filter((itemId) => itemId !== id)
       : [...quote.selectedOptionalIds, id]
@@ -697,6 +762,7 @@ export function CustomerProposal({
   }
 
   const decide = (status: QuoteStatus) => {
+    if (!mayEdit) return
     if (status === 'approved') {
       onUpdate(
         { ...quote, status, signatureName: signatureName.trim() || quote.clientName, signedAt: new Date().toISOString(), viewedAt: quote.viewedAt ?? new Date().toISOString() },
@@ -719,7 +785,7 @@ export function CustomerProposal({
       <div className="proposal-toolbar no-print">
         <button className="back-button" onClick={onBack}><ArrowLeft size={17} /> {t('Back to quote')}</button>
         <span className="preview-label"><Eye size={16} /> {t('Client preview')}</span>
-        <button className="secondary-button" onClick={() => window.print()}><Printer size={16} /> {t('Print / PDF')}</button>
+        {maySend ? <button className="secondary-button" onClick={() => window.print()}><Printer size={16} /> {t('Print / PDF')}</button> : null}
       </div>
 
       <article className="proposal-sheet">
@@ -785,7 +851,7 @@ export function CustomerProposal({
               { value: 'recommended' as const, name: t('Recommended'), factor: 1, note: t('Full scope in this proposal') },
               { value: 'premium' as const, name: t('Premium'), factor: 1.18, note: t('Full scope plus priority scheduling and upgrades') },
             ].map((pack) => (
-              <button key={pack.value} className={`package-card package-choice ${(quote.selectedPackage ?? 'recommended') === pack.value ? 'featured selected' : ''}`} onClick={() => onUpdate({ ...quote, selectedPackage: pack.value })}>
+              <button key={pack.value} disabled={!mayEdit} className={`package-card package-choice ${(quote.selectedPackage ?? 'recommended') === pack.value ? 'featured selected' : ''}`} onClick={() => { if (mayEdit) onUpdate({ ...quote, selectedPackage: pack.value }) }}>
                 <span>{pack.name}</span>
                 <strong>{money(totals.grandTotalWithSelectedOptions * pack.factor)}</strong>
                 <p>{pack.note}</p>
@@ -834,6 +900,7 @@ export function CustomerProposal({
                 <label className="optional-option" key={item.id}>
                   <input
                     type="checkbox"
+                    disabled={!mayEdit}
                     checked={quote.selectedOptionalIds.includes(item.id)}
                     onChange={() => toggleOptional(item.id)}
                   />
@@ -903,8 +970,9 @@ export function CustomerProposal({
               <h2>{t('Ready to move forward?')}</h2>
               <p>{t('Approve now to reserve the next available start window.')}</p>
               <Field label={t('Type your full name to sign')} hint={t('Simple electronic signature with date and time')}>
-                <input value={signatureName} onChange={(e) => setSignatureName(e.target.value)} placeholder={quote.clientName} />
+                <input value={signatureName} disabled={!mayEdit} onChange={(e) => setSignatureName(e.target.value)} placeholder={quote.clientName} />
               </Field>
+              {mayEdit ? (
               <div className="decision-actions">
                 <button className="primary-button large" onClick={() => decide('approved')}>
                   <BadgeCheck size={19} /> {t('Approve proposal')}
@@ -912,6 +980,7 @@ export function CustomerProposal({
                 <button className="secondary-button" onClick={() => decide('follow_up')}>{t('Request changes')}</button>
                 <button className="text-button" onClick={() => decide('lost')}>{t('Decline')}</button>
               </div>
+              ) : null}
             </>
           )}
         </section>
@@ -927,6 +996,14 @@ export function CustomerProposal({
           quote={effectiveQuote}
           settings={settings}
           money={money}
+          access={access}
+          onRequestApproval={mayEdit ? () => onUpdate({
+            ...quote,
+            internalApproval: {
+              status: 'pending', requestedBy: access.userName,
+              requestedById: access.userId ?? undefined, requestedAt: new Date().toISOString(),
+            },
+          }) : undefined}
           onSent={() => {
             if (quote.status === 'approved' || quote.status === 'lost') return
             onUpdate(

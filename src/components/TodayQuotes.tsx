@@ -22,6 +22,9 @@ import { calculateQuoteTotals, formatDate } from '../lib/pricing'
 import { useI18n } from '../lib/i18n'
 import type { AppState, Quote, QuoteStatus, QuoteTemplate } from '../types'
 import {
+  canApproveQuote, canCreateQuotes, canDeleteQuote, canEditQuote, isOwnQuote, type Access,
+} from '../lib/permissions'
+import {
   dueLabel,
   initials,
   isOpen,
@@ -93,6 +96,7 @@ function QuoteRow({
 export function TodayView({
   state,
   money,
+  access,
   onNew: _onNew,
   onOpen,
   onQuotes,
@@ -101,6 +105,7 @@ export function TodayView({
 }: {
   state: AppState
   money: MoneyFormatter
+  access: Access
   onNew?: () => void
   onOpen: (id: string) => void
   onQuotes: () => void
@@ -164,10 +169,10 @@ export function TodayView({
         )}
       </section>
 
-      {state.quotes.some((quote) => quote.internalApproval?.status === 'pending') ? (
+      {state.quotes.some((quote) => quote.internalApproval?.status === 'pending' && (canApproveQuote(access, quote) || isOwnQuote(access, quote))) ? (
         <section className="panel">
           <h2>{t('Pending approvals')}</h2>
-          {state.quotes.filter((quote) => quote.internalApproval?.status === 'pending').map((quote) => (
+          {state.quotes.filter((quote) => quote.internalApproval?.status === 'pending' && (canApproveQuote(access, quote) || isOwnQuote(access, quote))).map((quote) => (
             <button key={quote.id} type="button" className="team-owner-row" style={{ width: '100%', background: 'none', border: 0, borderBottom: '1px solid var(--border)', cursor: 'pointer', font: 'inherit', textAlign: 'left' }} onClick={() => onOpen(quote.id)}>
               <span><strong>{quote.number} · {quote.projectTitle}</strong><small>{t('Requested by')} {quote.internalApproval?.requestedBy}</small></span>
             </button>
@@ -250,6 +255,7 @@ const filters: Array<{ value: 'all' | 'open' | 'archived' | QuoteStatus; label: 
 export function QuotesView({
   state,
   money,
+  access,
   onNew,
   onOpen,
   onDelete,
@@ -261,6 +267,7 @@ export function QuotesView({
 }: {
   state: AppState
   money: MoneyFormatter
+  access: Access
   onNew: () => void
   onOpen: (id: string) => void
   onDelete: (quote: Quote) => void
@@ -276,6 +283,7 @@ export function QuotesView({
   const [pendingDelete, setPendingDelete] = useState<Quote | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [pendingBulkDelete, setPendingBulkDelete] = useState(false)
+  const mayCreate = canCreateQuotes(access)
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase()
     return state.quotes
@@ -301,12 +309,12 @@ export function QuotesView({
           <h1>{t('Quotes')}</h1>
           <p>{t('Every opportunity, from first draft to yes.')}</p>
         </div>
-        <button className="primary-button" onClick={onNew}><Plus size={18} /> {t('New quote')}</button>
+        {mayCreate ? <button className="primary-button" onClick={onNew}><Plus size={18} /> {t('New quote')}</button> : null}
       </div>
 
       <section className="panel">
-              {state.quoteTemplates?.length ? <div className="quote-templates"><strong>{t('My proposal templates')}</strong><div>{state.quoteTemplates.map((template) => <button key={template.id} className="filter-chip" onClick={() => onUseTemplate?.(template.id)}>{t('Use template')}: {template.name}</button>)}</div></div> : null}
-              {readyTemplates?.length ? <div className="quote-templates"><strong>{t('Ready-made templates')}</strong>{readyTemplatesLocked ? <span> · {t('Included in Pro and Business')}</span> : null}<div>{readyTemplates.map((template) => <button key={template.id} className="filter-chip" onClick={() => onUseReadyTemplate?.(template)}>{template.name}</button>)}</div></div> : null}
+              {mayCreate && state.quoteTemplates?.length ? <div className="quote-templates"><strong>{t('My proposal templates')}</strong><div>{state.quoteTemplates.map((template) => <button key={template.id} className="filter-chip" onClick={() => onUseTemplate?.(template.id)}>{t('Use template')}: {template.name}</button>)}</div></div> : null}
+              {mayCreate && readyTemplates?.length ? <div className="quote-templates"><strong>{t('Ready-made templates')}</strong>{readyTemplatesLocked ? <span> · {t('Included in Pro and Business')}</span> : null}<div>{readyTemplates.map((template) => <button key={template.id} className="filter-chip" onClick={() => onUseReadyTemplate?.(template)}>{template.name}</button>)}</div></div> : null}
 <div className="toolbar">
           <label className="search-box">
             <Search size={18} />
@@ -328,20 +336,20 @@ export function QuotesView({
             ))}
           </div>
         </div>
-        {filtered.length ? (
+        {filtered.some((quote) => canEditQuote(access, quote) || canDeleteQuote(access, quote)) ? (
           <div className="bulk-bar">
             <label>
               <input
                 type="checkbox"
-                checked={filtered.length > 0 && filtered.every((quote) => selectedIds.includes(quote.id))}
-                onChange={(event) => setSelectedIds(event.target.checked ? filtered.map((quote) => quote.id) : [])}
+                checked={filtered.filter((quote) => canEditQuote(access, quote) || canDeleteQuote(access, quote)).every((quote) => selectedIds.includes(quote.id))}
+                onChange={(event) => setSelectedIds(event.target.checked ? filtered.filter((quote) => canEditQuote(access, quote) || canDeleteQuote(access, quote)).map((quote) => quote.id) : [])}
               /> {t('Select all')}
             </label>
             <span>{t('{count} selected', { count: selectedIds.length })}</span>
-            <button className="secondary-button" disabled={!selectedIds.length} onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id)).forEach(onArchive); setSelectedIds([]) }}>
+            <button className="secondary-button" disabled={!selectedIds.some((id) => { const quote = filtered.find((item) => item.id === id); return quote && canEditQuote(access, quote) })} onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id) && canEditQuote(access, quote)).forEach(onArchive); setSelectedIds([]) }}>
               {filter === 'archived' ? <ArchiveRestore size={16} /> : <Archive size={16} />} {filter === 'archived' ? t('Restore selected') : t('Archive selected')}
             </button>
-            <button className="danger-button" disabled={!selectedIds.length} onClick={() => setPendingBulkDelete(true)}>
+            <button className="danger-button" disabled={!selectedIds.some((id) => { const quote = filtered.find((item) => item.id === id); return quote && canDeleteQuote(access, quote) })} onClick={() => setPendingBulkDelete(true)}>
               <Trash2 size={16} /> {t('Delete selected')}
             </button>
           </div>
@@ -355,10 +363,12 @@ export function QuotesView({
                 money={money}
                 locale={state.settings.locale}
                 onOpen={onOpen}
-                onDelete={setPendingDelete}
-                onArchive={onArchive}
+                onDelete={canDeleteQuote(access, quote) ? setPendingDelete : undefined}
+                onArchive={canEditQuote(access, quote) ? onArchive : undefined}
                 selected={selectedIds.includes(quote.id)}
-                onToggleSelect={(item) => setSelectedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])}
+                onToggleSelect={canEditQuote(access, quote) || canDeleteQuote(access, quote)
+                  ? (item) => setSelectedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])
+                  : undefined}
               />
             ))}
           </div>
@@ -367,7 +377,7 @@ export function QuotesView({
             <Search size={32} />
             <strong>{t('No quotes match.')}</strong>
             <p>{t('Try another filter or create the next opportunity.')}</p>
-            <button className="primary-button" onClick={onNew}><Plus size={17} /> {t('New quote')}</button>
+            {mayCreate ? <button className="primary-button" onClick={onNew}><Plus size={17} /> {t('New quote')}</button> : null}
           </div>
         )}
       </section>
@@ -380,7 +390,7 @@ export function QuotesView({
             <p>{t('This cannot be undone. If you may need it later, archive it instead.')}</p>
             <div className="confirm-actions">
               <button className="secondary-button" onClick={() => setPendingDelete(null)}>{t('Cancel')}</button>
-              <button className="secondary-button" onClick={() => { onArchive(pendingDelete); setPendingDelete(null) }}>{t('Archive instead')}</button>
+              {canEditQuote(access, pendingDelete) ? <button className="secondary-button" onClick={() => { onArchive(pendingDelete); setPendingDelete(null) }}>{t('Archive instead')}</button> : null}
               <button className="danger-button" onClick={() => { onDelete(pendingDelete); setPendingDelete(null) }}>{t('Yes, delete')}</button>
             </div>
           </div>
@@ -395,8 +405,8 @@ export function QuotesView({
             <p>{t('This cannot be undone. If you may need them later, archive them instead.')}</p>
             <div className="confirm-actions">
               <button className="secondary-button" onClick={() => setPendingBulkDelete(false)}>{t('Cancel')}</button>
-              <button className="secondary-button" onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id) && !quote.archived).forEach(onArchive); setSelectedIds([]); setPendingBulkDelete(false) }}>{t('Archive instead')}</button>
-              <button className="danger-button" onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id)).forEach(onDelete); setSelectedIds([]); setPendingBulkDelete(false) }}>{t('Yes, delete')}</button>
+              <button className="secondary-button" onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id) && !quote.archived && canEditQuote(access, quote)).forEach(onArchive); setSelectedIds([]); setPendingBulkDelete(false) }}>{t('Archive instead')}</button>
+              <button className="danger-button" onClick={() => { filtered.filter((quote) => selectedIds.includes(quote.id) && canDeleteQuote(access, quote)).forEach(onDelete); setSelectedIds([]); setPendingBulkDelete(false) }}>{t('Yes, delete')}</button>
             </div>
           </div>
         </div>

@@ -24,6 +24,26 @@ function corsHeaders(req: Request): Record<string, string> {
   }
 }
 
+
+async function companyOnBusiness(admin: any, companyId: string): Promise<boolean> {
+  let company: any = null
+  const withTrial = await admin.from('companies')
+    .select('plan, created_at, trial_ends_at').eq('id', companyId).maybeSingle()
+  if (!withTrial.error) company = withTrial.data
+  else {
+    const fallback = await admin.from('companies')
+      .select('plan, created_at').eq('id', companyId).maybeSingle()
+    company = fallback.data
+  }
+  if (!company) return false
+  if (company.plan === 'business') return true
+  // 15-day trial unlocks Business.
+  if (company.trial_ends_at) return new Date(company.trial_ends_at).getTime() > Date.now()
+  return company.created_at
+    ? Date.now() - new Date(company.created_at).getTime() < 15 * 86400000
+    : false
+}
+
 Deno.serve(async (req) => {
   const cors = corsHeaders(req)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -49,12 +69,35 @@ Deno.serve(async (req) => {
 
   const { data: memberships } = await userClient
     .from('company_members')
-    .select('company_id')
+    .select('company_id, role, permissions')
     .eq('user_id', userData.user.id)
-  const companyIds = (memberships ?? []).map((row) => row.company_id)
-  if (companyIds.length === 0) return Response.json({ error: 'no company' }, { status: 400, headers: cors })
-
+  if (!memberships || memberships.length === 0) {
+    return Response.json({ error: 'no company' }, { status: 400, headers: cors })
+  }
   const admin = createClient(supabaseUrl, serviceKey)
+  // Webhooks are Business-only. Sending a test event additionally needs
+  // the owner or an administrator with manageSettings; regular quote
+  // events dispatch for any member of a Business company.
+  const businessCompanyIds: string[] = []
+  for (const row of memberships) {
+    if (await companyOnBusiness(admin, row.company_id)) businessCompanyIds.push(row.company_id)
+  }
+  if (event === 'test') {
+    const mayTest = memberships.some((row: any) =>
+      businessCompanyIds.includes(row.company_id)
+      && (row.role === 'owner'
+        || (row.role === 'admin' && row.permissions?.manageSettings === true)))
+    if (!mayTest) {
+      return Response.json(
+        { error: 'webhooks require the owner or an administrator with settings permission on the Business plan' },
+        { status: 403, headers: cors },
+      )
+    }
+  }
+  const companyIds = businessCompanyIds
+  if (companyIds.length === 0) {
+    return Response.json({ sent: 0, results: [], debug: { companies: 0, endpoints: 0, error: 'not on Business plan' } }, { headers: cors })
+  }
   const { data: endpoints, error: endpointsError } = await admin
     .from('webhook_endpoints')
     .select('url, events')

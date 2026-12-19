@@ -45,6 +45,7 @@ import { paymentPlanForQuote, paymentPreset } from '../lib/paymentOptions'
 import { templateToLineItem } from '../lib/priceBookCsv'
 import { planAtLeast } from '../lib/plan'
 import { usePlanLock } from './PlanLock'
+import { canSendQuote, canSeeCosts, needsInternalApproval, type Access } from '../lib/permissions'
 
 const steps = ['Client & project', 'Costs', 'Price & terms', 'Review']
 
@@ -64,6 +65,7 @@ export function QuoteEditor({
   photoLibrary = [],
   onPhotoLibraryChange,
   money: workspaceMoney,
+  access,
   onCancel,
   onSave,
 }: {
@@ -74,6 +76,7 @@ export function QuoteEditor({
   photoLibrary?: import('../types').ProposalPhoto[]
   onPhotoLibraryChange?: (photos: import('../types').ProposalPhoto[]) => void
   money: MoneyFormatter
+  access: Access
   onCancel: () => void
   onSave: (quote: Quote, destination: 'detail' | 'proposal') => void
 }) {
@@ -90,6 +93,9 @@ export function QuoteEditor({
   const [newTemplate, setNewTemplate] = useState({ name: '', category: 'materials' as LineItemCategory, unit: 'lot', unitCost: '', publicDescription: '', internalNotes: '' })
   const totals = useMemo(() => calculateQuoteTotals(draft), [draft])
   const proFeatures = planAtLeast(settings, 'pro')
+  const seeCosts = canSeeCosts(access)
+  const mustAskApproval = needsInternalApproval(access)
+  const maySend = canSendQuote(access, draft)
   const planLock = usePlanLock()
   const money = (value: number) =>
     formatCurrency(value, draft.currency ?? settings.currency, locale)
@@ -129,6 +135,10 @@ export function QuoteEditor({
 
   const save = (status: Quote['status'], destination: 'detail' | 'proposal') => {
     if (!validateStep(3)) return
+    if (status === 'sent' && !canSendQuote(access, draft)) {
+      setError(t('Waiting for approval from a manager or the owner. Sending unlocks after approval.'))
+      return
+    }
     const now = new Date().toISOString()
     onSave(
       {
@@ -168,7 +178,7 @@ export function QuoteEditor({
         <div>
           <p className="eyebrow"><Hammer size={15} /> {draft.number}</p>
           <h1>{draft.clientName ? t('Quote for {name}', { name: draft.clientName }) : t('New quote')}</h1>
-          <p>{t('Four short steps. Your profit stays visible the whole way.')}</p>
+          {seeCosts ? <p>{t('Four short steps. Your profit stays visible the whole way.')}</p> : <p>{t('Client prices only. Costs, margin and profit are hidden by your team permissions.')}</p>}
         </div>
         <button className="secondary-button" onClick={() => save('draft', 'detail')}>
           <Save size={17} /> {t('Save draft')}
@@ -239,11 +249,15 @@ export function QuoteEditor({
                 <Calculator size={21} />
                 <div><h2>{t('What will it cost you?')}</h2><p>{t('Enter your real costs. The client never sees this screen.')}</p></div>
               </div>
+              {seeCosts ? (
               <div className="cost-help">
                 <strong>{t('Example: 10 hours × {amount} per hour = {total} in cost.', { amount: money(50), total: money(500) })}</strong>
                 <span>{t('Enter quantity, unit and what one unit costs you. We calculate the item total.')}</span>
               </div>
-              {templates.length ? (
+              ) : (
+                <p className="approval-notice">{t('Costs and margin are hidden by your team permissions. Enter the values and a manager will review them.')}</p>
+              )}
+              {seeCosts && templates.length ? (
                 <div className="template-picker">
                   <Field label={t('Price book & templates')} hint={t('Saved costs you use again and again. Pick one and it becomes a cost item below — no retyping prices every quote.')}>
                     <select value={templateId} onChange={(event) => {
@@ -265,7 +279,7 @@ export function QuoteEditor({
                   </button>
                 </div>
               ) : null}
-              {showNewTemplate ? (
+              {seeCosts && showNewTemplate ? (
                 <div className="new-template-form">
                   <strong>{t('Create your own saved cost')}</strong>
                   <p>{t('Save it once and reuse it in future quotes. It also enters this quote now.')}</p>
@@ -325,9 +339,11 @@ export function QuoteEditor({
                       <Field label={t('Proposal section')} hint={t('Optional. Example: Kitchen, Bathroom, Exterior')}>
                         <input value={item.section ?? ''} onChange={(e) => patchItem(item.id, { section: e.target.value })} placeholder={t('Example: Kitchen')} />
                       </Field>
+                      {seeCosts ? (
                       <Field label={t('Internal note')} hint={t('Only you see this. The client never sees it.')}>
                         <input value={item.internalNotes ?? ''} onChange={(e) => patchItem(item.id, { internalNotes: e.target.value })} placeholder={t('Example: Real supplier cost reminder')} />
                       </Field>
+                      ) : null}
                       <Field label={t('How many?')}>
                         <NumberSelect
                           ariaLabel={t('Quantity')}
@@ -348,7 +364,8 @@ export function QuoteEditor({
                       </Field>
                       <Field label={`${t('Cost per unit')} (${draft.currency ?? settings.currency})`}>
                         <input
-                          type="number"
+                          type={seeCosts ? 'number' : 'password'}
+                          autoComplete="off"
                           inputMode="decimal"
                           min="0"
                           step="0.01"
@@ -357,6 +374,7 @@ export function QuoteEditor({
                           onChange={(e) => patchItem(item.id, { unitCost: numberValue(e.target.value) })}
                         />
                       </Field>
+                      {seeCosts ? (
                       <div className="cost-item-total">
                         <span>{t('Item total')}</span>
                         <strong>{money(item.quantity * item.unitCost)}</strong>
@@ -366,6 +384,7 @@ export function QuoteEditor({
                           total: money(item.quantity * item.unitCost),
                         })}</small>
                       </div>
+                      ) : null}
                     </div>
                     <label className="optional-toggle">
                       <input
@@ -387,7 +406,7 @@ export function QuoteEditor({
               </div>
               {proFeatures ? <div className="upgrade-shortcuts">
                 <strong>{t('Standard upgrades')}</strong>
-                <span>{t('One tap adds an optional upgrade. Edit its cost above.')}</span>
+                {seeCosts ? <span>{t('One tap adds an optional upgrade. Edit its cost above.')}</span> : null}
                 <div>
                   {[t('Extended warranty'), t('Premium materials'), t('Priority scheduling'), t('Final cleaning')].map((name) => (
                     <button key={name} className="filter-chip" onClick={() => patch({ items: [...draft.items, { id: uid('item'), category: 'other', description: name, quantity: 1, unit: 'lot', unitCost: 0, optional: true }] })}>
@@ -396,12 +415,14 @@ export function QuoteEditor({
                   ))}
                 </div>
               </div> : null}
+              {seeCosts ? (
               <div className="cost-breakdown">
                 <span>{t('Materials')} <strong>{money(totals.materialsCost)}</strong></span>
                 <span>{t('Labor')} <strong>{money(totals.laborCost)}</strong></span>
                 <span>{t('Other')} <strong>{money(totals.otherCost)}</strong></span>
                 <span>{t('Direct cost')} <strong>{money(totals.directCost)}</strong></span>
               </div>
+              ) : null}
             </>
           )}
 
@@ -411,6 +432,7 @@ export function QuoteEditor({
                 <ShieldCheck size={21} />
                 <div><h2>{t('Price it like you mean it')}</h2><p>{t('Margin and markup are not the same. We keep them separate.')}</p></div>
               </div>
+              {seeCosts ? (
               <div className="pricing-mode" role="group" aria-label={t('Pricing method')}>
                 <button className={draft.pricingMode === 'margin' ? 'active' : ''} onClick={() => patch({ pricingMode: 'margin' })}>
                   <strong>{t('Gross margin')}</strong><span>{t('Profit as % of final price')}</span>
@@ -419,8 +441,9 @@ export function QuoteEditor({
                   <strong>{t('Markup')}</strong><span>{t('Percentage added to cost')}</span>
                 </button>
               </div>
+              ) : null}
               <div className="form-grid three">
-                {draft.pricingMode === 'margin' ? (
+                {!seeCosts ? null : draft.pricingMode === 'margin' ? (
                   <Field label={t('Target gross margin %')} hint={t('38% margin needs about 61% markup')} info={t('Margin is profit divided by final price. 38% margin means 38 cents of each price dollar is gross profit before overhead.')}>
                     <NumberSelect value={draft.marginPercent} options={marginOptions} suffix="%" onChange={(marginPercent) => patch({ marginPercent })} />
                   </Field>
@@ -429,9 +452,11 @@ export function QuoteEditor({
                     <NumberSelect value={draft.markupPercent} options={markupOptions} suffix="%" onChange={(markupPercent) => patch({ markupPercent })} />
                   </Field>
                 )}
+                {seeCosts ? (
                 <Field label={t('Contingency %')} hint={t('Extra buffer for surprises')} info={t('A safety buffer for price changes, waste and small surprises. It protects profit before margin is calculated.')}>
                   <NumberSelect value={draft.contingencyPercent} options={contingencyOptions} suffix="%" onChange={(contingencyPercent) => patch({ contingencyPercent })} />
                 </Field>
+                ) : null}
                 {settings.includeTaxes !== false ? (
                   <Field label={t('Tax %')} hint={t('Added to the client price')}>
                     <NumberSelect value={draft.taxPercent} options={taxOptions} suffix="%" onChange={(taxPercent) => patch({ taxPercent })} />
@@ -519,11 +544,13 @@ export function QuoteEditor({
                 <Field label={t('Payment terms')} className="span-three" hint={t('When and how the client pays')}>
                   <textarea rows={3} value={draft.paymentTerms} onChange={(e) => patch({ paymentTerms: e.target.value })} />
                 </Field>
+                {seeCosts ? (
                 <Field label={t('Private notes')} className="span-three" hint={t('Only you see this')}>
                   <textarea rows={3} value={draft.notes} onChange={(e) => patch({ notes: e.target.value })} placeholder={t('Decision timeline, competitor, access notes...')} />
                 </Field>
+                ) : null}
               </div>
-              {totals.effectiveMarginPercent < 20 && totals.totalCost > 0 ? (
+              {seeCosts && totals.effectiveMarginPercent < 20 && totals.totalCost > 0 ? (
                 <div className="alert warning">{t('Heads up: this price leaves only {percent}% gross margin before overhead.', { percent: totals.effectiveMarginPercent })}</div>
               ) : null}
             </>
@@ -548,9 +575,15 @@ export function QuoteEditor({
                   <p>{draft.scope || t('No scope written yet.')}</p>
                 </article>
                 <article>
-                  <span><ShieldCheck size={18} /> {t('Your economics')}</span>
-                  <strong>{t('{amount} gross profit', { amount: money(totals.grossProfit) })}</strong>
-                  <p>{t('{percent}% effective margin', { percent: totals.effectiveMarginPercent })}</p>
+                  <span><ShieldCheck size={18} /> {seeCosts ? t('Your economics') : t('Client total')}</span>
+                  {seeCosts ? (
+                    <>
+                      <strong>{t('{amount} gross profit', { amount: money(totals.grossProfit) })}</strong>
+                      <p>{t('{percent}% effective margin', { percent: totals.effectiveMarginPercent })}</p>
+                    </>
+                  ) : (
+                    <strong>{money(totals.total)}</strong>
+                  )}
                   <small>{t('Deposit due: {amount}', { amount: money(totals.depositDue) })}</small>
                 </article>
               </div>
@@ -558,20 +591,28 @@ export function QuoteEditor({
                 <button className="secondary-button" onClick={() => save('draft', 'proposal')}>
                   <Eye size={17} /> {t('Preview proposal')}
                 </button>
-                {typeof window !== 'undefined' && window.localStorage.getItem('ctq-can-send') === '0' && draft.internalApproval?.status !== 'approved' ? (
-                  <button className="primary-button" onClick={() => { if (!validateStep(3)) return; onSave({ ...draft, status: 'draft', internalApproval: { status: 'pending', requestedBy: window.localStorage.getItem('ctq-profile-name') || settings.ownerName, requestedAt: new Date().toISOString() } }, 'detail') }}>
-                    <Send size={17} /> {t('Send for approval')}
-                  </button>
-                ) : (
+                {mustAskApproval && !maySend ? (
+                  draft.internalApproval?.status === 'pending' ? (
+                    <p className="approval-notice">{t('Waiting for approval from a manager or the owner. Sending unlocks after approval.')}</p>
+                  ) : (
+                    <button className="primary-button" onClick={() => { if (!validateStep(3)) return; onSave({ ...draft, status: 'draft', internalApproval: { status: 'pending', requestedBy: access.userName, requestedById: access.userId ?? undefined, requestedAt: new Date().toISOString() } }, 'detail') }}>
+                      <Send size={17} /> {t('Send for approval')}
+                    </button>
+                  )
+                ) : maySend ? (
                 <button className="primary-button" onClick={() => save('sent', 'detail')}>
                   <Send size={17} /> {t('Mark as sent')}
                 </button>
+                ) : (
+                  <p className="approval-notice">{t('You do not have permission to send quotes to clients. Ask the owner or an administrator.')}</p>
                 )}
               </div>
               <SendProposalButtons
                 quote={draft}
                 settings={settings}
                 money={money}
+                access={access}
+                onRequestApproval={() => { if (!validateStep(3)) return; onSave({ ...draft, status: 'draft', internalApproval: { status: 'pending', requestedBy: access.userName, requestedById: access.userId ?? undefined, requestedAt: new Date().toISOString() } }, 'detail') }}
                 onSent={() => save('sent', 'detail')}
               />
               <p className="fine-print">{t('Alpha note: “Mark as sent” records the send and schedules follow-up. Real email/SMS delivery comes with the backend.')}</p>
@@ -599,12 +640,16 @@ export function QuoteEditor({
           <span className="summary-total">{money(totals.total)}</span>
           <small>{totals.taxAmount ? t('Client total including tax') : t('Client total')}</small>
           <dl>
+            {seeCosts ? (
+              <>
             <div><dt>{t('Direct cost')}</dt><dd>{money(totals.directCost)}</dd></div>
             <div><dt>{t('Contingency')}</dt><dd>{money(totals.contingencyAmount)}</dd></div>
             <div><dt>{t('Total cost')}</dt><dd>{money(totals.totalCost)}</dd></div>
             {settings.includeTaxes !== false ? <div><dt>{t('Price before tax')}</dt><dd>{money(totals.priceBeforeTax)}</dd></div> : null}
             <div className="profit-row"><dt>{t('Gross profit')} <span className="info-wrap"><button type="button" className="info-icon" aria-label={t('What is gross profit?')} onClick={() => setShowProfitInfo((value) => !value)}>i</button><span className={`info-popover ${showProfitInfo ? 'show' : ''}`}>{t('Price minus total cost. If your own labor is not entered as a cost, your labor pay is inside this amount.')}</span></span></dt><dd>{money(totals.grossProfit)}</dd></div>
             <div><dt>{t('Effective margin')}</dt><dd>{totals.effectiveMarginPercent}%</dd></div>
+              </>
+            ) : null}
             {settings.includeTaxes !== false ? <div><dt>{t('Tax')}</dt><dd>{money(totals.taxAmount)}</dd></div> : null}
             <div><dt>{t('Deposit due')}</dt><dd>{money(totals.depositDue)}</dd></div>
             <div><dt>{t('Balance')}</dt><dd>{money(totals.balanceDue)}</dd></div>
@@ -612,6 +657,7 @@ export function QuoteEditor({
               <div><dt>{t('Optional add-ons')}</dt><dd>+{money(totals.optionalTotal)}</dd></div>
             ) : null}
           </dl>
+          {seeCosts ? (
           <div className="discount-simulator">
             <label>{t('If client asks for a discount')}
               <NumberSelect value={discountPercent} options={[0, 3, 5, 8, 10, 15, 20]} suffix="%" onChange={setDiscountPercent} />
@@ -622,10 +668,10 @@ export function QuoteEditor({
               const marginLeft = discountedPrice > 0 ? Math.round((profitLeft / discountedPrice) * 1000) / 10 : 0
               return <p>{t('New price {price}. Profit left {profit} ({margin}% margin). Trade scope, schedule or payment terms instead of giving it away.', { price: money(discountedPrice), profit: money(profitLeft), margin: marginLeft })}</p>
             })() : <p>{t('See the profit you keep before saying yes.')}</p>}
-          </div>
+          </div>          ) : null}
           <div className="summary-note">
             <ShieldCheck size={17} />
-            <span>{t('Costs and profit are private. Clients only see the proposal price.')}</span>
+            <span>{seeCosts ? t('Costs and profit are private. Clients only see the proposal price.') : t('Costs and margin are hidden by your team permissions.')}</span>
           </div>
         </aside>
       </div>

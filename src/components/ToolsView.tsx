@@ -7,6 +7,7 @@ import { calculateQuoteTotals } from '../lib/pricing'
 import { planAtLeast } from '../lib/plan'
 import { usePlanLock } from './PlanLock'
 import type { AppState, LineItemCategory, PriceTemplate } from '../types'
+import { canExportData, canSeeCosts, canSeeMetrics, type Access } from '../lib/permissions'
 import {
   copyText,
   Field,
@@ -21,17 +22,24 @@ import {
 export function ToolsView({
   state,
   money,
+  access,
   onOpen,
   onTemplatesChange,
 }: {
   state: AppState
   money: MoneyFormatter
+  access: Access
   onOpen: (id: string) => void
   onTemplatesChange: (templates: PriceTemplate[]) => void
 }) {
   const { t } = useI18n()
   const planLock = usePlanLock()
   const locked = !planAtLeast(state.settings, 'pro')
+  const seeCosts = canSeeCosts(access)
+  const seeMetrics = canSeeMetrics(access)
+  // Coach/rescue/scripts put messages in front of clients: only for users
+  // who may send quotes. A simple user sees no company values.
+  const mayMessageClients = access.isOwner || access.permissions.sendQuotes
   const templates = state.templates ?? []
   const [name, setName] = useState('')
   const [category, setCategory] = useState<LineItemCategory>('materials')
@@ -71,6 +79,7 @@ export function ToolsView({
   }, [hottest, money, state.quotes, state.settings, t])
 
   const addTemplate = () => {
+    if (!seeCosts) return
     const cost = Number(unitCost.replace(',', '.'))
     if (!name.trim() || !Number.isFinite(cost) || cost <= 0) return
     onTemplatesChange([
@@ -95,6 +104,7 @@ export function ToolsView({
   }
 
   const exportCsv = () => {
+    if (!seeCosts || !canExportData(access)) return
     const blob = new Blob([templatesToCsv(templates)], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -105,7 +115,7 @@ export function ToolsView({
   }
 
   const importCsv = async (file: File | undefined) => {
-    if (!file) return
+    if (!file || !seeCosts) return
     const text = await file.text()
     const parsed = parseTemplatesCsv(text, () => uid('template'))
     if (parsed.length) onTemplatesChange([...parsed, ...templates])
@@ -126,7 +136,13 @@ export function ToolsView({
         </div>
       </div>
 
+      {!seeMetrics && !mayMessageClients && !seeCosts ? (
+        <section className="panel">
+          <p>{t('Tools with company values are hidden by your team permissions.')}</p>
+        </section>
+      ) : null}
 
+      {seeMetrics ? (
       <section className="panel money-recovered">
         <div className="section-title">
           <Flame size={22} />
@@ -134,13 +150,15 @@ export function ToolsView({
         </div>
         <div className="metric-grid">
           <div className="metric-card"><span>{t('Approved value')}</span><strong>{money(approvedValue)}</strong></div>
-          <div className="metric-card"><span>{t('Approved gross profit')}</span><strong>{money(approvedProfit)}</strong></div>
+          {seeCosts ? <div className="metric-card"><span>{t('Approved gross profit')}</span><strong>{money(approvedProfit)}</strong></div> : null}
           <div className="metric-card"><span>{t('Rescue value waiting')}</span><strong>{money(rescueValue)}</strong></div>
           <div className="metric-card"><span>{t('Estimated hours saved')}</span><strong>{hoursSaved}h</strong></div>
         </div>
         <p>{t('One recovered job can pay for many months of CrushTheQuote.')}</p>
       </section>
+      ) : null}
 
+      {mayMessageClients ? (
       <section className="panel coach-panel">
         <div className="section-title">
           <BrainCircuit size={22} />
@@ -172,7 +190,9 @@ export function ToolsView({
           })}
         </div>
       </section>
+      ) : null}
 
+      {mayMessageClients ? (
       <section className="panel rescue-panel">
         <div className="section-title">
           <Flame size={22} />
@@ -205,7 +225,9 @@ export function ToolsView({
             })}
         </div>
       </section>
+      ) : null}
 
+      {mayMessageClients ? (
       <section className="panel">
         <div className="section-title"><div><h2>{t('Reactivate past clients')}</h2><p>{t('Approved and lost clients are warm money. One good message can reopen work.')}</p></div></div>
         <div className="tool-list">
@@ -217,7 +239,9 @@ export function ToolsView({
           ))}
         </div>
       </section>
+      ) : null}
 
+      {seeMetrics ? (
       <section className="panel">
         <div className="section-title">
           <Wrench size={22} />
@@ -243,7 +267,9 @@ export function ToolsView({
           })}
         </div>
       </section>
+      ) : null}
 
+      {mayMessageClients ? (
       <section className="panel">
         <div className="section-title">
           <Star size={22} />
@@ -264,7 +290,9 @@ export function ToolsView({
           ))}
         </div>
       </section>
+      ) : null}
 
+      {seeCosts ? (
       <section className="panel">
         <div className="section-title">
           <Wrench size={22} />
@@ -310,9 +338,11 @@ export function ToolsView({
           <Plus size={18} /> {t('Add template')}
         </button>
         <div className="template-csv-actions">
+          {canExportData(access) ? (
           <button className="secondary-button" onClick={exportCsv} disabled={!templates.length}>
             <Download size={17} /> {t('Export price book (CSV)')}
           </button>
+          ) : null}
           <button className="secondary-button" onClick={() => csvInputRef.current?.click()}>
             <Upload size={17} /> {t('Import price book (CSV)')}
           </button>
@@ -353,6 +383,7 @@ export function ToolsView({
           )) : <p>{t('No templates yet.')}</p>}
         </div>
       </section>
+      ) : null}
     </div>
   )
 }

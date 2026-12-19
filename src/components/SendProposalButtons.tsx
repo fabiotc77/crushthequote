@@ -7,6 +7,7 @@ import { createProposalLink } from '../lib/proposalLinks'
 import { sendProposalEmailFromServer } from '../lib/serverEmail'
 import type { CompanySettings, Quote } from '../types'
 import { copyText, type MoneyFormatter } from './shared'
+import { canSendQuote, type Access } from '../lib/permissions'
 
 type Channel = 'whatsapp' | 'email' | 'sms' | 'serverEmail'
 
@@ -14,19 +15,22 @@ export function SendProposalButtons({
   quote,
   settings,
   money,
+  access,
   onSent,
   onRequestApproval,
 }: {
   quote: Quote
   settings: CompanySettings
   money: MoneyFormatter
+  access: Access
   onSent?: () => void
   onRequestApproval?: () => void
 }) {
   const { locale, t } = useI18n()
-  const needsApproval = typeof window !== 'undefined'
-    && window.localStorage.getItem('ctq-can-send') === '0'
-    && quote.internalApproval?.status !== 'approved'
+  // Approval state comes from the quote (synced from the server), never
+  // from a localStorage flag. Every client channel stays locked until a
+  // superior approves — including the PDF download.
+  const needsApproval = !canSendQuote(access, quote)
   const [busy, setBusy] = useState<Channel | 'download' | ''>('')
   const [status, setStatus] = useState('')
   const [preview, setPreview] = useState<{ url: string; name: string; channel?: Channel } | null>(null)
@@ -108,6 +112,7 @@ export function SendProposalButtons({
   }
 
   const send = async (channel: Channel) => {
+    if (needsApproval) return
     setBusy(channel)
     setStatus('')
     const link = await getLink()
@@ -144,6 +149,7 @@ export function SendProposalButtons({
   }
 
   const sendServerEmail = async () => {
+    if (needsApproval) return
     setBusy('serverEmail')
     setStatus('')
     const link = await getLink()
@@ -167,6 +173,7 @@ export function SendProposalButtons({
 
 
   const download = () => {
+    if (needsApproval) return
     setBusy('download')
     const file = makeFile()
     showPreview(file)
@@ -175,6 +182,7 @@ export function SendProposalButtons({
   }
 
   const copyMessage = async () => {
+    if (needsApproval) return
     const link = await getLink()
     await copyText(message(false, link))
     setStatus(t('Message copied.'))
@@ -207,7 +215,7 @@ export function SendProposalButtons({
         >
           <MessageSquareText size={18} /> {busy === 'sms' ? t('Preparing PDF...') : 'SMS'}
         </button>
-        <button className="text-button" disabled={Boolean(busy)} onClick={download}>
+        <button className="text-button" disabled={Boolean(busy) || needsApproval} onClick={download}>
           <Download size={17} /> {t('Download PDF')}
         </button>
       </div>

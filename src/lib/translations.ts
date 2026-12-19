@@ -1495,3 +1495,39 @@ Object.assign(frFR, {
   'More': 'Plus',
   'Back': 'Retour',
 })
+
+// Fase 2 (permissões) — strings novas nos 4 idiomas.
+Object.assign(esES, {
+  "API & Zapier is available to the owner or an administrator with settings permission on the Business plan.": "API y Zapier están disponibles para el propietario o un administrador con permiso de configuración en el plan Business.",
+  "Approves and sends quotes and sees costs and margin.": "Aprueba y envía presupuestos y ve costos y margen.",
+  "Ask the owner or an administrator to change company settings.": "Pide al propietario o a un administrador que cambie la configuración de la empresa.",
+  "Client prices only. Costs, margin and profit are hidden by your team permissions.": "Solo precios para el cliente. Los costos, el margen y la ganancia están ocultos por tus permisos de equipo.",
+  "Costs and margin are hidden by your team permissions.": "Los costos y el margen están ocultos por tus permisos de equipo.",
+  "Costs and margin are hidden by your team permissions. Enter the values and a manager will review them.": "Los costos y el margen están ocultos por tus permisos de equipo. Ingresa los valores y un gerente los revisará.",
+  "Tools with company values are hidden by your team permissions.": "Las herramientas con valores de la empresa están ocultas por tus permisos de equipo.",
+  "Try again": "Intentar de nuevo",
+  "We could not confirm your team permissions. Check your connection and try again.": "No pudimos confirmar tus permisos de equipo. Revisa tu conexión e inténtalo de nuevo.",
+  "You cannot approve your own quote. A manager, administrator or the owner must approve it.": "No puedes aprobar tu propio presupuesto. Debe aprobarlo un gerente, un administrador o el propietario.",
+  "You do not have permission to delete this quote.": "No tienes permiso para eliminar este presupuesto.",
+  "You do not have permission to edit this quote.": "No tienes permiso para editar este presupuesto.",
+  "You do not have permission to invite team members.": "No tienes permiso para invitar miembros del equipo.",
+  "You do not have permission to send quotes to clients. Ask the owner or an administrator.": "No tienes permiso para enviar presupuestos a los clientes. Pide al propietario o a un administrador.",
+  "Your team permissions do not include creating quotes.": "Tus permisos de equipo no incluyen crear presupuestos.",
+})
+Object.assign(frFR, {
+  "API & Zapier is available to the owner or an administrator with settings permission on the Business plan.": "API et Zapier sont disponibles pour le propriétaire ou un administrateur avec la permission de paramètres sur le plan Business.",
+  "Approves and sends quotes and sees costs and margin.": "Approuve et envoie les devis et voit les coûts et la marge.",
+  "Ask the owner or an administrator to change company settings.": "Demandez au propriétaire ou à un administrateur de modifier les paramètres de l'entreprise.",
+  "Client prices only. Costs, margin and profit are hidden by your team permissions.": "Prix client uniquement. Les coûts, la marge et le bénéfice sont masqués par vos permissions d’équipe.",
+  "Costs and margin are hidden by your team permissions.": "Les coûts et la marge sont masqués par vos permissions d’équipe.",
+  "Costs and margin are hidden by your team permissions. Enter the values and a manager will review them.": "Les coûts et la marge sont masqués par vos permissions d’équipe. Saisissez les valeurs et un manager les vérifiera.",
+  "Tools with company values are hidden by your team permissions.": "Les outils avec les valeurs de l’entreprise sont masqués par vos permissions d’équipe.",
+  "Try again": "Réessayer",
+  "We could not confirm your team permissions. Check your connection and try again.": "Nous n’avons pas pu confirmer vos permissions d’équipe. Vérifiez votre connexion et réessayez.",
+  "You cannot approve your own quote. A manager, administrator or the owner must approve it.": "Vous ne pouvez pas approuver votre propre devis. Un manager, un administrateur ou le propriétaire doit l’approuver.",
+  "You do not have permission to delete this quote.": "Vous n’avez pas la permission de supprimer ce devis.",
+  "You do not have permission to edit this quote.": "Vous n’avez pas la permission de modifier ce devis.",
+  "You do not have permission to invite team members.": "Vous n’avez pas la permission d’inviter des membres de l’équipe.",
+  "You do not have permission to send quotes to clients. Ask the owner or an administrator.": "Vous n’avez pas la permission d’envoyer des devis aux clients. Demandez au propriétaire ou à un administrateur.",
+  "Your team permissions do not include creating quotes.": "Vos permissions d’équipe ne comprennent pas la création de devis.",
+})

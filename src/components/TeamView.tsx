@@ -6,6 +6,10 @@ import type { AppState, TeamInvite, TeamPermissions, TeamRole } from '../types'
 import { Field, uid } from './shared'
 import { usePlanLock } from './PlanLock'
 import { supabase } from '../lib/supabase'
+import {
+  canInviteMembers, canRemoveMember, invitableRoles, sanitizeInvitePermissions,
+  visiblePermissionKeys, type Access,
+} from '../lib/permissions'
 
 export const ROLE_PRESETS: Record<TeamRole, TeamPermissions> = {
   admin: { createQuotes: true, editOthersQuotes: true, approveQuotes: true, sendQuotes: true, deleteQuotes: true, seeCosts: true, seeMetrics: true, inviteMembers: true, removeMembers: true, manageSettings: true },
@@ -26,8 +30,9 @@ const PERMISSION_LABELS: { key: keyof TeamPermissions; label: string }[] = [
   { key: 'manageSettings', label: 'Manage company settings' },
 ]
 
-export function TeamView({ state, onInvitesChange }: {
+export function TeamView({ state, access, onInvitesChange }: {
   state: AppState
+  access: Access
   onInvitesChange: (invites: TeamInvite[]) => void
 }) {
   const { t } = useI18n()
@@ -37,7 +42,7 @@ export function TeamView({ state, onInvitesChange }: {
   const invites = state.teamInvites ?? []
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<TeamRole>('member')
-  const [permissions, setPermissions] = useState<TeamPermissions>(ROLE_PRESETS.member)
+  const [permissions, setPermissions] = useState<TeamPermissions>(() => sanitizeInvitePermissions(access, 'member', ROLE_PRESETS.member))
   const [message, setMessage] = useState('')
   const [members, setMembers] = useState<{ user_id: string; email: string; role: string; display_name?: string }[]>([])
   useEffect(() => {
@@ -46,7 +51,8 @@ export function TeamView({ state, onInvitesChange }: {
       if (data) setMembers(data as { user_id: string; email: string; role: string; display_name?: string }[])
     })
   }, [])
-  const removeMember = async (member: { user_id: string; email: string }) => {
+  const removeMember = async (member: { user_id: string; email: string; role: string }) => {
+    if (!canRemoveMember(access, member.role, member.user_id)) return
     if (!window.confirm(t('Remove {email}? This deletes their access and login account. Their quotes stay with the company.', { email: member.email }))) return
     if (!supabase) return
     const { data, error } = await supabase.functions.invoke('remove-team-member', { body: { memberUserId: member.user_id } })
@@ -55,33 +61,40 @@ export function TeamView({ state, onInvitesChange }: {
     setMessage(t('Member removed. Their quotes stay with the company.'))
   }
 
+  const allowedRoles = invitableRoles(access)
   const pickRole = (next: TeamRole) => {
+    if (!allowedRoles.includes(next)) return
     setRole(next)
-    setPermissions(ROLE_PRESETS[next])
+    setPermissions(sanitizeInvitePermissions(access, next, ROLE_PRESETS[next]))
   }
 
+  const pendingInvites = invites.filter((inviteRow) => !members.some((member) => member.email.toLowerCase() === inviteRow.email.toLowerCase()))
+  const seatsUsed = Math.max(members.length, 1) + pendingInvites.length
   const invite = async () => {
+    if (!canInviteMembers(access)) { setMessage(t('You do not have permission to invite team members.')); return }
+    if (!allowedRoles.includes(role)) { setMessage(t('You do not have permission to invite team members.')); return }
     if (plan === 'starter') { planLock({ feature: t('Team'), plan: 'Pro' }); return }
     if (!email.includes('@')) { setMessage(t('Enter a valid email.')); return }
-    if (invites.length + 1 >= limit) { setMessage(t('Your plan member limit is full.')); return }
+    if (seatsUsed >= limit) { setMessage(t('Your plan member limit is full.')); return }
+    const safePermissions = sanitizeInvitePermissions(access, role, permissions)
     setMessage(t('Sending invite...'))
     if (supabase) {
       const { data, error } = await supabase.functions.invoke('send-team-invite', {
-        body: { email: email.trim(), role, permissions },
+        body: { email: email.trim(), role, permissions: safePermissions },
       })
       if (error || data?.error) {
         setMessage(t('Could not send the invite: {error}', { error: data?.error ?? error?.message ?? 'unknown' }))
         return
       }
     }
-    onInvitesChange([...invites, { id: uid('invite'), email: email.trim(), role, permissions, status: 'pending', createdAt: new Date().toISOString() }])
+    onInvitesChange([...invites, { id: uid('invite'), email: email.trim(), role, permissions: safePermissions, status: 'pending', createdAt: new Date().toISOString() }])
     setEmail('')
     setMessage(t('Invite sent by email.'))
   }
 
   const roleMeta: { value: TeamRole; label: string; hint: string; icon: typeof Crown }[] = [
     { value: 'admin', label: t('Administrator'), hint: t('Does everything the owner does, except plan and billing.'), icon: Crown },
-    { value: 'manager', label: t('Manager'), hint: t('Approves and sends quotes, sees costs, margin and metrics.'), icon: Shield },
+    { value: 'manager', label: t('Manager'), hint: t('Approves and sends quotes and sees costs and margin.'), icon: Shield },
     { value: 'member', label: t('Team member'), hint: t('Creates quotes. A manager approves before sending.'), icon: User },
   ]
 
@@ -94,7 +107,7 @@ export function TeamView({ state, onInvitesChange }: {
             <h2>{t('Team')}</h2>
             <p>{plan === 'starter'
               ? t('Team is included in Pro (2 members) and Business (5 members).')
-              : t('{count} of {limit} members used.', { count: invites.length + 1, limit })}</p>
+              : t('{count} of {limit} members used.', { count: seatsUsed, limit })}</p>
           </div>
         </div>
 
@@ -106,28 +119,34 @@ export function TeamView({ state, onInvitesChange }: {
           <div className="team-owner-row" key={member.user_id}>
             <span className="avatar">{(member.display_name || member.email).slice(0, 2).toUpperCase()}</span>
             <span><strong>{member.display_name || member.email}</strong><small>({t(member.role === 'admin' ? 'Administrator' : member.role === 'manager' ? 'Manager' : 'Team member')})</small></span>
+            {canRemoveMember(access, member.role, member.user_id) ? (
             <button type="button" className="icon-button" aria-label={t('Remove member')} onClick={() => void removeMember(member)}>
               <Trash2 size={16} />
             </button>
+            ) : null}
           </div>
         ))}
         {invites.filter((inviteRow) => !members.some((member) => member.email.toLowerCase() === inviteRow.email.toLowerCase())).map((inviteRow) => (
           <div className="team-owner-row" key={inviteRow.id}>
             <span className="avatar"><Mail size={16} /></span>
             <span><strong>{inviteRow.email}</strong><small>{t(roleMeta.find((item) => item.value === inviteRow.role)?.label ?? inviteRow.role)} · {t('Invite pending')}</small></span>
+            {canInviteMembers(access) ? (
             <button type="button" className="icon-button" aria-label={t('Remove invite')}
               onClick={() => onInvitesChange(invites.filter((item) => item.id !== inviteRow.id))}>
               <Trash2 size={16} />
             </button>
+            ) : null}
           </div>
         ))}
 
+        {canInviteMembers(access) ? (
+        <>
         <h3 style={{ marginTop: 24 }}>{t('Invite a team member')}</h3>
         <Field label={t('Email')}>
           <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@company.com" />
         </Field>
         <div className="role-picker">
-          {roleMeta.map((item) => (
+          {roleMeta.filter((item) => allowedRoles.includes(item.value)).map((item) => (
             <button key={item.value} type="button" className={role === item.value ? 'role-card active' : 'role-card'} onClick={() => pickRole(item.value)}>
               <item.icon size={19} />
               <strong>{item.label}</strong>
@@ -136,17 +155,20 @@ export function TeamView({ state, onInvitesChange }: {
           ))}
         </div>
         <div className="permission-grid">
-          {PERMISSION_LABELS.filter((item) => role !== 'member' || (item.key !== 'inviteMembers' && item.key !== 'removeMembers')).map((item) => (
+          {PERMISSION_LABELS.filter((item) => visiblePermissionKeys(role).includes(item.key)).map((item) => (
             <label key={item.key} className="permission-toggle">
               <span>{t(item.label)}</span>
               <input type="checkbox" checked={permissions[item.key]}
-                onChange={(event) => setPermissions((current) => ({ ...current, [item.key]: event.target.checked }))} />
+                disabled={!access.isOwner && !access.permissions[item.key]}
+                onChange={(event) => setPermissions((current) => sanitizeInvitePermissions(access, role, { ...current, [item.key]: event.target.checked }))} />
             </label>
           ))}
         </div>
         <button type="button" className="primary-button" onClick={invite}>
           <Mail size={16} /> {t('Send invite')}
         </button>
+        </>
+        ) : null}
         {message ? <p className="fine-print" role="status">{message}</p> : null}
       </section>
     </div>

@@ -53,6 +53,21 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
 }
 
 const ptBR: Record<string, string> = {
+  "API & Zapier is available to the owner or an administrator with settings permission on the Business plan.": "API e Zapier estão disponíveis para o dono ou um administrador com permissão de configurações no plano Business.",
+  "Approves and sends quotes and sees costs and margin.": "Aprova e envia orçamentos e vê custos e margem.",
+  "Ask the owner or an administrator to change company settings.": "Peça ao dono ou a um administrador para alterar as configurações da empresa.",
+  "Client prices only. Costs, margin and profit are hidden by your team permissions.": "Só preços para o cliente. Custos, margem e lucro estão escondidos pelas suas permissões de equipe.",
+  "Costs and margin are hidden by your team permissions.": "Custos e margem estão escondidos pelas suas permissões de equipe.",
+  "Costs and margin are hidden by your team permissions. Enter the values and a manager will review them.": "Custos e margem estão escondidos pelas suas permissões de equipe. Digite os valores e um gerente vai revisar.",
+  "Tools with company values are hidden by your team permissions.": "Ferramentas com valores da empresa estão escondidas pelas suas permissões de equipe.",
+  "Try again": "Tentar de novo",
+  "We could not confirm your team permissions. Check your connection and try again.": "Não conseguimos confirmar suas permissões de equipe. Verifique sua conexão e tente de novo.",
+  "You cannot approve your own quote. A manager, administrator or the owner must approve it.": "Você não pode aprovar o seu próprio orçamento. Um gerente, administrador ou o dono precisa aprovar.",
+  "You do not have permission to delete this quote.": "Você não tem permissão para apagar este orçamento.",
+  "You do not have permission to edit this quote.": "Você não tem permissão para editar este orçamento.",
+  "You do not have permission to invite team members.": "Você não tem permissão para convidar membros da equipe.",
+  "You do not have permission to send quotes to clients. Ask the owner or an administrator.": "Você não tem permissão para enviar orçamentos aos clientes. Peça ao dono ou a um administrador.",
+  "Your team permissions do not include creating quotes.": "Suas permissões de equipe não incluem criar orçamentos.",
   'More': 'Mais',
   'Waiting for approval from a manager or the owner. Sending unlocks after approval.': 'Aguardando aprovação de um gerente ou do dono. O envio libera depois da aprovação.',
   'Notifications': 'Avisos',

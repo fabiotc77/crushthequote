@@ -126,11 +126,16 @@ export interface Quote {
   paymentSchedule?: { label: string; percent: number }[]
   clientView?: { showItemPrices?: boolean; showQuantities?: boolean; groupBySection?: boolean }
   activity: QuoteActivity[]
+  /** Authorship for team permissions (legacy quotes may not have it). */
+  createdById?: string
+  createdByName?: string
   internalApproval?: {
     status: 'pending' | 'approved' | 'changes_requested'
     requestedBy: string
+    requestedById?: string
     requestedAt: string
     decidedBy?: string
+    decidedById?: string
     decidedAt?: string
     note?: string
   }

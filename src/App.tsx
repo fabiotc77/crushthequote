@@ -51,6 +51,11 @@ import { loadCompanySettings, loadQuotesFromSupabase, syncQuotesToSupabase } fro
 import { dispatchQuoteStatusWebhooks } from './lib/integrations'
 import { effectivePlan, PLAN_LABELS, quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, starterLimitReached } from './lib/plan'
 import { supabase } from './lib/supabase'
+import {
+  canApproveQuote, canCreateQuotes, canDeleteQuote, canEditQuote, canInviteMembers,
+  canManageSettings, canRemoveMembers, canSeeMetrics, canSendQuote, isOwnQuote,
+  needsInternalApproval, resolveAccess,
+} from './lib/permissions'
 import type { AppState, CompanySettings, PriceTemplate, Quote, QuoteTemplate } from './types'
 
 const STORAGE_KEY = 'crushthequote-alpha-v1'
@@ -101,7 +106,7 @@ function nextQuoteNumber(quotes: Quote[]) {
   return `CTQ-${max + 1}`
 }
 
-function blankQuote(settings: CompanySettings, quotes: Quote[]): Quote {
+function blankQuote(settings: CompanySettings, quotes: Quote[], creator?: { id: string | null; name: string }): Quote {
   const t = createTranslator(normalizeLocale(settings.locale))
   const now = new Date()
   const starter: Record<string, { title: string; scope: string; items: [string, string] }> = {
@@ -161,6 +166,8 @@ function blankQuote(settings: CompanySettings, quotes: Quote[]): Quote {
     }),
     notes: '',
     selectedOptionalIds: [],
+    createdById: creator?.id ?? undefined,
+    createdByName: creator?.name || undefined,
     activity: [
       {
         id: uid('activity'),
@@ -200,6 +207,8 @@ export default function App() {
   const [authUserId, setAuthUserId] = useState<string | null>(null)
   const [authEmail, setAuthEmail] = useState('')
   const [membership, setMembership] = useState<{ role: string; permissions?: Record<string, boolean> } | null>(null)
+  const [membershipReady, setMembershipReady] = useState(false)
+  const [membershipError, setMembershipError] = useState(false)
   const [serverReady, setServerReady] = useState(false)
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [unreadChat, setUnreadChat] = useState(0)
@@ -227,13 +236,16 @@ export default function App() {
       setAuthEmail(data.session?.user.email ?? '')
       setAuthChecked(true)
       const joinToken = window.localStorage.getItem('ctq-join-token')
+      window.localStorage.removeItem('ctq-can-send')
       if (data.session) {
         void (async () => {
+          try {
           if (joinToken) {
             window.localStorage.removeItem('ctq-join-token')
             await supabase!.rpc('accept_team_invite', { invite_token: joinToken })
           }
-          const { data: memberships } = await supabase!.rpc('list_team_members')
+          const { data: memberships, error: membershipsError } = await supabase!.rpc('list_team_members')
+          if (membershipsError) throw membershipsError
           const allRows = (memberships ?? []) as { user_id: string; role: string; permissions?: Record<string, boolean> }[]
           const rows = allRows.filter((row) => row.user_id === data.session!.user.id)
           const companyRow = rows.find((row: any) => row.role !== 'owner') ?? rows[0]
@@ -243,7 +255,7 @@ export default function App() {
           }
           const myMembership = rows.find((row) => row.role !== 'owner') ?? rows[0] ?? null
           setMembership(myMembership)
-          window.localStorage.setItem('ctq-can-send', !myMembership || myMembership.role === 'owner' || (myMembership.role !== 'member' && (myMembership.permissions?.approveQuotes || myMembership.permissions?.sendQuotes)) ? '1' : '0')
+          setMembershipReady(true)
           if (supabase) {
             const { data: profileRow } = await supabase.from('profiles').select('display_name, phone, photo_url').eq('user_id', data.session!.user.id).maybeSingle()
             if (profileRow?.display_name) {
@@ -272,6 +284,11 @@ export default function App() {
               setView({ name: 'profile' })
             }
           }
+          } catch {
+            // Fail closed: without a confirmed membership nobody is
+            // treated as the owner. The error screen offers retry/sign out.
+            if (active) setMembershipError(true)
+          }
         })()
       }
     }).catch(() => { if (active) setAuthChecked(true) })
@@ -283,16 +300,27 @@ export default function App() {
     return () => { active = false; listener.subscription.unsubscribe() }
   }, [])
 
+  const access = resolveAccess({
+    membership,
+    membershipReady,
+    userId: authUserId,
+    userName: state.profile?.name
+      || (!membership || membership.role === 'owner' ? state.settings.ownerName : authEmail),
+    local: !supabase || !authUserId,
+  })
+
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     // Beta: when signed in with Supabase configured, mirror quotes to the
     // database. No-op in the local alpha (no env vars / no session).
     if (!serverReady) return
     const timer = window.setTimeout(() => {
-      void syncQuotesToSupabase(state)
-      dispatchQuoteStatusWebhooks(state)
+      void syncQuotesToSupabase(state, access)
+      dispatchQuoteStatusWebhooks(state, access)
     }, 800)
     return () => window.clearTimeout(timer)
+    // access is read at sync time; membership is set before serverReady.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, serverReady])
 
   useEffect(() => {
@@ -376,7 +404,7 @@ export default function App() {
   const moneyForQuote = (quote?: Quote) => (value: number) =>
     formatCurrency(value, quote?.currency ?? state.settings.currency, locale)
   const changeLanguage = (nextLocale: SupportedLocale) => {
-    if (supabase && (!membership || membership.role === 'owner')) {
+    if (supabase && canManageSettings(access)) {
       void supabase.rpc('set_company_locale', { new_locale: nextLocale })
         .then(({ error }) => { if (error) setToast(error.message) })
     }
@@ -442,6 +470,17 @@ export default function App() {
     window.location.replace('https://www.crushthequote.com/')
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
   }
+  if (authUserId && membershipError) {
+    return (
+      <main className="onboarding-page"><section className="onboarding-card"><Logo />
+        <p className="onboarding-intro">{t('We could not confirm your team permissions. Check your connection and try again.')}</p>
+        <div className="inline-actions">
+          <button type="button" className="primary-button" onClick={() => window.location.reload()}>{t('Try again')}</button>
+          <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button>
+        </div>
+      </section></main>
+    )
+  }
   if (authUserId && !serverReady) {
     const LoadingIcon = [Hammer, Lightbulb, Wrench, Droplet, AirVent, Zap, Drill][Math.floor(Math.random() * 7)]
     return <main className="ctq-loading"><div className="ctq-loading-inner"><div className="ctq-loading-icon"><LoadingIcon size={62} strokeWidth={1.15} /></div><div className="ctq-loading-lockup"><Logo /><div className="ctq-loading-bar"><span /></div></div><small className="ctq-loading-tag">Price it · Send it · Close it</small></div></main>
@@ -461,20 +500,16 @@ export default function App() {
     )
   }
 
-  if (membership) {
-    window.localStorage.setItem('ctq-can-send', membership.role === 'owner' || (membership.role !== 'member' && (membership.permissions?.approveQuotes || membership.permissions?.sendQuotes)) ? '1' : '0')
-  }
-  const canApprove = !membership || membership.role === 'owner' || Boolean(membership.permissions?.approveQuotes)
   const seenApprovals = new Set(JSON.parse(window.localStorage.getItem('ctq-seen-approvals-' + (authUserId ?? '')) || '[]') as string[])
-  const notificationCount = canApprove
-    ? state.quotes.filter((quote) => quote.internalApproval?.status === 'pending').length
-    : state.quotes.filter((quote) => quote.internalApproval?.status === 'approved' && !seenApprovals.has(quote.id)).length
+  const notificationCount = (access.isOwner || access.permissions.approveQuotes)
+    ? state.quotes.filter((quote) => canApproveQuote(access, quote)).length
+    : state.quotes.filter((quote) => quote.internalApproval?.status === 'approved' && isOwnQuote(access, quote) && !seenApprovals.has(quote.id)).length
   const plan = state.settings.selectedPlan ?? 'trial'
   const trialDaysLeft = state.settings.trialEndsAt
     ? Math.max(0, Math.ceil((new Date(state.settings.trialEndsAt).getTime() - Date.now()) / 86400000))
     : null
   const openQuotes = state.quotes.filter((quote) => isOpen(quote) && !quote.archived)
-  const canSeeTeam = !membership || membership.role === 'owner' || Boolean(membership.permissions?.inviteMembers)
+  const canSeeTeam = canInviteMembers(access) || canRemoveMembers(access)
   const openNotices = () => {
     const approvedIds = state.quotes.filter((quote) => quote.internalApproval?.status === 'approved').map((quote) => quote.id)
     window.localStorage.setItem('ctq-seen-approvals-' + (authUserId ?? ''), JSON.stringify(approvedIds))
@@ -482,10 +517,17 @@ export default function App() {
     setView({ name: 'notices' })
   }
   const goMobile = (next: View) => { setMoreOpen(false); setView(next) }
+  const startNewQuote = () => {
+    if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
+    if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return }
+    setMoreOpen(false)
+    setTemplateDraft(null)
+    setView({ name: 'editor' })
+  }
 
   return (
     <I18nProvider locale={locale}>
-    <PlanLockProvider onSeePlans={() => setView({ name: 'settings' })}>
+    <PlanLockProvider onSeePlans={() => canManageSettings(access) ? setView({ name: 'settings' }) : setToast(t('Ask the owner or an administrator to change company settings.'))}>
     <div className="app-shell">
       <aside className="sidebar">
         <Logo />
@@ -494,7 +536,7 @@ export default function App() {
           <span className="avatar">{initials(state.settings.ownerName)}</span>
           <span>
             <strong>{state.profile?.name || state.settings.ownerName}</strong>
-            <small>{state.settings.businessName}{membership ? ` · ${membership.role}` : ''}</small>
+            <small>{state.settings.businessName}{membership ? ` · ${t(membership.role === 'owner' ? 'Owner' : membership.role === 'admin' ? 'Administrator' : membership.role === 'manager' ? 'Manager' : 'Team member')}` : ''}</small>
           </span>
           <Settings size={18} className="sidebar-user-gear" />
         </button>
@@ -526,7 +568,7 @@ export default function App() {
             <Users size={19} /> {t('Team')}
           </button>
           ) : null}
-          {!membership || membership.role === 'owner' || membership.permissions?.manageSettings ? (
+          {canManageSettings(access) ? (
             <button
               className={view.name === 'settings' ? 'active' : ''}
               onClick={() => setView({ name: 'settings' })}
@@ -551,13 +593,15 @@ export default function App() {
             {unreadChat > 0 ? <span className="nav-count">{unreadChat}</span> : null}
           </button>
         </nav>
+        {canCreateQuotes(access) ? (
         <button
           className="primary-button sidebar-cta"
-          onClick={() => { if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return } setView({ name: 'editor' }) }}
+          onClick={startNewQuote}
         >
           <Plus size={19} /> {t('New quote')}
         </button>
-        {membership && membership.role !== 'owner' ? (
+        ) : null}
+        {!access.isOwner ? (
           <div className="alpha-card plan-usage-card">
             <button type="button" className="secondary-button" style={{ width: '100%' }} onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button>
           </div>
@@ -591,7 +635,7 @@ export default function App() {
       </aside>
 
       <main className="main">
-        {plan === 'trial' && (!membership || membership.role === 'owner') ? (
+        {plan === 'trial' && access.isOwner ? (
           <div className="trial-banner">
             <span>{t('Trial')} · Business{trialDaysLeft !== null ? ` · ${trialDaysLeft} ${t('days left')}` : ''}</span>
             <button type="button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
@@ -601,8 +645,8 @@ export default function App() {
           <Logo />
           <button
             className="icon-button"
-            onClick={() => setView({ name: 'settings' })}
-            aria-label={t('Settings')}
+            onClick={() => setView(canManageSettings(access) ? { name: 'settings' } : { name: 'profile' })}
+            aria-label={canManageSettings(access) ? t('Company settings') : t('My profile')}
           >
             <Settings size={20} />
           </button>
@@ -612,16 +656,18 @@ export default function App() {
           <TodayView
             state={{ ...displayState, quotes: displayState.quotes.filter((quote) => !quote.archived) }}
             money={money}
-            onNew={() => { if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return } setView({ name: 'editor' }) }}
+            access={access}
+            onNew={startNewQuote}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
             onQuotes={() => setView({ name: 'quotes' })}
-            hideCompanyResults={Boolean(membership && membership.role !== 'owner' && !membership.permissions?.seeMetrics)}
-            onGoalsChange={(monthlyRevenueGoal, annualRevenueGoal) =>
+            hideCompanyResults={!canSeeMetrics(access)}
+            onGoalsChange={(monthlyRevenueGoal, annualRevenueGoal) => {
+              if (!canSeeMetrics(access)) return
               setState((current) => ({
                 ...current,
                 settings: { ...current.settings, monthlyRevenueGoal, annualRevenueGoal },
               }))
-            }
+            }}
           />
         )}
 
@@ -629,28 +675,33 @@ export default function App() {
           <QuotesView
             state={displayState}
             money={money}
-            onNew={() => { if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return } setView({ name: 'editor' }) }}
+            access={access}
+            onNew={startNewQuote}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
             onDelete={(quote) => {
+              if (!canDeleteQuote(access, quote)) { setToast(t('You do not have permission to delete this quote.')); return }
               setState((current) => ({ ...current, quotes: current.quotes.filter((item) => item.id !== quote.id) }))
               setToast(t('Quote deleted.'))
             }}
             onUseTemplate={(templateId) => {
+              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
               const template = state.quoteTemplates?.find((item) => item.id === templateId)
               if (!template) return
               const now = new Date()
-              setTemplateDraft({ ...template.quote, id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
+              setTemplateDraft({ ...template.quote, id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, internalApproval: undefined, invoice: undefined, createdById: access.userId ?? undefined, createdByName: access.userName, activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
               setView({ name: 'editor' })
             }}
             readyTemplates={readyMadeTemplates(state.settings)}
             readyTemplatesLocked={!canUseReadyTemplates(state.settings)}
             onUseReadyTemplate={(template) => {
+              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
               if (!canUseReadyTemplates(state.settings)) { setToast(t('Ready-made templates are included in Pro and Business.')); return }
               const now = new Date()
-              setTemplateDraft({ ...template.quote, items: template.quote.items.map((item) => ({ ...item, id: uid('item') })), id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
+              setTemplateDraft({ ...template.quote, items: template.quote.items.map((item) => ({ ...item, id: uid('item') })), id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], internalApproval: undefined, invoice: undefined, createdById: access.userId ?? undefined, createdByName: access.userName, activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
               setView({ name: 'editor' })
             }}
             onArchive={(quote) => {
+              if (!canEditQuote(access, quote)) { setToast(t('You do not have permission to edit this quote.')); return }
               setState((current) => ({ ...current, quotes: current.quotes.map((item) => item.id === quote.id ? { ...item, archived: !item.archived, updatedAt: new Date().toISOString() } : item) }))
               setToast(quote.archived ? t('Quote restored.') : t('Quote archived. Find it in Archived.'))
             }}
@@ -668,7 +719,7 @@ export default function App() {
         )}
 
         {view.name === 'notices' && (
-          <NoticesView quotes={state.quotes} userId={authUserId} seen={seenApprovals} onOpen={(quoteId) => setView({ name: 'detail', quoteId })} />
+          <NoticesView quotes={(access.isOwner || access.permissions.approveQuotes) ? state.quotes : state.quotes.filter((quote) => isOwnQuote(access, quote))} userId={authUserId} seen={seenApprovals} onOpen={(quoteId) => setView({ name: 'detail', quoteId })} />
         )}
 
         {view.name === 'chat' && (
@@ -676,45 +727,87 @@ export default function App() {
         )}
 
         {view.name === 'team' && (
-          <TeamView state={displayState} onInvitesChange={(teamInvites) => setState((current) => ({ ...current, teamInvites }))} />
+          <TeamView state={displayState} access={access} onInvitesChange={(teamInvites) => setState((current) => ({ ...current, teamInvites }))} />
         )}
 
         {view.name === 'tools' && (
           <ToolsView
             state={{ ...displayState, quotes: displayState.quotes.filter((quote) => !quote.archived) }}
             money={money}
+            access={access}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
-            onTemplatesChange={(templates: PriceTemplate[]) =>
+            onTemplatesChange={(templates: PriceTemplate[]) => {
+              if (!access.permissions.seeCosts) return
               setState((current) => ({ ...current, templates }))
-            }
+            }}
           />
         )}
 
-        {view.name === 'editor' && (
+        {view.name === 'editor' && ((editingQuote && !canEditQuote(access, editingQuote)) || (!editingQuote && !canCreateQuotes(access))) && (
+          <section className="panel">
+            <p>{t('You do not have permission to edit this quote.')}</p>
+            <button type="button" className="secondary-button" onClick={() => setView(editingQuote ? { name: 'detail', quoteId: editingQuote.id } : { name: 'quotes' })}>{t('Back')}</button>
+          </section>
+        )}
+        {view.name === 'editor' && !(editingQuote && !canEditQuote(access, editingQuote)) && (editingQuote || canCreateQuotes(access)) && (
           <QuoteEditor
             key={editingQuote?.id ?? templateDraft?.id ?? 'new-quote'}
-            initialQuote={editingQuote ?? templateDraft ?? blankQuote(displayState.settings, displayState.quotes)}
+            initialQuote={editingQuote ?? templateDraft ?? blankQuote(displayState.settings, displayState.quotes, { id: access.userId, name: access.userName })}
             settings={displayState.settings}
             templates={displayState.templates ?? []}
-            onTemplatesChange={(templates: PriceTemplate[]) => setState((current) => ({ ...current, templates }))}
+            onTemplatesChange={(templates: PriceTemplate[]) => { if (access.permissions.seeCosts) setState((current) => ({ ...current, templates })) }}
             photoLibrary={displayState.photoLibrary ?? []}
             onPhotoLibraryChange={(photoLibrary) => setState((current) => ({ ...current, photoLibrary }))}
             money={money}
+            access={access}
             onCancel={() =>
               editingQuote
                 ? setView({ name: 'detail', quoteId: editingQuote.id })
                 : setView({ name: 'quotes' })
             }
             onSave={(quote, destination) => {
+              if (editingQuote ? !canEditQuote(access, editingQuote) : !canCreateQuotes(access)) {
+                setToast(t('You do not have permission to edit this quote.'))
+                return
+              }
+              let toSave = quote
+              if (!toSave.createdById && (!editingQuote || isOwnQuote(access, toSave))) {
+                toSave = { ...toSave, createdById: access.userId ?? undefined, createdByName: access.userName }
+              }
+              // Editing an approved quote sends it back for approval:
+              // the superior approved the old content, not the new one.
+              if (needsInternalApproval(access)
+                && editingQuote?.internalApproval?.status === 'approved'
+                && toSave.internalApproval?.status === 'approved') {
+                const strip = (value: Quote) => {
+                  const { internalApproval: _a, activity: _b, updatedAt: _c, status: _d, sentAt: _e, followUpAt: _f, ...rest } = value
+                  return JSON.stringify(rest)
+                }
+                if (strip(editingQuote) !== strip(toSave)) {
+                  toSave = {
+                    ...toSave,
+                    status: 'draft',
+                    internalApproval: {
+                      status: 'pending', requestedBy: access.userName,
+                      requestedById: access.userId ?? undefined, requestedAt: new Date().toISOString(),
+                    },
+                  }
+                }
+              }
+              if (toSave.status === 'sent' && !canSendQuote(access, toSave)) {
+                setToast(t('Waiting for approval from a manager or the owner. Sending unlocks after approval.'))
+                return
+              }
               const saved = updateQuote(
-                quote,
-                quote.status === 'sent'
-                  ? t('Proposal sent to {name}', { name: quote.clientName || t('Client') })
+                toSave,
+                toSave.status === 'sent'
+                  ? t('Proposal sent to {name}', { name: toSave.clientName || t('Client') })
                   : undefined,
-                quote.status === 'sent' ? 'sent' : 'updated',
+                toSave.status === 'sent' ? 'sent' : 'updated',
               )
+              setTemplateDraft(null)
               setToast(
-                quote.status === 'sent' ? t('Proposal marked as sent.') : t('Draft saved.'),
+                toSave.status === 'sent' ? t('Proposal marked as sent.') : t('Draft saved.'),
               )
               setView(
                 destination === 'proposal'
@@ -730,14 +823,29 @@ export default function App() {
             quote={selectedQuote}
             settings={displayState.settings}
             money={moneyForQuote(selectedQuote)}
+            access={access}
             onBack={() => setView({ name: 'quotes' })}
             onEdit={() => setView({ name: 'editor', quoteId: selectedQuote.id })}
             onProposal={() => setView({ name: 'proposal', quoteId: selectedQuote.id })}
             onUpdate={(quote, label, type) => {
+              const approvalDecision = canApproveQuote(access, selectedQuote)
+                && quote.internalApproval?.status !== 'pending'
+              const requestingApproval = quote.internalApproval?.status === 'pending'
+                && (canEditQuote(access, quote) || isOwnQuote(access, quote))
+              const sendingApproved = quote.status === 'sent' && canSendQuote(access, selectedQuote)
+              if (!canEditQuote(access, selectedQuote) && !approvalDecision && !requestingApproval && !sendingApproved) {
+                setToast(t('You do not have permission to edit this quote.'))
+                return
+              }
+              if (quote.status === 'sent' && selectedQuote.status !== 'sent' && !canSendQuote(access, selectedQuote)) {
+                setToast(t('Waiting for approval from a manager or the owner. Sending unlocks after approval.'))
+                return
+              }
               updateQuote(quote, label, type)
               if (label) setToast(label)
             }}
             onDuplicate={() => {
+              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
               const now = new Date()
               const copy: Quote = {
                 ...selectedQuote,
@@ -752,6 +860,12 @@ export default function App() {
                 validUntil: addDays(now, state.settings.proposalValidityDays),
                 lostReason: undefined,
                 selectedOptionalIds: [],
+                internalApproval: undefined,
+                invoice: undefined,
+                signatureName: undefined,
+                signedAt: undefined,
+                createdById: access.userId ?? undefined,
+                createdByName: access.userName,
                 activity: [
                   {
                     id: uid('activity'),
@@ -766,18 +880,21 @@ export default function App() {
               setView({ name: 'editor', quoteId: copy.id })
             }}
             onSaveTemplate={() => {
+              if (!access.permissions.seeCosts) { setToast(t('Costs and margin are hidden by your team permissions.')); return }
               const template: QuoteTemplate = { id: uid('qtemplate'), name: selectedQuote.projectTitle || selectedQuote.number, createdAt: new Date().toISOString(), quote: { ...selectedQuote, clientName: '', clientEmail: '', clientPhone: '', address: '', signatureName: undefined, signedAt: undefined } }
               setState((current) => ({ ...current, quoteTemplates: [template, ...(current.quoteTemplates ?? [])] }))
               setToast(t('Template saved. Use it from Quotes.'))
             }}
             onChangeOrder={() => {
+              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
               const now = new Date()
-              const copy: Quote = { ...selectedQuote, id: uid('quote'), number: nextQuoteNumber(state.quotes), projectTitle: `${t('Change order')} — ${selectedQuote.projectTitle}`, status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, activity: [{ id: uid('activity'), type: 'created', label: t('Change order from {number}', { number: selectedQuote.number }), createdAt: now.toISOString() }] }
+              const copy: Quote = { ...selectedQuote, id: uid('quote'), number: nextQuoteNumber(state.quotes), projectTitle: `${t('Change order')} — ${selectedQuote.projectTitle}`, status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, internalApproval: undefined, invoice: undefined, createdById: access.userId ?? undefined, createdByName: access.userName, activity: [{ id: uid('activity'), type: 'created', label: t('Change order from {number}', { number: selectedQuote.number }), createdAt: now.toISOString() }] }
               updateQuote(copy)
               setToast(t('Change order created as a new draft.'))
               setView({ name: 'editor', quoteId: copy.id })
             }}
             onDelete={() => {
+              if (!canDeleteQuote(access, selectedQuote)) { setToast(t('You do not have permission to delete this quote.')); return }
               setState((current) => ({
                 ...current,
                 quotes: current.quotes.filter((quote) => quote.id !== selectedQuote.id),
@@ -793,8 +910,16 @@ export default function App() {
             quote={selectedQuote}
             settings={displayState.settings}
             money={moneyForQuote(selectedQuote)}
+            access={access}
             onBack={() => setView({ name: 'detail', quoteId: selectedQuote.id })}
             onUpdate={(quote, label, type) => {
+              const requestingApproval = quote.internalApproval?.status === 'pending'
+                && (canEditQuote(access, quote) || isOwnQuote(access, quote))
+              const sendingApproved = quote.status === 'sent' && canSendQuote(access, selectedQuote)
+              if (!canEditQuote(access, selectedQuote) && !requestingApproval && !sendingApproved) {
+                setToast(t('You do not have permission to edit this quote.'))
+                return
+              }
               updateQuote(quote, label, type)
               if (label) setToast(label)
             }}
@@ -804,12 +929,15 @@ export default function App() {
         {view.name === 'settings' && (
           <SettingsView
             state={displayState}
+            access={access}
             onLanguageChange={changeLanguage}
             onSave={(settings) => {
+              if (!canManageSettings(access)) { setToast(t('Ask the owner or an administrator to change company settings.')); return }
               setState((current) => ({ ...current, settings }))
               setToast(t('Settings saved.'))
             }}
             onReset={() => {
+              if (!canManageSettings(access)) { setToast(t('Ask the owner or an administrator to change company settings.')); return }
               setState({
                 ...seedState,
                 settings: {
@@ -884,7 +1012,7 @@ export default function App() {
         </button>
         <button
           className="mobile-new"
-          onClick={() => goMobile({ name: 'editor' })}
+          onClick={startNewQuote}
           aria-label={t('New quote')}
         >
           <Plus size={24} />

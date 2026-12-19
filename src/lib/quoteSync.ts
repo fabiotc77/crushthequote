@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import type { AppState, Quote } from '../types'
+import { canManageSettings, type Access } from './permissions'
 
 /**
  * Online sync for the beta phase.
@@ -59,7 +60,13 @@ export async function ensureCompanyId(state: AppState): Promise<string | null> {
   return cachedCompanyId
 }
 
-export async function syncQuotesToSupabase(state: AppState): Promise<void> {
+function isPermissionError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false
+  return error.code === '42501'
+    || /row-level security|permission denied|not allowed|approval|permission/i.test(error.message ?? '')
+}
+
+export async function syncQuotesToSupabase(state: AppState, access?: Access): Promise<void> {
   if (!supabase) return
   try {
     const companyId = await ensureCompanyId(state)
@@ -84,9 +91,13 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       valid_until: quote.validUntil || null,
       sent_at: quote.sentAt || null,
       viewed_at: quote.viewedAt || null,
+      ...(quote.createdById ? { created_by: quote.createdById } : {}),
       payload: { quote, settings: state.settings },
     }))
 
+    // Only the owner / admin with manageSettings writes company settings;
+    // members syncing quotes must never overwrite them.
+    if (!access || canManageSettings(access)) {
     const { error: companyError } = await supabase.from('companies').update({
       name: state.settings.businessName === 'Apex Home Services' ? undefined : state.settings.businessName,
       owner_name: state.settings.ownerName === 'Mike Alvarez' ? undefined : state.settings.ownerName,
@@ -96,12 +107,28 @@ export async function syncQuotesToSupabase(state: AppState): Promise<void> {
       trade: state.settings.trade || null,
       ...(cachedRole === 'owner' ? { locale: state.settings.locale } : {}),
     }).eq('id', companyId)
-    if (companyError) window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: companyError.message }))
+    if (companyError && !isPermissionError(companyError)) window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: companyError.message }))
+    }
     if (rows.length > 0) {
       const { error } = await supabase
         .from('quotes')
         .upsert(rows, { onConflict: 'company_id,local_id' })
-      if (error) { window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: error.message })); return }
+      if (error) {
+        // After the Fase 2 SQL, a member may only write some quotes
+        // (their own / editable / approval decisions). One denied row
+        // must not block the rest: retry row by row and stay silent
+        // about permission denials for quotes they may not write.
+        let firstRealError: string | null = null
+        for (const row of rows) {
+          const { error: rowError } = await supabase
+            .from('quotes')
+            .upsert([row], { onConflict: 'company_id,local_id' })
+          if (rowError && !isPermissionError(rowError) && !firstRealError) {
+            firstRealError = rowError.message
+          }
+        }
+        if (firstRealError) window.dispatchEvent(new CustomEvent('ctq-sync-error', { detail: firstRealError }))
+      }
     }
 
   } catch (error) {

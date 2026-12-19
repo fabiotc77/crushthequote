@@ -11,14 +11,17 @@ import { uploadImageDataUrl } from '../lib/storage'
 import { isOnlineConfigured } from '../lib/supabase'
 import { PLAN_LABELS } from '../lib/plan'
 import type { SelectedPlan } from '../types'
+import { canExportData, canManageSettings, type Access } from '../lib/permissions'
 
 export function SettingsView({
   state,
+  access,
   onSave,
   onReset,
   onLanguageChange,
 }: {
   state: AppState
+  access: Access
   onSave: (settings: CompanySettings) => void
   onReset: () => void
   onLanguageChange: (locale: SupportedLocale) => void
@@ -31,7 +34,18 @@ export function SettingsView({
   const patch = (changes: Partial<CompanySettings>) =>
     setSettings((current) => ({ ...current, ...changes }))
 
+  if (!canManageSettings(access)) {
+    return (
+      <div className="page">
+        <section className="panel">
+          <h2>{t('Company settings')}</h2>
+          <p>{t('Ask the owner or an administrator to change company settings.')}</p>
+        </section>
+      </div>
+    )
+  }
   const exportData = () => {
+    if (!canExportData(access)) return
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -227,7 +241,8 @@ export function SettingsView({
       </section>
 
       {isOnlineConfigured ? <TwoFactorSettings /> : null}
-      {isOnlineConfigured ? <IntegrationsSettings state={state} /> : null}
+      {isOnlineConfigured ? <IntegrationsSettings state={state} access={access} /> : null}
+      {canExportData(access) ? (
       <section className="panel danger-zone">
         <div>
           <h2>{t('Your data')}</h2>
@@ -245,7 +260,9 @@ export function SettingsView({
           </button>
         </div>
       </section>
+      ) : null}
 
+      {access.isOwner ? (
       <section className="panel">
         <h2>{t('Your plan')}</h2>
         <p>{t('Current plan')}: <strong>{PLAN_LABELS[settings.selectedPlan ?? 'trial']}</strong></p>
@@ -259,6 +276,7 @@ export function SettingsView({
           ))}
         </div>
       </section>
+      ) : null}
 
     </div>
   )

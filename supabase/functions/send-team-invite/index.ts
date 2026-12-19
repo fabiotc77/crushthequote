@@ -35,20 +35,72 @@ Deno.serve(async (request) => {
     const admin = createClient(supabaseUrl, serviceKey)
     const { data: memberships } = await admin
       .from('company_members').select('company_id, role, permissions').eq('user_id', user.id)
+    // Simple users never invite, even if an old invite saved the toggle ON.
     const membership = (memberships ?? []).find((row: any) =>
-      row.role === 'owner' || row.role === 'admin' || row.permissions?.inviteMembers === true)
+      row.role === 'owner'
+      || ((row.role === 'admin' || row.role === 'manager') && row.permissions?.inviteMembers === true))
     if (!membership) return json({ error: 'no permission to invite' }, 403)
 
-    const { count } = await admin.from('company_members')
+    // Hierarchy: only the owner creates administrators; managers invite
+    // simple users only. Nobody grants a permission they do not have.
+    const invitable = membership.role === 'owner'
+      ? ['admin', 'manager', 'member']
+      : membership.role === 'admin' ? ['manager', 'member'] : ['member']
+    if (!invitable.includes(role)) return json({ error: 'no permission to invite this role' }, 403)
+    const safePermissions: Record<string, boolean> = { ...(permissions ?? {}) }
+    if (role === 'member') {
+      for (const key of ['approveQuotes', 'sendQuotes', 'seeMetrics', 'inviteMembers', 'removeMembers', 'manageSettings']) {
+        safePermissions[key] = false
+      }
+    }
+    if (role === 'manager') safePermissions.manageSettings = false
+    if (membership.role !== 'owner') {
+      for (const key of Object.keys(safePermissions)) {
+        if (membership.permissions?.[key] !== true) safePermissions[key] = false
+      }
+    }
+
+    // Plan limit counts members + pending invites (Starter 1, Pro 2,
+    // Business 5). The 15-day trial unlocks Business.
+    let company: any = null
+    const withTrial = await admin.from('companies')
+      .select('plan, created_at, trial_ends_at').eq('id', membership.company_id).maybeSingle()
+    if (!withTrial.error) company = withTrial.data
+    else {
+      const fallback = await admin.from('companies')
+        .select('plan, created_at').eq('id', membership.company_id).maybeSingle()
+      company = fallback.data
+    }
+    const trialActive = company?.trial_ends_at
+      ? new Date(company.trial_ends_at).getTime() > Date.now()
+      : company?.created_at
+        ? Date.now() - new Date(company.created_at).getTime() < 15 * 86400000
+        : false
+    const effectivePlan = trialActive ? 'business' : (company?.plan ?? 'starter')
+    const limit = effectivePlan === 'business' ? 5 : effectivePlan === 'pro' ? 2 : 1
+    const { count: memberCount } = await admin.from('company_members')
       .select('*', { count: 'exact', head: true }).eq('company_id', membership.company_id)
-    if ((count ?? 0) >= 5) return json({ error: 'team limit reached' }, 400)
+    const { count: pendingCount } = await admin.from('team_invites')
+      .select('*', { count: 'exact', head: true })
+      .eq('company_id', membership.company_id)
+      .eq('status', 'pending')
+      .gt('expires_at', new Date().toISOString())
+      .neq('email', String(email).trim().toLowerCase())
+    if ((memberCount ?? 0) + (pendingCount ?? 0) >= limit) {
+      return json({ error: 'team limit reached for your plan' }, 400)
+    }
+    // Re-inviting the same email replaces the old pending invite.
+    await admin.from('team_invites').update({ status: 'revoked' })
+      .eq('company_id', membership.company_id)
+      .eq('status', 'pending')
+      .eq('email', String(email).trim().toLowerCase())
 
     const token = crypto.randomUUID() + crypto.randomUUID()
     const { error: insertError } = await admin.from('team_invites').insert({
       company_id: membership.company_id,
       email: String(email).trim().toLowerCase(),
       role,
-      permissions: permissions ?? {},
+      permissions: safePermissions,
       token_hash: await sha256Hex(token),
       invited_by: user.id,
     })

@@ -39,6 +39,26 @@ function publicQuote(row: Record<string, unknown>) {
   }
 }
 
+
+async function companyOnBusiness(admin: any, companyId: string): Promise<boolean> {
+  let company: any = null
+  const withTrial = await admin.from('companies')
+    .select('plan, created_at, trial_ends_at').eq('id', companyId).maybeSingle()
+  if (!withTrial.error) company = withTrial.data
+  else {
+    const fallback = await admin.from('companies')
+      .select('plan, created_at').eq('id', companyId).maybeSingle()
+    company = fallback.data
+  }
+  if (!company) return false
+  if (company.plan === 'business') return true
+  // 15-day trial unlocks Business.
+  if (company.trial_ends_at) return new Date(company.trial_ends_at).getTime() > Date.now()
+  return company.created_at
+    ? Date.now() - new Date(company.created_at).getTime() < 15 * 86400000
+    : false
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'GET') return Response.json({ error: 'method not allowed' }, { status: 405 })
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -56,6 +76,10 @@ Deno.serve(async (req) => {
     .eq('key_hash', await sha256Hex(apiKey))
     .maybeSingle()
   if (!keyRow || keyRow.revoked_at) return Response.json({ error: 'invalid or revoked api key' }, { status: 401 })
+  // API access is Business-only, including after a downgrade.
+  if (!(await companyOnBusiness(supabase, keyRow.company_id))) {
+    return Response.json({ error: 'api requires the Business plan' }, { status: 403 })
+  }
 
   await supabase.from('api_keys').update({ last_used_at: new Date().toISOString() }).eq('id', keyRow.id)
 

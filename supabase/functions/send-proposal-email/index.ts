@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
   // RLS + membership: user can only see quotes from companies they belong to.
   const { data: quote, error: quoteError } = await supabase
     .from('quotes')
-    .select('id, company_id, client_email, companies(email)')
+    .select('id, company_id, client_email, status, created_by, payload, companies(email)')
     .eq('local_id', quoteLocalId)
     .limit(1)
     .maybeSingle()
@@ -88,6 +88,41 @@ Deno.serve(async (req) => {
 
   // The sending domain must not become a spam/phishing relay: mail only goes
   // to the client email saved on the quote (when one is saved).
+  // Internal approval (Fase 2): whoever has approveQuotes OFF — including
+  // every simple user — only emails the client after a superior approved
+  // this quote (or as a follow-up once it is already with the client).
+  // Approvers still need the sendQuotes toggle. The owner always sends.
+  const { data: membership } = await supabase
+    .from('company_members')
+    .select('role, permissions')
+    .eq('company_id', quote.company_id)
+    .eq('user_id', userData.user.id)
+    .maybeSingle()
+  if (!membership) return Response.json({ error: 'quote not found' }, { status: 404, headers: cors })
+  const role = String(membership.role)
+  const rawPerms = (membership.permissions ?? {}) as Record<string, unknown>
+  const approveQuotes = role !== 'member' && rawPerms.approveQuotes === true
+  const sendQuotes = role !== 'member' && rawPerms.sendQuotes === true
+  const approval = ((quote.payload as { quote?: { internalApproval?: Record<string, unknown> } } | null)
+    ?.quote?.internalApproval) ?? null
+  const { data: profile } = await supabase
+    .from('profiles').select('display_name').eq('user_id', userData.user.id).maybeSingle()
+  const myName = String(profile?.display_name ?? '').trim().toLowerCase()
+  const decidedBy = String(approval?.decidedBy ?? '')
+  const decidedById = String(approval?.decidedById ?? '')
+  const approvedBySuperior = approval?.status === 'approved' && decidedBy.length > 0
+    && decidedById !== userData.user.id
+    && (decidedById.length > 0 || decidedBy.trim().toLowerCase() !== myName)
+  const alreadyWithClient = ['sent', 'viewed', 'follow_up', 'approved'].includes(String(quote.status))
+  const canSend = role === 'owner'
+    || (!approveQuotes ? (approvedBySuperior || alreadyWithClient) : sendQuotes)
+  if (!canSend) {
+    return Response.json(
+      { error: 'quote needs internal approval before sending' },
+      { status: 403, headers: cors },
+    )
+  }
+
   const clientEmail = typeof quote.client_email === 'string' ? quote.client_email.trim().toLowerCase() : ''
   if (clientEmail && clientEmail !== to) {
     return Response.json({ error: 'recipient must match the quote client email' }, { status: 403, headers: cors })

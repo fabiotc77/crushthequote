@@ -3,7 +3,6 @@ import { KeyRound, Send, Trash2, Webhook } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 import {
   addWebhook,
-  canUseIntegrations,
   createApiKey,
   dispatchWebhook,
   listApiKeys,
@@ -14,8 +13,9 @@ import {
   type WebhookRow,
 } from '../lib/integrations'
 import type { AppState } from '../types'
+import { canManageSettings, canUseIntegrations, type Access } from '../lib/permissions'
 
-export function IntegrationsSettings({ state }: { state: AppState }) {
+export function IntegrationsSettings({ state, access }: { state: AppState; access: Access }) {
   const { t } = useI18n()
   const [keys, setKeys] = useState<ApiKeyRow[]>([])
   const [hooks, setHooks] = useState<WebhookRow[]>([])
@@ -23,11 +23,11 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
   const [webhookUrl, setWebhookUrl] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
-  const allowed = canUseIntegrations(state)
+  const allowed = canUseIntegrations(access, state.settings)
 
   const refresh = () => {
-    void listApiKeys(state).then(setKeys).catch(() => undefined)
-    void listWebhooks(state).then(setHooks).catch(() => undefined)
+    void listApiKeys(state, access).then(setKeys).catch(() => undefined)
+    void listWebhooks(state, access).then(setHooks).catch(() => undefined)
   }
   useEffect(refresh, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -35,7 +35,9 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
     return (
       <section className="panel">
         <h2>{t('API & Zapier')}</h2>
-        <p>{t('Connect CrushTheQuote to your other tools. Included in the Business plan.')}</p>
+        <p>{canManageSettings(access)
+          ? t('Connect CrushTheQuote to your other tools. Included in the Business plan.')
+          : t('API & Zapier is available to the owner or an administrator with settings permission on the Business plan.')}</p>
       </section>
     )
   }
@@ -52,7 +54,7 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
           type="button"
           className="secondary-button"
           onClick={() => {
-            void createApiKey(state)
+            void createApiKey(state, access)
               .then((key) => { setNewKey(key); setMessage(t('Copy your API key now. It will not be shown again.')); refresh() })
               .catch((error: unknown) => setMessage(`${t('Could not create the key.')} ${(error as { message?: string })?.message ?? ''}`))
           }}
@@ -84,7 +86,7 @@ export function IntegrationsSettings({ state }: { state: AppState }) {
           onClick={() => {
             const url = webhookUrl.trim()
             if (!url.startsWith('https://')) { setMessage(t('Paste a valid https webhook URL.')); return }
-            void addWebhook(state, url)
+            void addWebhook(state, url, access)
               .then(() => { setWebhookUrl(''); setMessage(t('Webhook saved.')); refresh() })
               .catch((error: unknown) => setMessage(`${t('Could not save the webhook.')} ${(error as { message?: string })?.message ?? ''}`))
           }}

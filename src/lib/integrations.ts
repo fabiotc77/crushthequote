@@ -1,11 +1,16 @@
 import { supabase } from './supabase'
 import { ensureCompanyId } from './quoteSync'
 import type { AppState, Quote } from '../types'
+import { canUseIntegrations, type Access } from './permissions'
 
 /** API keys + Zapier webhooks (Business plan, trial included). */
 
-export function canUseIntegrations(state: AppState): boolean {
+function planAllowsIntegrations(state: AppState): boolean {
   return state.settings.selectedPlan === 'business' || state.settings.selectedPlan === 'trial' || !state.settings.selectedPlan
+}
+
+function integrationsAllowed(state: AppState, access?: Access): boolean {
+  return access ? canUseIntegrations(access, state.settings) : planAllowsIntegrations(state)
 }
 
 async function sha256Hex(text: string): Promise<string> {
@@ -16,8 +21,8 @@ async function sha256Hex(text: string): Promise<string> {
 export interface ApiKeyRow { id: string; key_prefix: string; created_at: string; last_used_at: string | null }
 export interface WebhookRow { id: string; url: string; created_at: string }
 
-export async function listApiKeys(state: AppState): Promise<ApiKeyRow[]> {
-  if (!supabase) return []
+export async function listApiKeys(state: AppState, access?: Access): Promise<ApiKeyRow[]> {
+  if (!supabase || !integrationsAllowed(state, access)) return []
   const companyId = await ensureCompanyId(state)
   if (!companyId) return []
   const { data } = await supabase
@@ -30,7 +35,8 @@ export async function listApiKeys(state: AppState): Promise<ApiKeyRow[]> {
 }
 
 /** Creates a key and returns it once — only its hash is stored. */
-export async function createApiKey(state: AppState): Promise<string> {
+export async function createApiKey(state: AppState, access?: Access): Promise<string> {
+  if (!integrationsAllowed(state, access)) throw new Error('API keys require the owner or an administrator with settings permission on the Business plan')
   if (!supabase) throw new Error('not configured')
   const companyId = await ensureCompanyId(state)
   if (!companyId) throw new Error('no signed-in company session — sign in at app.crushthequote.com/login first')
@@ -51,8 +57,8 @@ export async function revokeApiKey(id: string): Promise<void> {
   await supabase.from('api_keys').update({ revoked_at: new Date().toISOString() }).eq('id', id)
 }
 
-export async function listWebhooks(state: AppState): Promise<WebhookRow[]> {
-  if (!supabase) return []
+export async function listWebhooks(state: AppState, access?: Access): Promise<WebhookRow[]> {
+  if (!supabase || !integrationsAllowed(state, access)) return []
   const companyId = await ensureCompanyId(state)
   if (!companyId) return []
   const { data } = await supabase
@@ -64,7 +70,8 @@ export async function listWebhooks(state: AppState): Promise<WebhookRow[]> {
   return (data ?? []) as WebhookRow[]
 }
 
-export async function addWebhook(state: AppState, url: string): Promise<void> {
+export async function addWebhook(state: AppState, url: string, access?: Access): Promise<void> {
+  if (!integrationsAllowed(state, access)) throw new Error('Webhooks require the owner or an administrator with settings permission on the Business plan')
   if (!supabase) throw new Error('not configured')
   const companyId = await ensureCompanyId(state)
   if (!companyId) throw new Error('no signed-in company session — sign in at app.crushthequote.com/login first')
@@ -105,8 +112,8 @@ export async function dispatchWebhook(event: WebhookEvent, quote?: Quote): Promi
 const STATUS_KEY = 'ctq-webhook-statuses'
 
 /** Fires quote.created/sent/approved once per status transition. */
-export function dispatchQuoteStatusWebhooks(state: AppState): void {
-  if (!canUseIntegrations(state)) return
+export function dispatchQuoteStatusWebhooks(state: AppState, access?: Access): void {
+  if (!integrationsAllowed(state, access)) return
   try {
     const previous = JSON.parse(window.localStorage.getItem(STATUS_KEY) ?? '{}') as Record<string, string>
     const next: Record<string, string> = {}
