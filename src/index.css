@@ -909,3 +909,11 @@ html, body { overflow-x: clip; }
 .chat-bubble small{opacity:.65;font-size:.72rem}
 .chat-compose{display:flex;gap:10px}
 .chat-compose input{flex:1}
+
+.chat-messages{padding:8px 4px}
+.chat-bubble{border-radius:18px 18px 18px 6px;box-shadow:0 4px 18px rgba(11,18,32,.06);line-height:1.45}
+.chat-bubble.mine{border-radius:18px 18px 6px 18px}
+.chat-bubble strong{font-size:.8rem;letter-spacing:.01em}
+.chat-compose{align-items:center;background:#fff;border:1px solid rgba(11,18,32,.1);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 8px 28px rgba(11,18,32,.07)}
+.chat-compose input{border:0;outline:0;background:transparent;font-size:1rem}
+.chat-compose .primary-button{border-radius:999px}

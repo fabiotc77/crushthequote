@@ -94,7 +94,6 @@ const ptBR: Record<string, string> = {
   'Talk to your team inside CrushTheQuote.': 'Fale com sua equipe dentro do CrushTheQuote.',
   'No messages yet. Say hello to your team.': 'Nenhuma mensagem ainda. Diga oi para sua equipe.',
   'Write a message to your team': 'Escreva uma mensagem para sua equipe',
-  'Team member': 'Membro da equipe',
   'Owner': 'Dono',
   'Invite pending': 'Convite pendente',
   'Remove invite': 'Remover convite',
