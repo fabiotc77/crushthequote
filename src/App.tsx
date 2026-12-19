@@ -8,6 +8,12 @@ import {
   Settings,
   Users,
   Wrench,
+  Hammer,
+  Lightbulb,
+  Droplet,
+  AirVent,
+  Zap,
+  Drill,
 } from 'lucide-react'
 import { Onboarding } from './components/Onboarding'
 import { MarketingSite } from './components/MarketingSite'
@@ -432,7 +438,8 @@ export default function App() {
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
   }
   if (authUserId && !serverReady) {
-    return <main className="ctq-loading"><div className="ctq-loading-inner"><Logo /><div className="ctq-loading-bar"><span /></div></div></main>
+    const LoadingIcon = [Hammer, Lightbulb, Wrench, Droplet, AirVent, Zap, Drill][Math.floor(Math.random() * 7)]
+    return <main className="ctq-loading"><div className="ctq-loading-inner"><div className="ctq-loading-icon"><LoadingIcon size={62} strokeWidth={1.15} /></div><div className="ctq-loading-lockup"><Logo /><div className="ctq-loading-bar"><span /></div></div><small className="ctq-loading-tag">Price it · Send it · Close it</small></div></main>
   }
   if (!state.settings.onboardingCompleted || accountNeedsOnboarding) {
     const onboardingSettings = accountNeedsOnboarding

@@ -1033,3 +1033,22 @@ html, body { overflow-x: clip; }
 .chat-actions{opacity:1}.chat-delete{color:#dc2626!important}
 .chat-actions{opacity:0}
 .chat-bubble:hover .chat-actions{opacity:1}
+.ctq-orbit{position:relative;width:220px;height:220px;display:grid;place-items:center;margin:0 auto}
+.ctq-orbit .logo{transform:scale(1.5)}
+.ctq-orbit-tool{position:absolute;color:#fff;opacity:.35;animation:ctq-orbit-spin 7s linear infinite,ctq-tool-glow 3.5s ease-in-out infinite}
+.ctq-orbit-tool.t1{top:0;left:50%;margin-left:-13px}
+.ctq-orbit-tool.t2{top:34%;right:0;animation-delay:.7s}
+.ctq-orbit-tool.t3{bottom:0;left:62%;animation-delay:1.4s}
+.ctq-orbit-tool.t4{bottom:0;left:18%;animation-delay:2.1s}
+.ctq-orbit-tool.t5{top:34%;left:0;animation-delay:2.8s}
+@keyframes ctq-tool-glow{0%,100%{opacity:.3;color:#fff}50%{opacity:1;color:#a3e635;filter:drop-shadow(0 0 8px rgba(163,230,53,.8))}}
+@keyframes ctq-orbit-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.ctq-loading-inner{animation:none;gap:30px}
+.ctq-loading-icon{height:72px;display:grid;place-items:center;color:#fff;animation:ctq-icon-fade 2.4s ease-in-out infinite}
+@keyframes ctq-icon-fade{0%{opacity:0;transform:translateY(6px)}18%,82%{opacity:.92;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.ctq-loading-lockup{display:flex;flex-direction:column}
+.ctq-loading-inner .logo{transform:none}
+.ctq-loading-bar{width:auto;margin-left:51px;margin-top:-3px;height:2px;background:rgba(255,255,255,.14)}
+.ctq-loading-bar span{width:100%;transform-origin:left;animation:ctq-fill 3.2s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes ctq-fill{0%{transform:scaleX(0)}55%{transform:scaleX(.62)}85%{transform:scaleX(.9)}100%{transform:scaleX(1)}}
+.ctq-loading-tag{color:#8fa0b8;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
