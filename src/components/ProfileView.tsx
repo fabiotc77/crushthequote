@@ -75,7 +75,7 @@ export function ProfileView({ state, email, onSave }: {
         </button>
         {saved ? <p className="fine-print" role="status">{t('Profile saved.')}</p> : null}
         <div className="inline-actions" style={{ marginTop: 18 }}>
-          <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('https://www.crushthequote.com/')) }}>{t('Sign out')}</button>
+          <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('https://crushthequote.com/')) }}>{t('Sign out')}</button>
         </div>
       </section>
       {isOnlineConfigured ? <TwoFactorSettings /> : null}

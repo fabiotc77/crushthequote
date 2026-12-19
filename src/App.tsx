@@ -713,7 +713,7 @@ function AppWorkspace() {
     return <main className="ctq-loading"><div className="ctq-loading-inner"><div className="ctq-loading-lockup"><Logo /><div className="ctq-loading-bar"><span /></div></div><small className="ctq-loading-tag">Price it · Send it · Close it</small></div></main>
   }
   if (supabase && !authUserId && /(^|\.)crushthequote\.com$/.test(window.location.hostname)) {
-    window.location.replace('https://www.crushthequote.com/')
+    window.location.replace('https://crushthequote.com/')
     return <main className="ctq-loading"><div className="ctq-loading-inner"><div className="ctq-loading-lockup"><Logo /><div className="ctq-loading-bar"><span /></div></div><small className="ctq-loading-tag">Price it · Send it · Close it</small></div></main>
   }
   if (authUserId && accessRemoved) {
