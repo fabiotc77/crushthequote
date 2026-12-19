@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateQuoteTotals } from './pricing'
+import { calculateQuoteTotals, parseLocalizedNumber } from './pricing'
 import type { Quote } from '../types'
 
 const baseQuote: Quote = {
@@ -76,5 +76,23 @@ describe('calculateQuoteTotals', () => {
     expect(totals.priceBeforeTax).toBe(5500)
     expect(totals.taxAmount).toBe(550)
     expect(totals.total).toBe(6050)
+  })
+})
+
+describe('parseLocalizedNumber', () => {
+  it('reads US and PT/ES/FR thousands + decimal conventions', () => {
+    expect(parseLocalizedNumber('1,234.56')).toBe(1234.56)
+    expect(parseLocalizedNumber('1.234,56')).toBe(1234.56)
+    expect(parseLocalizedNumber('12,345,678.90')).toBe(12345678.9)
+    expect(parseLocalizedNumber('12.345.678,90')).toBe(12345678.9)
+  })
+
+  it('keeps single-separator values as before', () => {
+    expect(parseLocalizedNumber('1234.56')).toBe(1234.56)
+    expect(parseLocalizedNumber('1234,56')).toBe(1234.56)
+    expect(parseLocalizedNumber('0,75')).toBe(0.75)
+    expect(parseLocalizedNumber('1.234.567')).toBe(1234567)
+    expect(parseLocalizedNumber('')).toBe(0)
+    expect(parseLocalizedNumber('abc')).toBe(0)
   })
 })

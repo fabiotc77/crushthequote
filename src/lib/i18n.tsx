@@ -52,7 +52,22 @@ export function detectDeviceRegion(): { country: string; currency: string } | nu
   return null
 }
 
-const ptBR: Record<string, string> = {
+export const ptBR: Record<string, string> = {
+  "This is taking longer than usual. Check your connection and try again.": "Está demorando mais que o normal. Verifique sua conexão e tente de novo.",
+  "Your message was not sent. The text is back in the box below.": "Sua mensagem não foi enviada. O texto voltou para a caixa abaixo.",
+  "Loading...": "Carregando...",
+  "Load earlier messages": "Carregar mensagens anteriores",
+  "Loading attachment...": "Carregando anexo...",
+  "Changes requested": "Ajustes pedidos",
+  "We could not load this proposal. Check your connection and try again.": "Não conseguimos carregar esta proposta. Verifique sua conexão e tente de novo.",
+  "Please type your name to approve this proposal.": "Digite seu nome para aprovar esta proposta.",
+  "We could not register your approval. The proposal may have expired — please contact the company that sent it.": "Não conseguimos registrar sua aprovação. A proposta pode ter vencido — fale com a empresa que a enviou.",
+  "This proposal expired on {date} and can no longer be approved online. Please contact the company for a new one.": "Esta proposta venceu em {date} e não pode mais ser aprovada online. Peça uma nova à empresa.",
+  "This proposal has expired and can no longer be approved online. Please contact the company for a new one.": "Esta proposta venceu e não pode mais ser aprovada online. Peça uma nova à empresa.",
+  "Disable two-factor authentication? Your account will be protected by your password only.": "Desativar a autenticação em dois fatores? Sua conta ficará protegida só pela senha.",
+  "Two-factor authentication disabled.": "Autenticação em dois fatores desativada.",
+  "Two-factor authentication is on.": "A autenticação em dois fatores está ativada.",
+  "Disable two-factor authentication": "Desativar autenticação em dois fatores",
   "API & Zapier is available to the owner or an administrator with settings permission on the Business plan.": "API e Zapier estão disponíveis para o dono ou um administrador com permissão de configurações no plano Business.",
   "Approves and sends quotes and sees costs and margin.": "Aprova e envia orçamentos e vê custos e margem.",
   "Ask the owner or an administrator to change company settings.": "Peça ao dono ou a um administrador para alterar as configurações da empresa.",
@@ -995,7 +1010,6 @@ const ptBR: Record<string, string> = {
   'Proof the app pays for itself.': 'Prova de que o app se paga.',
   'Approved gross profit': 'Lucro bruto aprovado',
   'Rescue value waiting': 'Valor em resgate esperando',
-  'Estimated hours saved': 'Horas economizadas estimadas',
   'One recovered job can pay for many months of CrushTheQuote.': 'Um trabalho recuperado pode pagar muitos meses de CrushTheQuote.',
   'Proposal emailed with PDF attached.': 'Proposta enviada por e-mail com PDF anexado.',
   'Server email is not available yet. Use Gmail or Email below.': 'E-mail pelo servidor ainda não está disponível. Use Gmail ou E-mail abaixo.',
@@ -1108,15 +1122,12 @@ const ptBR: Record<string, string> = {
   "Skip questions": "Pular perguntas",
   "Start free, upgrade when it pays for itself.": "Comece grátis e evolua quando se pagar.",
   "Choose your plan": "Escolha seu plano",
-  "Start with 15 days free. After the trial, subscribe to a paid plan or stop using CrushTheQuote. No card required for the trial.": "Comece com 15 dias grátis com acesso completo ao Business. Depois do teste, assine um plano pago ou pare de usar. Sem cartão no teste.",
   "Billing period": "Período de cobrança",
   "Monthly": "Mensal",
   "Annual": "Anual",
   "Free Trial": "Teste grátis",
   "Full Business access for 15 days.": "Business completo por 15 dias.",
   "Everything in Business, unlocked": "Tudo do Business liberado",
-  "No card required": "Sem cartão",
-  "Then choose a paid plan or stop": "Depois escolha um plano pago ou pare",
   "For solo contractors getting organized.": "Para prestador solo se organizar.",
   "Quotes and proposals": "Orçamentos e propostas",
   "Client approval link": "Link de aprovação do cliente",
@@ -1139,6 +1150,129 @@ const ptBR: Record<string, string> = {
   "Beta note: paid checkout is being connected. Choosing a paid plan records your intent and opens the beta app; no charge is made yet.": "Nota beta: a cobrança paga está sendo conectada. Escolher um plano pago registra sua intenção e abre o app beta; nenhuma cobrança é feita ainda.",
   "Loading your workspace...": "Carregando seu espaço...",
 
+  "Previewing {plan} — this does not change your plan.": "Prévia do {plan} — isso não muda o seu plano.",
+  "Exit preview": "Sair da prévia",
+  "Card upfront, then Pro on day 16 unless you cancel or change plan.": "Cartão coletado no início; depois Pro no dia 16, salvo cancelamento ou troca de plano.",
+  "Your 15-day trial ended. You are on Starter now.": "Seu trial de 15 dias terminou. Você está no Starter agora.",
+  "Preview another plan for this session only. The preview is marked on screen, is not saved, does not sync, and does not change your real plan or charges.": "Veja outro plano só nesta sessão. A prévia fica marcada na tela, não é salva, não sincroniza e não muda seu plano real nem cobranças.",
+  "Preview {plan}": "Prévia {plan}",
+  "trial ended, Starter limits apply": "trial encerrado, valem os limites do Starter",
+  "effective": "efetivo",
+  "Change orders are included in Pro and Business.": "Aditivos (change orders) estão incluídos no Pro e no Business.",
+  "Templates are included in Pro and Business.": "Modelos estão incluídos no Pro e no Business.",
+  "Change orders": "Aditivos (change orders)",
+  "Proposal sections": "Seções da proposta",
+  "Card collected upfront at checkout": "Cartão coletado no checkout, no início",
+  "Then Pro at US$14.99/month on day 16": "Depois Pro por US$14.99/mês no dia 16",
+  "Cancel or change plan before day 16": "Cancele ou troque de plano antes do dia 16",
+  "1 user": "1 usuário",
+  "2 users": "2 usuários",
+  "Up to 10 quotes per month": "Até 10 orçamentos por mês",
+  "Unlimited quotes": "Orçamentos ilimitados",
+  "Up to 5 users with permissions": "Até 5 usuários com permissões",
+  "Team chat included (1 user on Starter)": "Chat da equipe incluído (1 usuário no Starter)",
+  "Start with 15 days of full Business free. Your card is collected upfront at checkout and Pro (US$14.99/month) is charged on day 16 unless you cancel or change plan before then. We remind you before the charge.": "Comece com 15 dias de Business completo grátis. Seu cartão é coletado no checkout, no início, e o Pro (US$14.99/mês) é cobrado no dia 16, salvo cancelamento ou troca de plano antes. Avisamos antes da cobrança.",
+  "Beta note: card checkout is being connected, so no charge is made yet in the beta. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and Pro is charged on day 16 unless you cancel or change plan.": "Nota beta: o checkout com cartão está sendo conectado, então ainda não há cobrança no beta. Escolher um plano registra sua intenção; quando o checkout entrar no ar, o cartão é coletado no início e o Pro é cobrado no dia 16, salvo cancelamento ou troca de plano.",
+  // Fase 5 (2026-12-19): chaves completadas — ver i18nParity.test.ts.
+  "API & Zapier": "API e Zapier",
+  "Starter": "Starter",
+  "Pro": "Pro",
+  "Business": "Business",
+  "Accepting your invite...": "Aceitando seu convite...",
+  "Appliances (unless listed), structural wall changes, and hidden damage found after demo (priced by change order).": "Eletrodomésticos (salvo se listados), mudanças estruturais em paredes e danos ocultos após a demolição (orçados por aditivo).",
+  "Approved. Thank you! The company will confirm the next steps.": "Aprovado. Obrigado! A empresa confirmará os próximos passos.",
+  "Approving...": "Aprovando...",
+  "Balance at completion": "Saldo na conclusão",
+  "Bathroom remodel": "Reforma de banheiro",
+  "Cash price": "Preço à vista",
+  "Create your account or sign in with the invited email, then open the invite link again.": "Crie sua conta ou entre com o e-mail convidado e abra o link do convite de novo.",
+  "Deck build / resurface": "Construção / reforma de deck",
+  "Deck build or resurface: framing as needed, decking, railing, stairs and final clean.": "Construção ou reforma de deck: estrutura conforme necessário, assoalho, guarda-corpo, escada e limpeza final.",
+  "Demo and disposal, cabinets as listed, counters and backsplash, sink/faucet hookup, final cleaning.": "Demolição e descarte, armários conforme listados, bancadas e revestimento, ligação de pia/torneira, limpeza final.",
+  "Demo and disposal, plumbing/electrical allowances, tile and grout, vanity and fixtures as listed, final cleaning.": "Demolição e descarte, verbas de hidráulica/elétrica, revestimento e rejunte, gabinete e louças conforme listados, limpeza final.",
+  "Demo/disposal of old decking as listed, framing repairs as listed, decking, railing, stairs and cleanup.": "Demolição/descarte do deck antigo conforme listado, reparos de estrutura conforme listados, assoalho, guarda-corpo, escada e limpeza.",
+  "Deposit to schedule, progress payment at midpoint, balance on completion.": "Entrada para agendar, pagamento intermediário na metade, saldo na conclusão.",
+  "Deposit to start": "Entrada para começar",
+  "Drywall replacement, wallpaper removal, and colors requiring more than two coats (priced by change order).": "Troca de drywall, remoção de papel de parede e cores que exijam mais de duas demãos (orçado por aditivo).",
+  "Flooring installation": "Instalação de piso",
+  "Footings/permits beyond standard, and rotted framing found after demo (priced by change order).": "Fundações/licenças além do padrão e estrutura apodrecida encontrada após a demolição (orçado por aditivo).",
+  "Full bathroom remodel: demo, plumbing and electrical rough-in, waterproofing, tile, vanity, fixtures and final clean.": "Reforma completa de banheiro: demolição, instalações hidráulica e elétrica, impermeabilização, revestimento, gabinete, louças e limpeza final.",
+  "Furniture protection, patching and sanding, primer where needed, two finish coats, cleanup.": "Proteção de móveis, correções e lixamento, selador onde necessário, duas demãos de acabamento, limpeza.",
+  "Interior painting: prep, patching, primer and two finish coats on walls, with trim and ceilings as listed.": "Pintura interna: preparo, correções, selador e duas demãos de acabamento nas paredes, com rodapés/portas e tetos conforme listados.",
+  "Item": "Item",
+  "Kitchen remodel": "Reforma de cozinha",
+  "Kitchen remodel: demo, cabinets, counters, backsplash, plumbing/electrical hookups and final clean.": "Reforma de cozinha: demolição, armários, bancadas, revestimento da parede, ligações hidráulicas/elétricas e limpeza final.",
+  "New flooring installation: removal of old floor, underlayment, installation, transitions and baseboards.": "Instalação de piso novo: remoção do piso antigo, manta, instalação, transições e rodapés.",
+  "Open CrushTheQuote": "Abrir o CrushTheQuote",
+  "Removal and disposal as listed, underlayment, installation, transitions, baseboards and cleanup.": "Remoção e descarte conforme listados, manta, instalação, transições, rodapés e limpeza.",
+  "Save": "Salvar",
+  "Send": "Enviar",
+  "Structural changes, permits beyond standard, and hidden damage found after demo (priced by change order).": "Mudanças estruturais, licenças além do padrão e danos ocultos encontrados após a demolição (orçados por aditivo).",
+  "Subfloor repair beyond minor leveling, and furniture moving beyond standard (priced by change order).": "Reparo de contrapiso além de nivelamento leve e mudança de móveis além do padrão (orçado por aditivo).",
+  "Taxes": "Impostos",
+  "This invite is invalid or expired.": "Este convite é inválido ou expirou.",
+  "You joined the team. Welcome aboard!": "Você entrou para a equipe. Bem-vindo(a)!",
+  "Your name to approve": "Seu nome para aprovar",
+  "Backsplash tile installation": "Assentamento do revestimento da parede",
+  "Cabinet installation and trim": "Instalação de armários e acabamentos",
+  "Cabinets": "Armários",
+  "Cabinets and hardware": "Armários e ferragens",
+  "Composite decking upgrade": "Upgrade para deck compósito",
+  "Counters": "Bancadas",
+  "Countertops, sink and faucet": "Bancadas, cuba e torneira",
+  "Deck boards and fasteners": "Tábuas do deck e fixadores",
+  "Deck lighting package": "Pacote de iluminação do deck",
+  "Decking": "Assoalho do deck",
+  "Decking, railing and stairs installation": "Instalação de assoalho, guarda-corpo e escada",
+  "Demo": "Demolição",
+  "Demo and disposal of old decking": "Demolição e descarte do deck antigo",
+  "Demo, protection and disposal": "Demolição, proteção e descarte",
+  "Finish": "Acabamento",
+  "Fixture install, paint touch-ups and final clean": "Instalação de louças/metais, retoques de pintura e limpeza final",
+  "Fixtures": "Louças e metais",
+  "Flooring and underlayment": "Piso e manta",
+  "Frameless glass shower door": "Box de vidro sem esquadria",
+  "Framing": "Estrutura",
+  "Framing and repairs": "Estrutura e reparos",
+  "Framing lumber and hardware": "Madeira estrutural e ferragens",
+  "Heated bathroom floor": "Piso aquecido do banheiro",
+  "Hookups": "Ligações",
+  "Install": "Instalação",
+  "Island with seating overhang": "Ilha com bancada para banquetas",
+  "Kitchen cabinet painting": "Pintura dos armários da cozinha",
+  "Paint": "Pintura",
+  "Plumbing and electrical hookups (allowance)": "Ligações hidráulicas e elétricas (verba)",
+  "Plumbing and electrical rough-in (allowance)": "Instalações hidráulica e elétrica (verba)",
+  "Premium plank / tile upgrade": "Upgrade para régua/revestimento premium",
+  "Premium washable paint upgrade": "Upgrade para tinta premium lavável",
+  "Prep": "Preparo",
+  "Protection, patching, sanding and primer": "Proteção, correções, lixamento e selador",
+  "Remove and dispose of old flooring": "Remoção e descarte do piso antigo",
+  "Rough-in": "Instalações",
+  "Soft-close doors and drawers package": "Pacote de portas e gavetas com fechamento suave",
+  "Stair treads to match": "Degraus combinando",
+  "Tile": "Revestimento",
+  "Tile installation — floor and shower walls": "Assentamento de revestimento — piso e paredes do box",
+  "Tile, waterproofing, mortar and grout": "Revestimento, impermeabilização, argamassa e rejunte",
+  "Transitions and baseboards": "Transições e rodapés",
+  "Trim": "Rodapés e portas",
+  "Trim, doors and ceilings": "Rodapés, portas e tetos",
+  "Upgrades": "Upgrades",
+  "Vanity, top, toilet, tub/shower and fixtures": "Gabinete, tampo, vaso, banheira/box e metais",
+  "Walls — two finish coats": "Paredes — duas demãos de acabamento",
+  "An account with this email already exists. Sign in instead.": "Já existe uma conta com este e-mail. Entre com ela.",
+  "Check the details and try again.": "Confira os dados e tente de novo.",
+  "Connection problem. Check your internet and try again.": "Problema de conexão. Verifique sua internet e tente de novo.",
+  "Email sending is not set up yet. Please try again later.": "O envio de e-mail ainda não está configurado. Tente de novo mais tarde.",
+  "Please confirm your email first. Check your inbox for the confirmation link.": "Confirme seu e-mail primeiro. Veja o link de confirmação na sua caixa de entrada.",
+  "Sync failed. Your work is saved on this device and will sync when the connection returns.": "A sincronização falhou. Seu trabalho está salvo neste aparelho e sincroniza quando a conexão voltar.",
+  "That record already exists.": "Esse registro já existe.",
+  "The email could not be sent. Please try again.": "Não foi possível enviar o e-mail. Tente de novo.",
+  "Too many attempts. Wait a minute and try again.": "Muitas tentativas. Aguarde um minuto e tente de novo.",
+  "We could not find that. It may have been removed.": "Não encontramos isso. Pode ter sido removido.",
+  "You do not have permission to do that.": "Você não tem permissão para fazer isso.",
+  "Your plan member limit is full. Upgrade to invite more people.": "O limite de membros do seu plano está cheio. Faça upgrade para convidar mais pessoas.",
+  "Your session expired. Sign in again.": "Sua sessão expirou. Entre de novo.",
 }
 
 export function createTranslator(locale: SupportedLocale): Translator {
@@ -1159,6 +1293,45 @@ export function createTranslator(locale: SupportedLocale): Translator {
     }
     return translated
   }
+}
+
+/**
+ * Raw server/Supabase errors never reach the screen (Fase 5): common
+ * messages map to a translated key, anything else becomes a generic
+ * translated message. The raw text still goes to the console for support.
+ */
+const ERROR_KEY_PATTERNS: [RegExp, string][] = [
+  [/invalid login credentials|invalid email or password/i, 'Email or password not recognized. Check both and try again.'],
+  [/email not confirmed/i, 'Please confirm your email first. Check your inbox for the confirmation link.'],
+  [/user already registered|already been registered|already exists.*email/i, 'An account with this email already exists. Sign in instead.'],
+  [/jwt expired|session.*expired|invalid refresh token|refresh token.*not found|not signed in|auth session missing/i, 'Your session expired. Sign in again.'],
+  [/rate limit|too many requests|over_email_send_rate_limit|for security purposes/i, 'Too many attempts. Wait a minute and try again.'],
+  [/failed to fetch|network|load failed|timeout|timed out/i, 'Connection problem. Check your internet and try again.'],
+  [/team limit reached/i, 'Your plan member limit is full. Upgrade to invite more people.'],
+  [/email not configured/i, 'Email sending is not set up yet. Please try again later.'],
+  [/email send failed/i, 'The email could not be sent. Please try again.'],
+  [/permission denied|row-level security|rls|not authorized|no permission|forbidden|42501/i, 'You do not have permission to do that.'],
+  [/duplicate key|unique constraint|already exists|23505/i, 'That record already exists.'],
+  [/not found|no rows|pgrst116/i, 'We could not find that. It may have been removed.'],
+  [/invalid.*email|unable to validate email|weak password|password.*(short|least|characters)|invalid input|violates|23502|23503|22p02/i, 'Check the details and try again.'],
+]
+
+export function errorKeyForMessage(raw: unknown): string {
+  const message =
+    typeof raw === 'string' ? raw : ((raw as { message?: string } | null)?.message ?? '')
+  // A message that is already one of our keys (e.g. sync dispatch) stays.
+  if (message in ptBR || message in esES || message in frFR) return message
+  for (const [pattern, key] of ERROR_KEY_PATTERNS) {
+    if (pattern.test(message)) return key
+  }
+  return 'Something went wrong. Please try again in a moment.'
+}
+
+export function friendlyError(t: Translator, raw: unknown): string {
+  const message =
+    typeof raw === 'string' ? raw : ((raw as { message?: string } | null)?.message ?? '')
+  if (message) console.warn('[ctq] server error:', message)
+  return t(errorKeyForMessage(raw))
 }
 
 interface I18nContextValue {

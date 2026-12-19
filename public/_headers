@@ -25,6 +25,12 @@
 /login
   X-Robots-Tag: noindex, nofollow
 
+/join
+  X-Robots-Tag: noindex, nofollow
+
+/app-shell.html
+  X-Robots-Tag: noindex, nofollow
+
 # Vite emits hashed filenames under /assets, safe to cache forever.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

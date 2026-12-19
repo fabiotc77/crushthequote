@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { CheckCircle2, Circle, Flame, Trophy } from 'lucide-react'
 import { quoteHeatScore } from '../lib/coach'
 import { useI18n } from '../lib/i18n'
+import { planAtLeast } from '../lib/plan'
+import { usePlanGate } from './PlanLock'
 import { calculateQuoteTotals } from '../lib/pricing'
 import type { AppState } from '../types'
 import { isOpen, type MoneyFormatter } from './shared'
@@ -16,6 +18,7 @@ export function MoneyMissions({
   onOpen: (id: string) => void
 }) {
   const { t } = useI18n()
+  const gate = usePlanGate(!planAtLeast(state.settings, 'pro'), t('Closing Coach'))
   const todayKey = `crushthequote-missions-${state.settings.onboardingAccountId ?? 'local'}-${new Date().toISOString().slice(0, 10)}`
   const [done, setDone] = useState<string[]>(() => {
     try {
@@ -101,7 +104,7 @@ export function MoneyMissions({
   if (!missions.length) return null
 
   return (
-    <section className="panel missions-panel">
+    <section className="panel missions-panel" {...gate}>
       <div className="panel-heading">
         <div>
           <p className="eyebrow"><Flame size={15} /> {t('Daily money missions')}</p>

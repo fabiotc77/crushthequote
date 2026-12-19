@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { generateProposalToken, hashProposalToken } from './proposalLinks'
+import { generateProposalToken, hashProposalToken, isProposalExpired } from './proposalLinks'
 
 describe('proposal link tokens', () => {
   it('generates URL-safe tokens with enough entropy and no repeats', () => {
@@ -23,5 +23,22 @@ describe('proposal link tokens', () => {
     const b = await hashProposalToken(generateProposalToken())
     expect(a).toMatch(/^[0-9a-f]{64}$/)
     expect(a).not.toBe(b)
+  })
+})
+
+describe('proposal expiry', () => {
+  const now = new Date('2026-12-19T12:00:00')
+
+  it('is approvable through the end of the validity date', () => {
+    expect(isProposalExpired('2026-12-19', now)).toBe(false)
+    expect(isProposalExpired('2026-12-20', now)).toBe(false)
+    expect(isProposalExpired('2026-12-18', now)).toBe(true)
+  })
+
+  it('handles timestamps, missing and invalid dates', () => {
+    expect(isProposalExpired('2026-12-19T11:59:59.000Z', new Date('2026-12-19T12:00:00.000Z'))).toBe(true)
+    expect(isProposalExpired(undefined, now)).toBe(false)
+    expect(isProposalExpired(null, now)).toBe(false)
+    expect(isProposalExpired('not-a-date', now)).toBe(false)
   })
 })

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#101828"/>
+  <rect x="0" y="606" width="1200" height="24" fill="#84cc16"/>
+  <g transform="translate(96,110)">
+    <rect width="150" height="150" rx="36" fill="#b7f04a"/>
+    <path d="M105 48c-5.6-7.5-14.5-11.7-25-11.7C58.5 36.3 40 53 40 75s18.5 38.7 40 38.7c10.5 0 19.4-4.2 25-11.7" fill="none" stroke="#101828" stroke-width="16" stroke-linecap="round"/>
+    <path d="M92 103l26 26" stroke="#101828" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <text x="96" y="380" font-family="Arial, Helvetica, sans-serif" font-size="92" font-weight="800" fill="#ffffff">CrushThe<tspan fill="#a3e635">Quote</tspan></text>
+  <text x="100" y="452" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#d0d5dd">Price it. Send it. Close it.</text>
+  <text x="100" y="522" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#98a2b3">Quote software for small contractors · 15 days free</text>
+</svg>

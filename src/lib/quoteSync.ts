@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 import type { AppState, Quote } from '../types'
 import { canManageSettings, type Access } from './permissions'
+import { settingsForSync, type ServerPlan } from './plan'
 import {
   chooseActiveMembership,
   hasTeamMemberHistory,
@@ -95,9 +96,13 @@ export async function ensureCompanyId(
     company_email: user.email ?? state.settings.email ?? null,
     company_phone: state.settings.phone || null,
     company_city: state.settings.cityState || null,
-    company_country_code: state.settings.country || 'US',
+    company_country_code: ['US', 'BR', 'CA', 'PT', 'ES', 'FR'].includes(state.settings.country)
+      ? state.settings.country
+      : 'US',
     company_locale: state.settings.locale,
-    company_currency_code: state.settings.currency,
+    company_currency_code: ['USD', 'BRL', 'EUR', 'CAD'].includes(state.settings.currency)
+      ? state.settings.currency
+      : 'USD',
     company_trade: state.settings.trade || null,
   })
   if (error || !companyId) {
@@ -113,7 +118,7 @@ export async function ensureCompanyId(
 function isPermissionError(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false
   return error.code === '42501'
-    || /row-level security|permission denied|not allowed|approval|permission/i.test(error.message ?? '')
+    || /row-level security|permission denied|not allowed|approval|permission|starter.*limit|monthly quote limit/i.test(error.message ?? '')
 }
 
 function isUniqueViolation(error: { code?: string; message?: string } | null): boolean {
@@ -464,7 +469,7 @@ export async function syncQuotesToSupabase(state: AppState, access?: Access): Pr
         sent_at: effective.sentAt || null,
         viewed_at: effective.viewedAt || null,
         ...(effective.createdById ? { created_by: effective.createdById } : {}),
-        payload: { quote: effective, settings: state.settings },
+        payload: { quote: effective, settings: settingsForSync(state.settings) },
       })
     }
 
@@ -610,13 +615,43 @@ export async function loadQuotesFromSupabase(state: AppState): Promise<Quote[] |
   return remote ? mergeServerQuotes(state.quotes, remote) : null
 }
 
-export async function loadCompanySettings(state: AppState): Promise<{ businessName?: string; ownerName?: string; locale?: string } | null> {
+export interface CompanyServerSettings {
+  businessName?: string
+  ownerName?: string
+  locale?: string
+  /** Server plan/trial (Fase 4): the source of truth for gating. */
+  serverPlan?: ServerPlan
+}
+
+export async function loadCompanySettings(state: AppState): Promise<CompanyServerSettings | null> {
   if (!supabase) return null
   try {
     const companyId = await ensureCompanyId(state)
     if (!companyId) return null
-    const { data } = await supabase.from('companies').select('name, owner_name, locale').eq('id', companyId).maybeSingle()
+    // trial_ends_at arrives with the Fase 2 SQL; before it runs the
+    // select fails, so fall back to plan + created_at (trial window =
+    // creation + 15 days). The client works before and after the SQL.
+    const full = await supabase
+      .from('companies')
+      .select('name, owner_name, locale, plan, trial_ends_at, created_at')
+      .eq('id', companyId)
+      .maybeSingle()
+    const data = full.data ?? (await supabase
+      .from('companies')
+      .select('name, owner_name, locale, plan, created_at')
+      .eq('id', companyId)
+      .maybeSingle()).data
     if (!data) return null
-    return { businessName: data.name as string, ownerName: (data.owner_name as string) || undefined, locale: (data.locale as string) || undefined }
+    const row = data as Record<string, unknown>
+    return {
+      businessName: row.name as string,
+      ownerName: (row.owner_name as string) || undefined,
+      locale: (row.locale as string) || undefined,
+      serverPlan: {
+        plan: (row.plan as string) ?? null,
+        trialEndsAt: (row.trial_ends_at as string) ?? null,
+        companyCreatedAt: (row.created_at as string) ?? null,
+      },
+    }
   } catch { return null }
 }

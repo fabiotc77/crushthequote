@@ -4,15 +4,15 @@ import { createTranslator, LanguageSwitcher, normalizeLocale, regionForLocale, t
 import type { CompanySettings, SelectedPlan } from '../types'
 import { Field, Logo } from './shared'
 
-const currencyByCountry: Record<string,string> = { US:'USD', BR:'BRL', CA:'CAD', PT:'EUR', ES:'EUR', FR:'EUR', AU:'AUD', GB:'GBP' }
+const currencyByCountry: Record<string,string> = { US:'USD', BR:'BRL', CA:'CAD', PT:'EUR', ES:'EUR', FR:'EUR' }
 const teamSizes = ['Just me','2–5 people','6–15 people','16+ people']
 const goals = ['Close more quotes','Price with better margins','Follow up without forgetting','Save time on proposals']
 type Plan = { id:SelectedPlan; name:string; monthly:number; annual:number; blurb:string; features:string[]; featured?:boolean }
 const plans: Plan[] = [
-  {id:'trial',name:'Free Trial',monthly:0,annual:0,blurb:'Full Business access for 15 days.',features:['Everything in Business, unlocked','No card required','Then choose a paid plan or stop']},
-  {id:'starter',name:'Starter',monthly:9.99,annual:99,blurb:'For solo contractors getting organized.',features:['Quotes and proposals','Client approval link','Basic follow-up']},
-  {id:'pro',name:'Pro',monthly:14.99,annual:149,blurb:'For contractors who want to close more.',features:['Everything in Starter','Templates and price book','Rescue and closing coach','Photos, options and packages'],featured:true},
-  {id:'business',name:'Business',monthly:29.99,annual:299,blurb:'For growing teams and tighter control.',features:['Everything in Pro','Team-ready workflows','Reports and margin control']},
+  {id:'trial',name:'Free Trial',monthly:0,annual:0,blurb:'Full Business access for 15 days.',features:['Everything in Business, unlocked','Card collected upfront at checkout','Then Pro at US$14.99/month on day 16','Cancel or change plan before day 16']},
+  {id:'starter',name:'Starter',monthly:9.99,annual:99,blurb:'For solo contractors getting organized.',features:['1 user','Up to 10 quotes per month','Quotes and proposals','Client approval link','Team chat included (1 user on Starter)']},
+  {id:'pro',name:'Pro',monthly:14.99,annual:149,blurb:'For contractors who want to close more.',features:['Everything in Starter','2 users','Unlimited quotes','Templates and price book','Rescue and closing coach','Photos, options and packages'],featured:true},
+  {id:'business',name:'Business',monthly:29.99,annual:299,blurb:'For growing teams and tighter control.',features:['Everything in Pro','Up to 5 users with permissions','Team-ready workflows','Reports and margin control']},
 ]
 
 export function Onboarding({settings,onComplete}:{settings:CompanySettings;onComplete:(settings:CompanySettings)=>void}) {
@@ -36,10 +36,10 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
       <p className="onboarding-intro">{t('Thirty seconds, no interrogation. We use this to set up your workspace and first quote.')}</p>
       <div className="form-grid two">
         <Field label={t('Country')}><select value={draft.country} onChange={e=>changeCountry(e.target.value)}>
-          <option value="US">{t('United States')}</option><option value="BR">{t('Brazil')}</option><option value="CA">{t('Canada')}</option><option value="PT">{t('Portugal')}</option><option value="ES">{t('Spain')}</option><option value="FR">{t('France')}</option><option value="AU">{t('Australia')}</option><option value="GB">{t('United Kingdom')}</option>
+          <option value="US">{t('United States')}</option><option value="BR">{t('Brazil')}</option><option value="CA">{t('Canada')}</option><option value="PT">{t('Portugal')}</option><option value="ES">{t('Spain')}</option><option value="FR">{t('France')}</option>
         </select></Field>
         <Field label={t('Workspace currency')} hint={t('This currency will be used in new quotes and client proposals.')}><select value={draft.currency} onChange={e=>patch({currency:e.target.value})}>
-          <option value="USD">{t('USD — US dollar')}</option><option value="BRL">{t('BRL — Brazilian real')}</option><option value="EUR">{t('EUR — Euro')}</option><option value="CAD">{t('CAD — Canadian dollar')}</option><option value="AUD">AUD</option><option value="GBP">GBP</option>
+          <option value="USD">{t('USD — US dollar')}</option><option value="BRL">{t('BRL — Brazilian real')}</option><option value="EUR">{t('EUR — Euro')}</option><option value="CAD">{t('CAD — Canadian dollar')}</option>
         </select></Field>
         <Field label={t('Business name')}><input value={draft.businessName} onChange={e=>patch({businessName:e.target.value})}/></Field>
         <Field label={t('Your trade')} hint={t('We use this to start your first quote with the right items. Skip the interrogation.')}><select value={draft.trade} onChange={e=>patch({trade:e.target.value})}>
@@ -59,7 +59,7 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
       <button className="text-button onboarding-back" onClick={()=>setStep('questions')}><ArrowLeft size={17}/> {t('Back')}</button>
       <p className="tagline onboarding-tagline"><Sparkles size={16}/> {t('Start free, upgrade when it pays for itself.')}</p>
       <h1>{t('Choose your plan')}</h1>
-      <p className="onboarding-intro">{t('Start with 15 days free. After the trial, subscribe to a paid plan or stop using CrushTheQuote. No card required for the trial.')}</p>
+      <p className="onboarding-intro">{t('Start with 15 days of full Business free. Your card is collected upfront at checkout and Pro (US$14.99/month) is charged on day 16 unless you cancel or change plan before then. We remind you before the charge.')}</p>
       <div className="billing-toggle" role="group" aria-label={t('Billing period')}>
         <button type="button" className={billing==='monthly'?'active':''} onClick={()=>setBilling('monthly')}>{t('Monthly')}</button>
         <button type="button" className={billing==='annual'?'active':''} onClick={()=>setBilling('annual')}>{t('Annual')}</button>
@@ -74,7 +74,7 @@ export function Onboarding({settings,onComplete}:{settings:CompanySettings;onCom
           <button className={plan.featured||plan.id==='trial'?'primary-button':'secondary-button'} onClick={()=>choosePlan(plan.id)}>{plan.id==='trial'?t('Start free Business trial'):t('Choose {plan}',{plan:t(plan.name)})}</button>
         </article>})}
       </div>
-      <p className="onboarding-beta-note">{t('Beta note: paid checkout is being connected. Choosing a paid plan records your intent and opens the beta app; no charge is made yet.')}</p>
+      <p className="onboarding-beta-note">{t('Beta note: card checkout is being connected, so no charge is made yet in the beta. Choosing a plan records your intent; when checkout goes live, the card is collected upfront and Pro is charged on day 16 unless you cancel or change plan.')}</p>
     </>}
   </section></main>
 }

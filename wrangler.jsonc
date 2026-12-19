@@ -1,10 +1,12 @@
 {
-  // Cloudflare Workers static assets: serve the Vite build with SPA
-  // fallback so /login, /p/{token} and /site work as direct links.
+  // Cloudflare Workers static assets. Marketing routes are prerendered
+  // to real HTML files at build time (scripts/prerender-seo.mjs); app
+  // routes (/login, /join, /p/{token}, /site) rewrite to app-shell.html
+  // via public/_redirects. Anything else is a real 404 (404.html).
   "name": "crushthequote",
   "compatibility_date": "2025-01-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "404-page"
   }
 }

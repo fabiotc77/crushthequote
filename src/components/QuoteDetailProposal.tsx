@@ -46,6 +46,8 @@ import {
 import { SendProposalButtons } from './SendProposalButtons'
 import { createProposalLink } from '../lib/proposalLinks'
 import { coachPlan } from '../lib/coach'
+import { planAtLeast } from '../lib/plan'
+import { usePlanGate, usePlanLock } from './PlanLock'
 import { ProposalPhotoGallery } from './ProposalPhotos'
 import { paymentPlanForQuote } from '../lib/paymentOptions'
 import {
@@ -155,6 +157,11 @@ export function QuoteDetail({
   const mayDelete = canDeleteQuote(access, quote)
   const maySend = canSendQuote(access, quote)
   const mayApprove = canApproveQuote(access, quote)
+  const proFeatures = planAtLeast(settings, 'pro')
+  const planLock = usePlanLock()
+  const coachGate = usePlanGate(!proFeatures, t('Closing Coach'))
+  const packagesGate = usePlanGate(!proFeatures, t('Good / Better / Best packages'))
+  const cadenceGate = usePlanGate(!proFeatures, t('Follow-up cadence'))
   const mustAskApproval = needsInternalApproval(access)
   const requestApproval = () => onUpdate({
     ...quote,
@@ -264,8 +271,8 @@ export function QuoteDetail({
         <button className="primary-button" onClick={onProposal}><Eye size={17} /> {t('Client proposal')}</button>
         {mayEdit ? <button className="secondary-button" onClick={onEdit}>{t('Edit quote')}</button> : null}
         {canCreateQuotes(access) ? <button className="secondary-button" onClick={onDuplicate}><Copy size={16} /> {t('Duplicate')}</button> : null}
-        {onSaveTemplate && seeCosts ? <button className="secondary-button" onClick={onSaveTemplate}>{t('Save as template')}</button> : null}
-        {onChangeOrder && quote.status === 'approved' && canCreateQuotes(access) ? <button className="secondary-button" onClick={onChangeOrder}>{t('Create change order')}</button> : null}
+        {onSaveTemplate && seeCosts ? <button className="secondary-button" onClick={() => proFeatures ? onSaveTemplate() : planLock({ feature: t('Price book & templates'), plan: 'Pro' })}>{t('Save as template')}{proFeatures ? '' : ' · Pro'}</button> : null}
+        {onChangeOrder && quote.status === 'approved' && canCreateQuotes(access) ? <button className="secondary-button" onClick={() => proFeatures ? onChangeOrder() : planLock({ feature: t('Change orders'), plan: 'Pro' })}>{t('Create change order')}{proFeatures ? '' : ' · Pro'}</button> : null}
         {quote.clientEmail && maySend ? (
           <a className="secondary-button" href={`mailto:${quote.clientEmail}?subject=${encodeURIComponent(t('Your proposal from {business}', { business: settings.businessName }))}&body=${encodeURIComponent(message)}`}>
             <Mail size={16} /> {t('Email')}
@@ -377,7 +384,7 @@ export function QuoteDetail({
       </section>
 
       {maySend ? (
-      <section className="panel coach-panel">
+      <section className="panel coach-panel" {...coachGate}>
         <div className="section-title">
           <BrainCircuit size={22} />
           <div>
@@ -416,7 +423,7 @@ export function QuoteDetail({
       </section>
       ) : null}
 
-      <section className="panel packages-panel">
+      <section className="panel packages-panel" {...packagesGate}>
         <div className="section-title">
           <Sparkles size={22} />
           <div>
@@ -482,7 +489,7 @@ export function QuoteDetail({
         </div>
       </section>
 
-      <section className="panel cadence-panel">
+      <section className="panel cadence-panel" {...cadenceGate}>
         <div className="section-title">
           <CalendarClock size={22} />
           <div>
@@ -748,13 +755,14 @@ export function CustomerProposal({
   const optionalItems = quote.items.filter((item) => item.optional && item.description.trim())
   const firstName = quote.clientName.split(' ')[0] || 'there'
   const [signatureName, setSignatureName] = useState(quote.signatureName ?? '')
-  const packageFactor = quote.selectedPackage === 'essential' ? 0.9 : quote.selectedPackage === 'premium' ? 1.18 : 1
+  const proFeatures = planAtLeast(settings, 'pro')
+  const packageFactor = !proFeatures ? 1 : quote.selectedPackage === 'essential' ? 0.9 : quote.selectedPackage === 'premium' ? 1.18 : 1
   const mayEdit = canEditQuote(access, quote)
   const maySend = canSendQuote(access, quote)
   const packageTotal = totals.grandTotalWithSelectedOptions * packageFactor
 
   const toggleOptional = (id: string) => {
-    if (!mayEdit) return
+    if (!mayEdit || !proFeatures) return
     const selected = quote.selectedOptionalIds.includes(id)
       ? quote.selectedOptionalIds.filter((itemId) => itemId !== id)
       : [...quote.selectedOptionalIds, id]
@@ -842,6 +850,7 @@ export function CustomerProposal({
 
         <ProposalPhotoGallery photos={quote.photos} />
 
+        {proFeatures ? (
         <section className="proposal-section package-choice-section">
           <h2>{t('Choose your level')}</h2>
           <p>{t('Pick the option that fits. Your total updates instantly.')}</p>
@@ -860,6 +869,7 @@ export function CustomerProposal({
             ))}
           </div>
         </section>
+        ) : null}
 
         <section className="proposal-section">
           <h2>{t('Investment')}</h2>

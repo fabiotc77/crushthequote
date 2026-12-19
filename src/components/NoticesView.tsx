@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell, CheckCircle2, Clock3, Trash2 } from 'lucide-react'
+import { Bell, CheckCircle2, CircleAlert, Clock3, Trash2 } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 import type { Quote } from '../types'
 
@@ -55,8 +55,10 @@ export function NoticesView({ quotes, userId, seen, onOpen }: {
       )}
       <div className="notice-list">
         {notices.map((quote) => {
-          const pending = quote.internalApproval?.status === 'pending'
-          const unread = pending || !seen.has(quote.id)
+          const status = quote.internalApproval?.status
+          const pending = status === 'pending'
+          const changesRequested = status === 'changes_requested'
+          const unread = pending || !(seen.has(quote.id) || seen.has(`${quote.id}:${status}:${quote.internalApproval?.decidedAt ?? ''}`))
           return (
             <div key={quote.id} className={unread ? 'notice-row unread' : 'notice-row'}>
               <input
@@ -65,12 +67,12 @@ export function NoticesView({ quotes, userId, seen, onOpen }: {
                 onChange={() => toggle(quote.id)}
                 aria-label={t('Select notice')}
               />
-              <span className={pending ? 'notice-icon pending' : 'notice-icon approved'}>
-                {pending ? <Clock3 size={18} /> : <CheckCircle2 size={18} />}
+              <span className={pending ? 'notice-icon pending' : changesRequested ? 'notice-icon changes' : 'notice-icon approved'}>
+                {pending ? <Clock3 size={18} /> : changesRequested ? <CircleAlert size={18} /> : <CheckCircle2 size={18} />}
               </span>
               <button type="button" className="notice-main" onClick={() => onOpen(quote.id)}>
                 <strong>{quote.number} · {quote.projectTitle}</strong>
-                <small>{quote.clientName} · {pending ? t('Pending approvals') : t('Approved')}</small>
+                <small>{quote.clientName} · {pending ? t('Pending approvals') : changesRequested ? t('Changes requested') : t('Approved')}</small>
               </button>
             </div>
           )

@@ -3,13 +3,12 @@ import { Building2, Download, Globe2, ImagePlus, RotateCcw, Save, Settings, Tras
 import type { AppState, CompanySettings } from '../types'
 import { normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { depositOptions, Field, marginOptions, NumberSelect, taxOptions, validityOptions } from './shared'
-import { TwoFactorSettings } from './TwoFactorSettings'
 import { IntegrationsSettings } from './IntegrationsSettings'
 import { PhoneInput } from './PhoneInput'
 import { defaultPhoneCountry, type PhoneCountryCode } from '../lib/phone'
 import { uploadImageDataUrl } from '../lib/storage'
 import { isOnlineConfigured } from '../lib/supabase'
-import { PLAN_LABELS } from '../lib/plan'
+import { effectivePlan, PLAN_LABELS, trialDaysLeft, trialState } from '../lib/plan'
 import type { SelectedPlan } from '../types'
 import { canExportData, canManageSettings, type Access } from '../lib/permissions'
 
@@ -19,12 +18,17 @@ export function SettingsView({
   onSave,
   onReset,
   onLanguageChange,
+  planPreview,
+  onPlanPreview,
 }: {
   state: AppState
   access: Access
   onSave: (settings: CompanySettings) => void
   onReset: () => void
   onLanguageChange: (locale: SupportedLocale) => void
+  /** Session-only preview; never saved or synced as the real plan. */
+  planPreview: SelectedPlan | null
+  onPlanPreview: (preview: SelectedPlan | null) => void
 }) {
   const { t } = useI18n()
   const [settings, setSettings] = useState(state.settings)
@@ -240,7 +244,6 @@ export function SettingsView({
         <p className="fine-print">{t('Alpha is available in English and Português (BR). Country and currency fields are already prepared for Canada and Europe.')}</p>
       </section>
 
-      {isOnlineConfigured ? <TwoFactorSettings /> : null}
       {isOnlineConfigured ? <IntegrationsSettings state={state} access={access} /> : null}
       {canExportData(access) ? (
       <section className="panel danger-zone">
@@ -265,15 +268,27 @@ export function SettingsView({
       {access.isOwner ? (
       <section className="panel">
         <h2>{t('Your plan')}</h2>
-        <p>{t('Current plan')}: <strong>{PLAN_LABELS[settings.selectedPlan ?? 'trial']}</strong></p>
-        <p className="fine-print">{t('Preview another plan to see what each one unlocks. While payments are not live, switching here is only a preview and charges nothing.')}</p>
+        <p>{t('Current plan')}: <strong>{PLAN_LABELS[state.settings.selectedPlan ?? 'starter']}</strong>
+          {trialState(state.settings) === 'active'
+            ? <> · {trialDaysLeft(state.settings)} {t('days left')}</>
+            : trialState(state.settings) === 'expired'
+              ? <> · {t('trial ended, Starter limits apply')}</>
+              : null}
+          {' '}({t('effective')}: {PLAN_LABELS[effectivePlan(state.settings)]})</p>
+        <p className="fine-print">{t('Preview another plan for this session only. The preview is marked on screen, is not saved, does not sync, and does not change your real plan or charges.')}</p>
         <div className="inline-actions">
-          {(['starter', 'pro', 'business', 'trial'] as SelectedPlan[]).map((plan) => (
-            <button key={plan} type="button" className={settings.selectedPlan === plan ? 'primary-button' : 'secondary-button'}
-              onClick={() => { const next = { ...settings, selectedPlan: plan }; setSettings(next); onSave(next) }}>
-              {PLAN_LABELS[plan]}
+          {(['starter', 'pro', 'business'] as SelectedPlan[]).map((plan) => (
+            <button key={plan} type="button" aria-pressed={planPreview === plan}
+              className={planPreview === plan ? 'primary-button' : 'secondary-button'}
+              onClick={() => onPlanPreview(planPreview === plan ? null : plan)}>
+              {t('Preview {plan}', { plan: PLAN_LABELS[plan] })}
             </button>
           ))}
+          {planPreview ? (
+            <button type="button" className="secondary-button" onClick={() => onPlanPreview(null)}>
+              {t('Exit preview')}
+            </button>
+          ) : null}
         </div>
       </section>
       ) : null}

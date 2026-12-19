@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Crown, Mail, Shield, Trash2, User, Users } from 'lucide-react'
-import { useI18n } from '../lib/i18n'
-import { effectivePlan } from '../lib/plan'
+import { friendlyError, useI18n } from '../lib/i18n'
+import { effectivePlan, planMemberLimit } from '../lib/plan'
 import type { AppState, TeamInvite, TeamPermissions, TeamRole } from '../types'
 import { Field, uid } from './shared'
 import { usePlanLock } from './PlanLock'
@@ -30,15 +30,17 @@ const PERMISSION_LABELS: { key: keyof TeamPermissions; label: string }[] = [
   { key: 'manageSettings', label: 'Manage company settings' },
 ]
 
-export function TeamView({ state, access, onInvitesChange }: {
+export function TeamView({ state, access, onInvitesChange, realSettings }: {
   state: AppState
   access: Access
   onInvitesChange: (invites: TeamInvite[]) => void
+  /** Real (non-preview) settings: invites obey the real plan/seats. */
+  realSettings?: AppState['settings']
 }) {
   const { t } = useI18n()
   const planLock = usePlanLock()
   const plan = effectivePlan(state.settings)
-  const limit = plan === 'business' ? 5 : plan === 'pro' ? 2 : 1
+  const limit = planMemberLimit(state.settings)
   const invites = state.teamInvites ?? []
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<TeamRole>('member')
@@ -56,7 +58,7 @@ export function TeamView({ state, access, onInvitesChange }: {
     if (!window.confirm(t('Remove {email}? This deletes their access and login account. Their quotes stay with the company.', { email: member.email }))) return
     if (!supabase) return
     const { data, error } = await supabase.functions.invoke('remove-team-member', { body: { memberUserId: member.user_id } })
-    if (error || data?.error) { setMessage(t('Could not remove the member: {error}', { error: data?.error ?? error?.message ?? 'unknown' })); return }
+    if (error || data?.error) { setMessage(t('Could not remove the member: {error}', { error: friendlyError(t, data?.error ?? error ?? 'unknown') })); return }
     setMembers((current) => current.filter((row) => row.user_id !== member.user_id))
     setMessage(t('Member removed. Their quotes stay with the company.'))
   }
@@ -74,16 +76,19 @@ export function TeamView({ state, access, onInvitesChange }: {
     if (!canInviteMembers(access)) { setMessage(t('You do not have permission to invite team members.')); return }
     if (!allowedRoles.includes(role)) { setMessage(t('You do not have permission to invite team members.')); return }
     if (plan === 'starter') { planLock({ feature: t('Team'), plan: 'Pro' }); return }
+    // A session preview never invites for real: real plan + seats rule.
+    const realPlan = effectivePlan(realSettings ?? state.settings)
+    if (realPlan === 'starter') { planLock({ feature: t('Team'), plan: 'Pro' }); return }
     if (!email.includes('@')) { setMessage(t('Enter a valid email.')); return }
-    if (seatsUsed >= limit) { setMessage(t('Your plan member limit is full.')); return }
+    if (seatsUsed >= planMemberLimit(realSettings ?? state.settings)) { setMessage(t('Your plan member limit is full.')); return }
     const safePermissions = sanitizeInvitePermissions(access, role, permissions)
     setMessage(t('Sending invite...'))
     if (supabase) {
       const { data, error } = await supabase.functions.invoke('send-team-invite', {
-        body: { email: email.trim(), role, permissions: safePermissions },
+        body: { email: email.trim(), role, permissions: safePermissions, locale: state.settings.locale },
       })
       if (error || data?.error) {
-        setMessage(t('Could not send the invite: {error}', { error: data?.error ?? error?.message ?? 'unknown' }))
+        setMessage(t('Could not send the invite: {error}', { error: friendlyError(t, data?.error ?? error ?? 'unknown') }))
         return
       }
     }

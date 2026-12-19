@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { I18nProvider, normalizeLocale, useI18n, type SupportedLocale } from '../lib/i18n'
 import { formatCurrency, formatDate } from '../lib/pricing'
 import { paymentPlanForQuote } from '../lib/paymentOptions'
+import { isProposalExpired } from '../lib/proposalLinks'
 import type { CompanySettings, Quote } from '../types'
 import { ProposalPhotoGallery } from './ProposalPhotos'
 
@@ -45,7 +46,7 @@ interface PublicData {
 export function PublicProposal({ token }: { token: string }) {
   const [locale, setLocale] = useState<SupportedLocale>('en-US')
   const [data, setData] = useState<PublicData | null>(null)
-  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading')
 
   useEffect(() => {
     let cancelled = false
@@ -54,11 +55,22 @@ export function PublicProposal({ token }: { token: string }) {
         setState('missing')
         return
       }
-      const { data: result, error } = await supabase.rpc('get_public_proposal', {
-        proposal_token: token,
-      })
+      let result: unknown
+      try {
+        // A hung request must not leave the client on "Loading" forever.
+        const response = await Promise.race([
+          supabase.rpc('get_public_proposal', { proposal_token: token }),
+          new Promise<never>((_, reject) =>
+            window.setTimeout(() => reject(new Error('timeout')), 15000)),
+        ])
+        if (response.error) throw response.error
+        result = response.data
+      } catch {
+        if (!cancelled) setState('error')
+        return
+      }
       if (cancelled) return
-      if (error || !result) {
+      if (!result) {
         setState('missing')
         return
       }
@@ -100,18 +112,32 @@ function PublicProposalBody({
 }: {
   token: string
   data: PublicData | null
-  state: 'loading' | 'ready' | 'missing'
+  state: 'loading' | 'ready' | 'missing' | 'error'
 }) {
   const { t, locale } = useI18n()
   const [signerName, setSignerName] = useState('')
   const [approved, setApproved] = useState(false)
   const [approving, setApproving] = useState(false)
+  const [approveError, setApproveError] = useState('')
 
   if (state === 'loading') {
     return (
       <main className="auth-page">
         <section className="panel auth-card">
           <p>{t('Loading proposal...')}</p>
+        </section>
+      </main>
+    )
+  }
+  if (state === 'error') {
+    return (
+      <main className="auth-page">
+        <section className="panel auth-card">
+          <h1>{t('Proposal')}</h1>
+          <p>{t('We could not load this proposal. Check your connection and try again.')}</p>
+          <button type="button" className="primary-button" onClick={() => window.location.reload()}>
+            {t('Try again')}
+          </button>
         </section>
       </main>
     )
@@ -133,16 +159,29 @@ function PublicProposalBody({
   const money = (value: number) => formatCurrency(value, currency, locale)
   const companyName = settings?.businessName ?? data.company_name ?? ''
   const alreadyApproved = approved || data.status === 'approved' || quote?.status === 'approved'
+  const validUntil = data.valid_until ?? quote?.validUntil
+  const expired = !alreadyApproved && isProposalExpired(validUntil)
 
   const approve = async () => {
-    if (!supabase || approving || alreadyApproved) return
+    if (!supabase || approving || alreadyApproved || expired) return
+    if (!signerName.trim()) {
+      setApproveError(t('Please type your name to approve this proposal.'))
+      return
+    }
+    setApproveError('')
     setApproving(true)
     try {
-      const { error } = await supabase.rpc('approve_public_proposal', {
+      const { data: result, error } = await supabase.rpc('approve_public_proposal', {
         proposal_token: token,
-        signer_name: signerName.trim() || null,
+        signer_name: signerName.trim(),
       })
-      if (!error) setApproved(true)
+      if (error || result !== true) {
+        setApproveError(t('We could not register your approval. The proposal may have expired — please contact the company that sent it.'))
+        return
+      }
+      setApproved(true)
+    } catch {
+      setApproveError(t('We could not register your approval. The proposal may have expired — please contact the company that sent it.'))
     } finally {
       setApproving(false)
     }
@@ -266,17 +305,26 @@ function PublicProposalBody({
             <p className="proposal-approved">
               <BadgeCheck size={18} /> {t('Approved. Thank you! The company will confirm the next steps.')}
             </p>
+          ) : expired ? (
+            <p className="form-error" role="alert">
+              {validUntil
+                ? t('This proposal expired on {date} and can no longer be approved online. Please contact the company for a new one.', { date: formatDate(validUntil, locale) })
+                : t('This proposal has expired and can no longer be approved online. Please contact the company for a new one.')}
+            </p>
           ) : (
             <>
               <label>
                 {t('Your name to approve')}
                 <input
                   value={signerName}
-                  onChange={(event) => setSignerName(event.target.value)}
+                  onChange={(event) => { setSignerName(event.target.value); setApproveError('') }}
                   placeholder={data.client_name ?? ''}
                   autoComplete="name"
+                  required
+                  aria-invalid={Boolean(approveError)}
                 />
               </label>
+              {approveError ? <p className="form-error" role="alert">{approveError}</p> : null}
               <button className="primary-button" onClick={() => void approve()} disabled={approving}>
                 {approving ? t('Approving...') : t('Approve proposal')}
               </button>

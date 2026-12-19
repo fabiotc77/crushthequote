@@ -30,6 +30,17 @@ export async function hashProposalToken(token: string): Promise<string> {
     .join('')
 }
 
+/** A proposal stays approvable through the end of its validity date. */
+export function isProposalExpired(validUntil?: string | null, now: Date = new Date()): boolean {
+  if (!validUntil) return false
+  // Date-only values (2026-12-19) expire at local end of day; full
+  // timestamps expire at that instant.
+  const expiry = /^\d{4}-\d{2}-\d{2}$/.test(validUntil)
+    ? new Date(`${validUntil}T23:59:59`)
+    : new Date(validUntil)
+  return !Number.isNaN(expiry.getTime()) && expiry.getTime() < now.getTime()
+}
+
 function linkExpiry(quote: Quote): string | null {
   // Expire the link at the end of the proposal validity date when the
   // contractor set one; otherwise the link stays valid until revoked.

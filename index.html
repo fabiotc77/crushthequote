@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Contractor Quote &amp; Estimate Software | CrushTheQuote</title>
-    <meta name="description" content="CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. From US$9.99/month." />
+    <meta name="description" content="CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. 15-day free trial, then from US$9.99/month." />
     <meta name="theme-color" content="#101828" />
     <link rel="canonical" href="https://crushthequote.com/en/" />
     <link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
@@ -16,7 +16,9 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CrushTheQuote" />
     <meta property="og:title" content="Contractor Quote &amp; Estimate Software | CrushTheQuote" />
-    <meta property="og:description" content="CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. From US$9.99/month." />
+    <meta property="og:description" content="CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. 15-day free trial, then from US$9.99/month." />
+    <meta property="og:image" content="https://crushthequote.com/og-image.png" />
+    <meta property="og:image:alt" content="CrushTheQuote — Price it. Send it. Close it." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:url" content="https://crushthequote.com/en/" />
@@ -24,9 +26,10 @@
     <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:locale:alternate" content="es_ES" />
     <meta property="og:locale:alternate" content="fr_FR" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://crushthequote.com/og-image.png" />
     <meta name="twitter:title" content="Contractor Quote &amp; Estimate Software | CrushTheQuote" />
-    <meta name="twitter:description" content="CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. From US$9.99/month." />
+    <meta name="twitter:description" content="CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. 15-day free trial, then from US$9.99/month." />
     <script id="ctq-jsonld" type="application/ld+json">
       [
         {
@@ -36,6 +39,7 @@
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "Web",
           "url": "https://crushthequote.com/en/",
+          "image": "https://crushthequote.com/og-image.png",
           "inLanguage": ["en-US", "pt-BR", "es-ES", "fr-FR"],
           "description": "Quote with real margins, send proposals clients open, and follow up until they sign. Built for small contractors.",
           "offers": [
@@ -51,6 +55,7 @@
           "mainEntity": [
             { "@type": "Question", "name": "Does CrushTheQuote bring me leads?", "acceptedAnswer": { "@type": "Answer", "text": "No — it helps you close more of the opportunities you already have, instead of selling you more leads to lose." } },
             { "@type": "Question", "name": "How do clients receive the proposal?", "acceptedAnswer": { "@type": "Answer", "text": "By email from our server with a PDF attached and a secure link, or through WhatsApp/SMS from your own phone with the message ready. Clients approve right on the link." } },
+            { "@type": "Question", "name": "How does the 15-day free trial work?", "acceptedAnswer": { "@type": "Answer", "text": "Every plan starts with 15 days of full Business free. Your card is collected upfront at checkout and Pro (US$14.99/month) starts on day 16 unless you cancel or change plan before then — we remind you before the first charge." } },
             { "@type": "Question", "name": "Which languages and currencies?", "acceptedAnswer": { "@type": "Answer", "text": "English, Português (BR), Español and Français, with USD, BRL, EUR and CAD, configurable taxes and local payment wording." } }
           ]
         }
@@ -58,15 +63,18 @@
     </script>
   </head>
   <body>
-    <!-- Static SEO/no-JS fallback. React replaces #root content on mount, so it never duplicates visually. -->
+    <!-- Static SEO/no-JS content. scripts/prerender-seo.mjs rewrites this
+         block per route/language at build time; React replaces #root on
+         mount, so it never duplicates. public/boot.js removes it on the
+         app host root (dashboard) before first paint. -->
     <div id="root">
-      <main style="display:none;font-family: system-ui, sans-serif; max-width: 720px; margin: 8vh auto; padding: 0 20px; color: #101828">
+      <main id="seo-static" style="font-family: system-ui, sans-serif; max-width: 760px; margin: 8vh auto; padding: 0 20px; color: #101828; line-height: 1.65">
         <h1>Contractor quote software — Price it. Send it. Close more of it.</h1>
-        <p>CrushTheQuote is estimate and proposal software that helps small contractors price jobs with real margins, send proposals with photos and options that clients actually open, and follow up until the job is signed — without a bloated CRM or buying leads. Beta founding pricing from US$9.99/month (Starter), US$14.99/month (Pro) and US$29.99/month (Business).</p>
-        <p><a href="https://app.crushthequote.com/login">Create my first quote</a> · <a href="https://app.crushthequote.com/login?mode=signin">Log in</a></p>
+        <p>CrushTheQuote is estimate and proposal software that helps small contractors price jobs with real margins, send proposals with photos and options that clients actually open, and follow up until the job is signed — without a bloated CRM or buying leads. Every plan starts with 15 days of full Business free; beta founding pricing from US$9.99/month (Starter), US$14.99/month (Pro) and US$29.99/month (Business).</p>
+        <p><a href="https://app.crushthequote.com/login">Create my first quote</a> · <a href="https://app.crushthequote.com/login?mode=signin">Log in</a> · <a href="/en/prices/">Pricing</a> · <a href="/en/estimate-template/">Estimate template guide</a></p>
       </main>
     </div>
-    <noscript><style>#root main{display:block !important}</style></noscript>
+    <script src="/boot.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

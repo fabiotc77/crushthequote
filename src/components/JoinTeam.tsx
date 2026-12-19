@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { useI18n } from '../lib/i18n'
+import { friendlyError, useI18n } from '../lib/i18n'
 
 export function JoinTeam() {
   const { t } = useI18n()
@@ -18,7 +18,7 @@ export function JoinTeam() {
         return
       }
       const { error } = await supabase.rpc('accept_team_invite', { invite_token: token })
-      if (error) { setDetail(error.message); setStatus('error'); return }
+      if (error) { setDetail(friendlyError(t, error)); setStatus('error'); return }
       setStatus('done')
     })()
   }, [])

@@ -3,7 +3,8 @@ import { Camera, Trash2 } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 import type { AppState } from '../types'
 import { Field } from './shared'
-import { supabase } from '../lib/supabase'
+import { isOnlineConfigured, supabase } from '../lib/supabase'
+import { TwoFactorSettings } from './TwoFactorSettings'
 
 export function ProfileView({ state, email, onSave }: {
   state: AppState
@@ -77,6 +78,7 @@ export function ProfileView({ state, email, onSave }: {
           <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('https://www.crushthequote.com/')) }}>{t('Sign out')}</button>
         </div>
       </section>
+      {isOnlineConfigured ? <TwoFactorSettings /> : null}
     </div>
   )
 }

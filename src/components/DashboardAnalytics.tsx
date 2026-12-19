@@ -3,7 +3,7 @@ import { BarChart3, Goal, Lightbulb, TrendingDown, TrendingUp } from 'lucide-rea
 import { useI18n } from '../lib/i18n'
 import { calculateQuoteTotals } from '../lib/pricing'
 import { planAtLeast } from '../lib/plan'
-import { usePlanLock } from './PlanLock'
+import { usePlanGate } from './PlanLock'
 import type { AppState, Quote } from '../types'
 import { Field, type MoneyFormatter } from './shared'
 
@@ -157,11 +157,11 @@ export function DashboardAnalytics({
   const monthGoalPercent = Math.min(100, Math.round((data.month.revenue / Math.max(1, monthlyGoal)) * 100))
   const yearGoalPercent = Math.min(100, Math.round((data.year.revenue / Math.max(1, annualGoal)) * 100))
 
-  const planLock = usePlanLock()
   const locked = !planAtLeast(state.settings, 'pro')
+  const gate = usePlanGate(locked, t('Full metrics and goals'))
 
   return (
-    <section className="panel analytics-panel" onClickCapture={locked ? (event) => { event.preventDefault(); event.stopPropagation(); planLock({ feature: t('Full metrics and goals'), plan: 'Pro' }) } : undefined}>
+    <section className="panel analytics-panel" {...gate}>
       <div className="panel-heading">
         <div>
           <p className="eyebrow"><BarChart3 size={15} /> {t('Business dashboard')}</p>

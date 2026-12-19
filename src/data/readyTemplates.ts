@@ -1,4 +1,6 @@
 import type { CompanySettings, LineItem, Quote, QuoteTemplate } from '../types'
+import { planAtLeast } from '../lib/plan'
+import { createTranslator, normalizeLocale } from '../lib/i18n'
 
 type ItemSpec = [section: string, category: LineItem['category'], description: string, quantity: number, unit: string, unitCost: number, optional?: boolean]
 type TemplateSpec = {
@@ -97,6 +99,9 @@ const SPECS: TemplateSpec[] = [
 
 export function readyMadeTemplates(settings: CompanySettings): QuoteTemplate[] {
   const now = new Date()
+  // Fase 5: templates are born in the company language (titles, scope,
+  // sections, items, payment terms) via the same dictionaries as the UI.
+  const t = createTranslator(normalizeLocale(settings.locale))
   return SPECS.map((spec) => {
     const quote: Quote = {
       id: spec.id,
@@ -106,19 +111,19 @@ export function readyMadeTemplates(settings: CompanySettings): QuoteTemplate[] {
       clientPhone: '',
       propertyType: 'residential',
       address: '',
-      projectTitle: spec.name,
-      scope: spec.scope,
-      inclusions: spec.inclusions,
-      exclusions: spec.exclusions,
+      projectTitle: t(spec.name),
+      scope: t(spec.scope),
+      inclusions: t(spec.inclusions),
+      exclusions: t(spec.exclusions),
       status: 'draft',
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
       validUntil: now.toISOString(),
       items: spec.items.map(([section, category, description, quantity, unit, unitCost, optional], index) => ({
         id: `${spec.id}-item-${index + 1}`,
-        section,
+        section: t(section),
         category,
-        description,
+        description: t(description),
         quantity,
         unit,
         unitCost,
@@ -131,16 +136,16 @@ export function readyMadeTemplates(settings: CompanySettings): QuoteTemplate[] {
       taxPercent: settings.defaultTaxPercent,
       depositPercent: settings.defaultDepositPercent,
       currency: settings.currency,
-      paymentTerms: 'Deposit to schedule, progress payment at midpoint, balance on completion.',
+      paymentTerms: t('Deposit to schedule, progress payment at midpoint, balance on completion.'),
       notes: '',
       selectedOptionalIds: [],
       activity: [],
     }
-    return { id: spec.id, name: spec.name, createdAt: now.toISOString(), quote }
+    return { id: spec.id, name: t(spec.name), createdAt: now.toISOString(), quote }
   })
 }
 
 /** Starter sees the templates locked; trial, Pro and Business can use them. */
-export function canUseReadyTemplates(settings: CompanySettings): boolean {
-  return settings.selectedPlan !== 'starter'
+export function canUseReadyTemplates(settings: CompanySettings, now = new Date()): boolean {
+  return planAtLeast(settings, 'pro', now)
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { KeyRound, Send, Trash2, Webhook } from 'lucide-react'
-import { useI18n } from '../lib/i18n'
+import { friendlyError, useI18n } from '../lib/i18n'
 import {
   addWebhook,
   createApiKey,
@@ -56,7 +56,7 @@ export function IntegrationsSettings({ state, access }: { state: AppState; acces
           onClick={() => {
             void createApiKey(state, access)
               .then((key) => { setNewKey(key); setMessage(t('Copy your API key now. It will not be shown again.')); refresh() })
-              .catch((error: unknown) => setMessage(`${t('Could not create the key.')} ${(error as { message?: string })?.message ?? ''}`))
+              .catch((error: unknown) => setMessage(`${t('Could not create the key.')} ${friendlyError(t, error)}`))
           }}
         >
           <KeyRound size={16} /> {t('Create API key')}
@@ -88,7 +88,7 @@ export function IntegrationsSettings({ state, access }: { state: AppState; acces
             if (!url.startsWith('https://')) { setMessage(t('Paste a valid https webhook URL.')); return }
             void addWebhook(state, url, access)
               .then(() => { setWebhookUrl(''); setMessage(t('Webhook saved.')); refresh() })
-              .catch((error: unknown) => setMessage(`${t('Could not save the webhook.')} ${(error as { message?: string })?.message ?? ''}`))
+              .catch((error: unknown) => setMessage(`${t('Could not save the webhook.')} ${friendlyError(t, error)}`))
           }}
         >
           <Webhook size={16} /> {t('Add webhook')}
@@ -101,7 +101,7 @@ export function IntegrationsSettings({ state, access }: { state: AppState; acces
             setSending(true); setMessage(t('Sending test event…'))
             void Promise.race([dispatchWebhook('test'), new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error('timeout after 15s')), 15000))])
               .then(({ sent, debug }) => setMessage(sent > 0 ? `${t('Test event sent.')} (${sent})` : `${t('No webhook saved yet for this company.')} ${debug ? JSON.stringify(debug) : ''}`))
-              .catch((error: unknown) => setMessage(`${t('Test failed.')} ${(error as { message?: string })?.message ?? ''}`))
+              .catch((error: unknown) => setMessage(`${t('Test failed.')} ${friendlyError(t, error)}`))
               .finally(() => setSending(false))
           }}
         >

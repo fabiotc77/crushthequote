@@ -1,12 +1,11 @@
+import { parseSiteRoute } from '../lib/siteRouting.ts'
+
 export type SiteLocale = 'en-US' | 'pt-BR' | 'es-ES' | 'fr-FR'
 
 export function detectSiteLocale(): SiteLocale {
   try {
-    const path = window.location.pathname.toLowerCase()
-    if (path === '/en/' || path === '/en' || path === '/en/prices/' || path === '/en/prices' || path === '/prices/' || path === '/prices') return 'en-US'
-    if (path === '/pt-br/' || path === '/pt-br' || path === '/pt-br/prices/' || path === '/pt-br/prices') return 'pt-BR'
-    if (path === '/es/' || path === '/es' || path === '/es/prices/' || path === '/es/prices') return 'es-ES'
-    if (path === '/fr/' || path === '/fr' || path === '/fr/prices/' || path === '/fr/prices') return 'fr-FR'
+    const route = parseSiteRoute(window.location.pathname)
+    if (route && window.location.pathname !== '/') return route.locale
   } catch { /* no window */ }
   try {
     const param = new URLSearchParams(window.location.search).get('lang')?.toLowerCase() ?? ''
@@ -32,6 +31,7 @@ export function detectSiteLocale(): SiteLocale {
 
 export interface MarketingCopy {
   navFeatures: string; navHow: string; navPricing: string; navFaq: string
+  navLabel: string; footerLabel: string
   login: string; cta: string; language: string; menuOpen: string; menuClose: string
   badge: string; heroTitle: string; heroAccent: string; heroSub: string
   heroNote: string; heroSecondary: string
@@ -54,11 +54,12 @@ export interface MarketingCopy {
 
 const en: MarketingCopy = {
   navFeatures: 'Features', navHow: 'How it works', navPricing: 'Pricing', navFaq: 'FAQ',
+  navLabel: 'Main navigation', footerLabel: 'Footer',
   login: 'Log in', cta: 'Create my first quote', language: 'Language', menuOpen: 'Open menu', menuClose: 'Close menu',
   badge: 'Built for small contractors · Beta founding pricing',
   heroTitle: 'Price it. Send it.', heroAccent: 'Close more of it.',
   heroSub: 'CrushTheQuote is contractor quote software that turns the jobs you already quoted into signed work — with real margins, a proposal clients actually open, and follow-up that never slips. No bloated CRM. No lead-selling. Just closing.',
-  heroNote: 'Set up in minutes · Short onboarding · Cancel anytime',
+  heroNote: '15 days free with full Business · Set up in minutes · Cancel anytime',
   heroSecondary: 'See how it works',
   mockPipeline: 'Open pipeline', mockOpen: 'Needs action', mockViewed: 'Viewed, not decided',
   mockCloseRate: 'Close rate', mockProposal: 'Kitchen remodel proposal', mockApproved: 'Approved',
@@ -99,9 +100,9 @@ const en: MarketingCopy = {
   pricingSub: 'Beta founding prices in US dollars. No per-message fees, no surprise add-ons for the tools that close jobs.',
   monthly: 'Monthly', annual: 'Annual', perMonth: '/month', perYear: '/year',
   mostPopular: 'Most popular', featureInfo: 'More about',
-  betaNote: 'Beta founding pricing — plans and limits may evolve before public launch. Founding members keep their price while subscribed.',
+  betaNote: 'Every plan starts with 15 days of full Business free — card collected upfront, then Pro on day 16 unless you cancel or change plan; we remind you before the charge. Beta founding pricing: founding members keep their price while subscribed.',
   plans: [
-    { name: 'Starter', blurb: 'For solo operators getting organized.', monthly: '9.99', annual: '99', features: [{ label: '1 user', info: 'Your account is personal. Team logins come with Business.' }, { label: 'Up to 10 quotes per month', info: 'New quotes created in the month count toward the limit. Old quotes stay saved and editable.' }, { label: 'Client list with job history', info: 'Name, phone, address and every quote for each client, all in one place.' }, { label: 'Your logo & brand on proposals', info: 'Your proposal goes out looking like your business, not ours.' }, { label: 'Price right, never at a loss', info: 'Enter materials and labor, pick your margin, and the app calculates the final price.' }, { label: 'Online proposal + PDF: email, WhatsApp & SMS*', info: '* WhatsApp and SMS open ready to send from your phone — you just press send. Clients open it, approve, and can download the PDF.' }, { label: 'Status of every proposal: sent, approved or lost', info: 'See at a glance what is waiting, what closed and what slipped away.' }, { label: 'Invoice from the approved proposal', info: 'Deposit, progress payments by job stage and final balance, with due-date reminders.' }, { label: 'Get paid by card or ACH, straight to your bank', info: 'Optional: connect your Stripe account once and money lands directly in your bank, never through CrushTheQuote. Your client pays without creating an account. Without connecting, mark cash, check or Zelle payments as paid.' }, { label: 'Monthly summary: open, approved & pending value', info: 'Start the day knowing how much work is out there and how much already closed.' }, { label: 'Team chat with photos & files', info: 'Message your team inside the app, direct or to everyone, with read ticks, photos and documents attached.' }] },
+    { name: 'Starter', blurb: 'For solo operators getting organized.', monthly: '9.99', annual: '99', features: [{ label: '1 user', info: 'Your account is personal. Pro adds a second user (2 total); Business goes up to 5.' }, { label: 'Up to 10 quotes per month', info: 'New quotes created in the month count toward the limit. Old quotes stay saved and editable.' }, { label: 'Client list with job history', info: 'Name, phone, address and every quote for each client, all in one place.' }, { label: 'Your logo & brand on proposals', info: 'Your proposal goes out looking like your business, not ours.' }, { label: 'Price right, never at a loss', info: 'Enter materials and labor, pick your margin, and the app calculates the final price.' }, { label: 'Online proposal + PDF: email, WhatsApp & SMS*', info: '* WhatsApp and SMS open ready to send from your phone — you just press send. Clients open it, approve, and can download the PDF.' }, { label: 'Status of every proposal: sent, approved or lost', info: 'See at a glance what is waiting, what closed and what slipped away.' }, { label: 'Invoice from the approved proposal', info: 'Deposit, progress payments by job stage and final balance, with due-date reminders.' }, { label: 'Get paid by card or ACH, straight to your bank', info: 'Optional: connect your Stripe account once and money lands directly in your bank, never through CrushTheQuote. Your client pays without creating an account. Without connecting, mark cash, check or Zelle payments as paid.' }, { label: 'Monthly summary: open, approved & pending value', info: 'Start the day knowing how much work is out there and how much already closed.' }, { label: 'Team chat with photos & files', info: 'Included in every plan. Starter has 1 user, so chat comes alive when a second user joins on Pro (2 users) or Business (up to 5) — and during the trial, Business is unlocked.' }] },
     { name: 'Pro', blurb: 'For contractors who quote every week.', monthly: '14.99', annual: '149', features: [{ label: 'Everything in Starter', info: 'All Starter tools included, plus everything below.' }, { label: '2 users', info: 'You plus one more person, like a partner or office helper, quoting from the same account.' }, { label: 'Unlimited quotes', info: 'Quote as much as you want, with no monthly cap.' }, { label: 'Price book & ready-made templates', info: 'Save services and materials once and reuse them without retyping everything.' }, { label: 'Photos, options & upgrades in the proposal', info: 'Clients pick extras and Good / Better / Best packages, spending more by choice.' }, { label: 'License, insurance & warranty on the proposal', info: 'Trust proof in plain sight, so clients can decide without fear.' }, { label: 'See when the client opened your proposal', info: 'Know the moment they look, so your follow-up lands at the right time.' }, { label: 'Follow-up reminders on the right days', info: 'Ready-to-send messages at 1, 3, 7 and 14 days, so proposals never die of silence.' }, { label: 'Rescue list & closing coach', info: 'Stalled proposals with a suggested next step: adjust scope, timing or deposit, or answer the objection.' }, { label: 'Change orders when the job changes', info: 'Create an add-on from the approved quote and get the client to approve it.' }, { label: 'Review & referral requests', info: 'Ready-made message to ask for a review and referrals right after the job.' }, { label: 'Full metrics & goals', info: 'Close rate, average ticket, monthly goal and how much is left to hit it.' }, { label: 'Team chat with photos & files', info: 'Message your team inside the app, direct or to everyone, with read ticks, photos and documents attached.' }] },
     { name: 'Business', blurb: 'For small teams that quote together.', monthly: '29.99', annual: '299', features: [{ label: 'Everything in Pro', info: 'All Pro tools included, plus everything below.' }, { label: 'Up to 5 users with permissions', info: 'Everyone gets their own login; you control who sees and does what.' }, { label: 'Your team never sees your costs or margin', info: 'Staff quote from the selling price. Profit stays visible only to you.' }, { label: 'Same price book & clauses for everyone', info: 'Nobody quotes with old prices or the wrong contract wording.' }, { label: 'Pipeline by team member', info: 'See who has stalled proposals and who is closing the most.' }, { label: 'Reports by job type & margin', info: 'Find which jobs make money and which only make work.' }, { label: 'Import & export your data', info: 'Bring clients and price book from a spreadsheet; take your data out anytime.' }, { label: 'API and Zapier integrations', info: 'Connect CrushTheQuote to Zapier and your other tools: when a quote is approved, trigger tasks, messages and records automatically.' }, { label: 'Team chat with photos & files', info: 'Message your team inside the app, direct or to everyone, with read ticks, photos and documents attached.' }] },
   ],
@@ -112,6 +113,7 @@ const en: MarketingCopy = {
     { q: 'How do clients receive the proposal?', a: 'By email from our server with a PDF attached and a secure link, or through WhatsApp/SMS from your own phone with the message ready. Clients approve right on the link.' },
     { q: 'Is follow-up automatic?', a: 'The app tells you who to contact, when, and gives you the message ready to send. You press send — no automatic SMS or WhatsApp charges.' },
     { q: 'Which languages and currencies?', a: 'English, Português (BR), Español and Français, with USD, BRL, EUR and CAD, configurable taxes and local payment wording.' },
+    { q: 'How does the 15-day free trial work?', a: 'Every plan starts with 15 days of full Business free. Your card is collected upfront at checkout and Pro (US$14.99/month) starts on day 16 unless you cancel or change plan before then — we remind you before the first charge.' },
     { q: 'What does beta mean for pricing?', a: 'You get founding prices while we finish the public launch with real contractors. Prices shown are in US dollars.' },
   ],
   finalTitle: 'Your next job is already in your sent folder.',
@@ -122,11 +124,12 @@ const en: MarketingCopy = {
 
 const pt: MarketingCopy = {
   navFeatures: 'Ferramentas', navHow: 'Como funciona', navPricing: 'Preços', navFaq: 'Perguntas',
+  navLabel: 'Navegação principal', footerLabel: 'Rodapé',
   login: 'Entrar', cta: 'Criar meu primeiro orçamento', language: 'Idioma', menuOpen: 'Abrir menu', menuClose: 'Fechar menu',
   badge: 'Feito para pequenos prestadores · Preço de fundador no beta',
   heroTitle: 'Precifique. Envie.', heroAccent: 'Feche mais propostas.',
   heroSub: 'O CrushTheQuote é um software de orçamentos para prestadores que transforma os orçamentos que você já fez em trabalho assinado — com margem real, proposta que o cliente abre e follow-up que não escapa. Sem CRM inchado. Sem vender leads. Só fechar.',
-  heroNote: 'Configuração em minutos · Cadastro curto · Cancele quando quiser',
+  heroNote: '15 dias grátis com Business completo · Configuração em minutos · Cancele quando quiser',
   heroSecondary: 'Ver como funciona',
   mockPipeline: 'Pipeline aberto', mockOpen: 'Precisa de ação', mockViewed: 'Viu e não decidiu',
   mockCloseRate: 'Taxa de fechamento', mockProposal: 'Proposta de reforma de cozinha', mockApproved: 'Aprovada',
@@ -167,9 +170,9 @@ const pt: MarketingCopy = {
   pricingSub: 'Preços de fundador no beta, em dólares americanos. Sem taxa por mensagem, sem adicional surpresa nas ferramentas que fecham trabalho.',
   monthly: 'Mensal', annual: 'Anual', perMonth: '/mês', perYear: '/ano',
   mostPopular: 'Mais popular', featureInfo: 'Mais sobre',
-  betaNote: 'Preços de fundador no beta — planos e limites podem evoluir antes do lançamento público. Fundadores mantêm o preço enquanto assinarem.',
+  betaNote: 'Todo plano começa com 15 dias de Business completo grátis — cartão coletado no checkout e Pro no dia 16, salvo cancelamento ou troca de plano; avisamos antes da cobrança. Preços de fundador no beta: fundadores mantêm o preço enquanto assinarem.',
   plans: [
-    { name: 'Starter', blurb: 'Para quem trabalha sozinho e quer se organizar.', monthly: '9.99', annual: '99', features: [{ label: '1 usuário', info: 'Sua conta é pessoal. Logins para a equipe entram no Business.' }, { label: 'Até 10 orçamentos por mês', info: 'Contam os orçamentos novos criados no mês. Os antigos ficam salvos e editáveis.' }, { label: 'Cadastro de clientes com histórico de trabalhos', info: 'Nome, telefone, endereço e todos os orçamentos de cada cliente num lugar só.' }, { label: 'Logo e marca da sua empresa na proposta', info: 'Sua proposta sai com a sua cara, não com a nossa.' }, { label: 'Preço certo sem vender no prejuízo', info: 'Você lança material e mão de obra, escolhe sua margem e o app calcula o preço final.' }, { label: 'Proposta online + PDF: e‑mail, WhatsApp e SMS*', info: '* WhatsApp e SMS abrem com a mensagem pronta no seu celular; você só aperta enviar. O cliente abre, aprova e baixa o PDF se quiser.' }, { label: 'Status de cada proposta: enviada, aprovada ou perdida', info: 'Veja de relance o que está esperando, o que fechou e o que escapou.' }, { label: 'Fatura a partir da proposta aprovada', info: 'Entrada, parcelas por etapa da obra e saldo final, com lembrete de vencimento.' }, { label: 'Receba por cartão ou ACH direto na sua conta', info: 'Opcional: conecte sua conta Stripe uma vez e o dinheiro cai direto no seu banco, sem passar pelo CrushTheQuote. Seu cliente paga sem criar conta. Sem conectar, marque pagamentos em dinheiro, cheque ou Zelle como pagos.' }, { label: 'Resumo do mês: abertos, aprovados e valor pendente', info: 'Comece o dia sabendo quanto trabalho está na rua e quanto já fechou.' }, { label: 'Chat da equipe com fotos e arquivos', info: 'Fale com sua equipe dentro do aplicativo, direto ou para todos, com risquinhos de leitura, fotos e documentos anexados.' }] },
+    { name: 'Starter', blurb: 'Para quem trabalha sozinho e quer se organizar.', monthly: '9.99', annual: '99', features: [{ label: '1 usuário', info: 'Sua conta é pessoal. O Pro adiciona um segundo usuário (2 no total); o Business vai até 5.' }, { label: 'Até 10 orçamentos por mês', info: 'Contam os orçamentos novos criados no mês. Os antigos ficam salvos e editáveis.' }, { label: 'Cadastro de clientes com histórico de trabalhos', info: 'Nome, telefone, endereço e todos os orçamentos de cada cliente num lugar só.' }, { label: 'Logo e marca da sua empresa na proposta', info: 'Sua proposta sai com a sua cara, não com a nossa.' }, { label: 'Preço certo sem vender no prejuízo', info: 'Você lança material e mão de obra, escolhe sua margem e o app calcula o preço final.' }, { label: 'Proposta online + PDF: e‑mail, WhatsApp e SMS*', info: '* WhatsApp e SMS abrem com a mensagem pronta no seu celular; você só aperta enviar. O cliente abre, aprova e baixa o PDF se quiser.' }, { label: 'Status de cada proposta: enviada, aprovada ou perdida', info: 'Veja de relance o que está esperando, o que fechou e o que escapou.' }, { label: 'Fatura a partir da proposta aprovada', info: 'Entrada, parcelas por etapa da obra e saldo final, com lembrete de vencimento.' }, { label: 'Receba por cartão ou ACH direto na sua conta', info: 'Opcional: conecte sua conta Stripe uma vez e o dinheiro cai direto no seu banco, sem passar pelo CrushTheQuote. Seu cliente paga sem criar conta. Sem conectar, marque pagamentos em dinheiro, cheque ou Zelle como pagos.' }, { label: 'Resumo do mês: abertos, aprovados e valor pendente', info: 'Comece o dia sabendo quanto trabalho está na rua e quanto já fechou.' }, { label: 'Chat da equipe com fotos e arquivos', info: 'Incluído em todos os planos. O Starter tem 1 usuário, então o chat ganha vida quando um segundo usuário entra no Pro (2 usuários) ou no Business (até 5) — e no trial o Business fica liberado.' }] },
     { name: 'Pro', blurb: 'Para quem faz orçamento toda semana.', monthly: '14.99', annual: '149', features: [{ label: 'Tudo do Starter', info: 'Todas as ferramentas do Starter, mais tudo abaixo.' }, { label: '2 usuários', info: 'Você e mais uma pessoa, como um sócio ou ajudante do escritório, orçando na mesma conta.' }, { label: 'Orçamentos ilimitados', info: 'Orce quanto quiser, sem limite mensal.' }, { label: 'Tabela de preços e modelos prontos', info: 'Cadastre serviços e materiais uma vez e reaproveite sem digitar tudo de novo.' }, { label: 'Fotos, opções e upgrades na proposta', info: 'O cliente escolhe extras e pacotes Essencial / Recomendado / Premium e gasta mais por vontade própria.' }, { label: 'Licença, seguro e garantia na proposta', info: 'Prova de confiança visível para o cliente decidir sem medo.' }, { label: 'Saiba quando o cliente abriu sua proposta', info: 'Saiba o momento em que ele olha, para o follow-up cair na hora certa.' }, { label: 'Lembrete de cobrar resposta nos dias certos', info: 'Mensagem pronta de follow-up em 1, 3, 7 e 14 dias para a proposta não morrer no esquecimento.' }, { label: 'Lista de resgate e coach de fechamento', info: 'Propostas paradas com o próximo passo sugerido: ajustar escopo, prazo ou entrada, ou responder à objeção.' }, { label: 'Aditivo quando o trabalho muda', info: 'Change order a partir do orçamento aprovado, com aprovação do cliente.' }, { label: 'Pedido de avaliação e indicação', info: 'Mensagem pronta para pedir review e indicação logo após o trabalho.' }, { label: 'Métricas completas e metas', info: 'Taxa de fechamento, ticket médio, meta do mês e quanto falta para bater.' }, { label: 'Chat da equipe com fotos e arquivos', info: 'Fale com sua equipe dentro do aplicativo, direto ou para todos, com risquinhos de leitura, fotos e documentos anexados.' }] },
     { name: 'Business', blurb: 'Para equipes pequenas que orçam juntas.', monthly: '29.99', annual: '299', features: [{ label: 'Tudo do Pro', info: 'Todas as ferramentas do Pro, mais tudo abaixo.' }, { label: 'Até 5 usuários com permissões', info: 'Cada um com seu login; você controla quem vê e faz o quê.' }, { label: 'Equipe não vê seus custos nem sua margem', info: 'Funcionário orça pelo preço de venda; lucro só você enxerga.' }, { label: 'Tabela de preços e cláusulas iguais para todos', info: 'Ninguém orça com preço velho ou texto errado.' }, { label: 'Pipeline por responsável', info: 'Veja quem está com proposta parada e quem está fechando mais.' }, { label: 'Relatórios por tipo de serviço e margem', info: 'Descubra quais trabalhos dão lucro e quais só dão trabalho.' }, { label: 'Importar e exportar seus dados', info: 'Traga clientes e tabela de planilha; tire seus dados quando quiser.' }, { label: 'Integrações com API e Zapier', info: 'Conecte o CrushTheQuote ao Zapier e às suas outras ferramentas: proposta aprovada dispara tarefas, mensagens e registros automaticamente.' }, { label: 'Chat da equipe com fotos e arquivos', info: 'Fale com sua equipe dentro do aplicativo, direto ou para todos, com risquinhos de leitura, fotos e documentos anexados.' }] },
   ],
@@ -180,6 +183,7 @@ const pt: MarketingCopy = {
     { q: 'Como o cliente recebe a proposta?', a: 'Por e-mail do nosso servidor com PDF anexado e link seguro, ou por WhatsApp/SMS do seu celular com a mensagem pronta. O cliente aprova direto no link.' },
     { q: 'O follow-up é automático?', a: 'O app mostra quem contatar, quando, e entrega a mensagem pronta. Você aperta enviar — sem custo de SMS ou WhatsApp automático.' },
     { q: 'Quais idiomas e moedas?', a: 'English, Português (BR), Español e Français, com USD, BRL, EUR e CAD, impostos configuráveis e textos de pagamento locais.' },
+    { q: 'Como funciona o trial grátis de 15 dias?', a: 'Todo plano começa com 15 dias de Business completo grátis. O cartão é coletado no checkout e o Pro (US$14.99/mês) começa no dia 16, salvo cancelamento ou troca de plano antes disso — avisamos antes da primeira cobrança.' },
     { q: 'O que o beta significa para o preço?', a: 'Você garante preço de fundador enquanto terminamos o lançamento público com prestadores reais. Preços exibidos em dólares americanos.' },
   ],
   finalTitle: 'Seu próximo trabalho já está na sua caixa de enviados.',
@@ -190,11 +194,12 @@ const pt: MarketingCopy = {
 
 const es: MarketingCopy = {
   navFeatures: 'Herramientas', navHow: 'Cómo funciona', navPricing: 'Precios', navFaq: 'Preguntas',
+  navLabel: 'Navegación principal', footerLabel: 'Pie de página',
   login: 'Iniciar sesión', cta: 'Crear mi primer presupuesto', language: 'Idioma', menuOpen: 'Abrir menú', menuClose: 'Cerrar menú',
   badge: 'Hecho para pequeños contratistas · Precio fundador en beta',
   heroTitle: 'Pon el precio. Envíalo.', heroAccent: 'Cierra más propuestas.',
   heroSub: 'CrushTheQuote es un software de presupuestos para contratistas que convierte los presupuestos que ya hiciste en trabajo firmado — con margen real, una propuesta que el cliente abre y seguimiento que no se escapa. Sin CRM pesado. Sin vender leads. Solo cerrar.',
-  heroNote: 'Configuración en minutos · Registro corto · Cancela cuando quieras',
+  heroNote: '15 días gratis con Business completo · Configuración en minutos · Cancela cuando quieras',
   heroSecondary: 'Ver cómo funciona',
   mockPipeline: 'Pipeline abierto', mockOpen: 'Necesita acción', mockViewed: 'Visto, sin decidir',
   mockCloseRate: 'Tasa de cierre', mockProposal: 'Propuesta de reforma de cocina', mockApproved: 'Aprobada',
@@ -235,9 +240,9 @@ const es: MarketingCopy = {
   pricingSub: 'Precios fundador en beta, en dólares estadounidenses. Sin costo por mensaje, sin extras sorpresa en las herramientas que cierran trabajos.',
   monthly: 'Mensual', annual: 'Anual', perMonth: '/mes', perYear: '/año',
   mostPopular: 'El más popular', featureInfo: 'Más sobre',
-  betaNote: 'Precios fundador en beta: los planes y límites pueden evolucionar antes del lanzamiento público. Los fundadores mantienen su precio mientras estén suscritos.',
+  betaNote: 'Todo plan empieza con 15 días de Business completo gratis: tarjeta recogida en el checkout y Pro el día 16 salvo cancelación o cambio de plan; te avisamos antes del cargo. Precios fundador en beta: los fundadores mantienen su precio mientras estén suscritos.',
   plans: [
-    { name: 'Starter', blurb: 'Para quien trabaja solo y quiere organizarse.', monthly: '9.99', annual: '99', features: [{ label: '1 usuario', info: 'Tu cuenta es personal. Los accesos para el equipo están en Business.' }, { label: 'Hasta 10 presupuestos por mes', info: 'Cuentan los presupuestos nuevos creados en el mes. Los antiguos quedan guardados y editables.' }, { label: 'Clientes con historial de trabajos', info: 'Nombre, teléfono, dirección y todos los presupuestos de cada cliente en un solo lugar.' }, { label: 'Tu logo y marca en la propuesta', info: 'Tu propuesta sale con tu imagen, no con la nuestra.' }, { label: 'Precio correcto sin vender a pérdida', info: 'Carga materiales y mano de obra, elige tu margen y la app calcula el precio final.' }, { label: 'Propuesta online + PDF: email, WhatsApp y SMS*', info: '* WhatsApp y SMS se abren con el mensaje listo en tu teléfono; solo presionas enviar. El cliente la abre, aprueba y descarga el PDF si quiere.' }, { label: 'Estado de cada propuesta: enviada, aprobada o perdida', info: 'Mira de un vistazo qué espera, qué cerró y qué se escapó.' }, { label: 'Factura desde la propuesta aprobada', info: 'Anticipo, pagos por etapa de la obra y saldo final, con recordatorio de vencimiento.' }, { label: 'Cobra por tarjeta o ACH directo a tu banco', info: 'Opcional: conecta tu cuenta Stripe una vez y el dinero llega directo a tu banco, sin pasar por CrushTheQuote. Tu cliente paga sin crear cuenta. Sin conectar, marca pagos en efectivo, cheque o Zelle como pagados.' }, { label: 'Resumen del mes: abiertos, aprobados y valor pendiente', info: 'Empieza el día sabiendo cuánto trabajo hay en la calle y cuánto ya cerró.' }, { label: 'Chat del equipo con fotos y archivos', info: 'Habla con tu equipo dentro de la aplicación, directo o para todos, con confirmación de lectura, fotos y documentos adjuntos.' }] },
+    { name: 'Starter', blurb: 'Para quien trabaja solo y quiere organizarse.', monthly: '9.99', annual: '99', features: [{ label: '1 usuario', info: 'Tu cuenta es personal. Pro agrega un segundo usuario (2 en total); Business llega hasta 5.' }, { label: 'Hasta 10 presupuestos por mes', info: 'Cuentan los presupuestos nuevos creados en el mes. Los antiguos quedan guardados y editables.' }, { label: 'Clientes con historial de trabajos', info: 'Nombre, teléfono, dirección y todos los presupuestos de cada cliente en un solo lugar.' }, { label: 'Tu logo y marca en la propuesta', info: 'Tu propuesta sale con tu imagen, no con la nuestra.' }, { label: 'Precio correcto sin vender a pérdida', info: 'Carga materiales y mano de obra, elige tu margen y la app calcula el precio final.' }, { label: 'Propuesta online + PDF: email, WhatsApp y SMS*', info: '* WhatsApp y SMS se abren con el mensaje listo en tu teléfono; solo presionas enviar. El cliente la abre, aprueba y descarga el PDF si quiere.' }, { label: 'Estado de cada propuesta: enviada, aprobada o perdida', info: 'Mira de un vistazo qué espera, qué cerró y qué se escapó.' }, { label: 'Factura desde la propuesta aprobada', info: 'Anticipo, pagos por etapa de la obra y saldo final, con recordatorio de vencimiento.' }, { label: 'Cobra por tarjeta o ACH directo a tu banco', info: 'Opcional: conecta tu cuenta Stripe una vez y el dinero llega directo a tu banco, sin pasar por CrushTheQuote. Tu cliente paga sin crear cuenta. Sin conectar, marca pagos en efectivo, cheque o Zelle como pagados.' }, { label: 'Resumen del mes: abiertos, aprobados y valor pendiente', info: 'Empieza el día sabiendo cuánto trabajo hay en la calle y cuánto ya cerró.' }, { label: 'Chat del equipo con fotos y archivos', info: 'Incluido en todos los planes. Starter tiene 1 usuario, así que el chat cobra vida cuando un segundo usuario entra en Pro (2 usuarios) o Business (hasta 5) — y en la prueba, Business está desbloqueado.' }] },
     { name: 'Pro', blurb: 'Para quien presupuesta cada semana.', monthly: '14.99', annual: '149', features: [{ label: 'Todo lo de Starter', info: 'Todas las herramientas de Starter, más todo lo siguiente.' }, { label: '2 usuarios', info: 'Tú y una persona más, como un socio o ayudante de oficina, presupuestando en la misma cuenta.' }, { label: 'Presupuestos ilimitados', info: 'Presupuesta cuanto quieras, sin límite mensual.' }, { label: 'Lista de precios y plantillas listas', info: 'Guarda servicios y materiales una vez y reutilízalos sin escribir todo de nuevo.' }, { label: 'Fotos, opciones y mejoras en la propuesta', info: 'El cliente elige extras y paquetes Esencial / Recomendado / Premium y gasta más por elección propia.' }, { label: 'Licencia, seguro y garantía en la propuesta', info: 'Prueba de confianza visible para que el cliente decida sin miedo.' }, { label: 'Sabe cuándo el cliente abrió tu propuesta', info: 'Conoce el momento en que la mira, para que el seguimiento llegue a tiempo.' }, { label: 'Recordatorio de pedir respuesta en los días correctos', info: 'Mensaje listo de seguimiento a los 1, 3, 7 y 14 días para que la propuesta no muera en el olvido.' }, { label: 'Lista de rescate y coach de cierre', info: 'Propuestas paradas con el siguiente paso sugerido: ajustar alcance, plazo o anticipo, o responder la objeción.' }, { label: 'Aditivos cuando el trabajo cambia', info: 'Orden de cambio desde el presupuesto aprobado, con aprobación del cliente.' }, { label: 'Solicitud de reseña y recomendación', info: 'Mensaje listo para pedir reseña y recomendaciones justo después del trabajo.' }, { label: 'Métricas completas y metas', info: 'Tasa de cierre, ticket medio, meta del mes y cuánto falta para alcanzarla.' }, { label: 'Chat del equipo con fotos y archivos', info: 'Habla con tu equipo dentro de la aplicación, directo o para todos, con confirmación de lectura, fotos y documentos adjuntos.' }] },
     { name: 'Business', blurb: 'Para equipos pequeños que presupuestan juntos.', monthly: '29.99', annual: '299', features: [{ label: 'Todo lo de Pro', info: 'Todas las herramientas de Pro, más todo lo siguiente.' }, { label: 'Hasta 5 usuarios con permisos', info: 'Cada uno con su acceso; tú controlas quién ve y hace qué.' }, { label: 'El equipo no ve tus costos ni tu margen', info: 'El personal presupuesta con el precio de venta; la ganancia solo la ves tú.' }, { label: 'Misma lista de precios y cláusulas para todos', info: 'Nadie presupuesta con precios viejos ni textos incorrectos.' }, { label: 'Pipeline por responsable', info: 'Mira quién tiene propuestas paradas y quién cierra más.' }, { label: 'Informes por tipo de servicio y margen', info: 'Descubre qué trabajos dan ganancia y cuáles solo dan trabajo.' }, { label: 'Importa y exporta tus datos', info: 'Trae clientes y lista desde una planilla; saca tus datos cuando quieras.' }, { label: 'Integraciones con API y Zapier', info: 'Conecta CrushTheQuote con Zapier y tus otras herramientas: cuando un presupuesto se aprueba, se disparan tareas, mensajes y registros automáticamente.' }, { label: 'Chat del equipo con fotos y archivos', info: 'Habla con tu equipo dentro de la aplicación, directo o para todos, con confirmación de lectura, fotos y documentos adjuntos.' }] },
   ],
@@ -248,6 +253,7 @@ const es: MarketingCopy = {
     { q: '¿Cómo recibe el cliente la propuesta?', a: 'Por email desde nuestro servidor con PDF adjunto y enlace seguro, o por WhatsApp/SMS desde tu teléfono con el mensaje listo. El cliente aprueba en el enlace.' },
     { q: '¿El seguimiento es automático?', a: 'La app te dice a quién contactar, cuándo, y te da el mensaje listo. Tú presionas enviar: sin costo de SMS o WhatsApp automático.' },
     { q: '¿Qué idiomas y monedas?', a: 'English, Português (BR), Español y Français, con USD, BRL, EUR y CAD, impuestos configurables y textos de pago locales.' },
+    { q: '¿Cómo funciona la prueba gratis de 15 días?', a: 'Todo plan empieza con 15 días de Business completo gratis. La tarjeta se recoge en el checkout y Pro (US$14.99/mes) empieza el día 16 salvo cancelación o cambio de plan antes: te avisamos antes del primer cargo.' },
     { q: '¿Qué significa beta para el precio?', a: 'Aseguras precio fundador mientras terminamos el lanzamiento público con contratistas reales. Precios mostrados en dólares estadounidenses.' },
   ],
   finalTitle: 'Tu próximo trabajo ya está en tu carpeta de enviados.',
@@ -258,11 +264,12 @@ const es: MarketingCopy = {
 
 const fr: MarketingCopy = {
   navFeatures: 'Outils', navHow: 'Comment ça marche', navPricing: 'Tarifs', navFaq: 'Questions',
+  navLabel: 'Navigation principale', footerLabel: 'Pied de page',
   login: 'Se connecter', cta: 'Créer mon premier devis', language: 'Langue', menuOpen: 'Ouvrir le menu', menuClose: 'Fermer le menu',
   badge: 'Conçu pour les petits entrepreneurs · Tarif fondateur en bêta',
   heroTitle: 'Chiffrez. Envoyez.', heroAccent: 'Signez plus de devis.',
   heroSub: 'CrushTheQuote est un logiciel de devis pour artisans et entrepreneurs qui transforme les devis que vous avez déjà faits en chantiers signés — avec une vraie marge, une proposition que le client ouvre et des relances qui ne tombent jamais. Pas de CRM lourd. Pas de vente de leads. Juste signer.',
-  heroNote: 'Installation en minutes · Inscription courte · Annulez à tout moment',
+  heroNote: '15 jours gratuits avec Business complet · Installation en minutes · Annulez à tout moment',
   heroSecondary: 'Voir comment ça marche',
   mockPipeline: 'Pipeline ouvert', mockOpen: 'À traiter', mockViewed: 'Vu, pas décidé',
   mockCloseRate: 'Taux de signature', mockProposal: 'Proposition de rénovation de cuisine', mockApproved: 'Approuvée',
@@ -303,9 +310,9 @@ const fr: MarketingCopy = {
   pricingSub: 'Tarifs fondateurs en bêta, en dollars américains. Aucun frais par message, aucun extra surprise sur les outils qui signent des chantiers.',
   monthly: 'Mensuel', annual: 'Annuel', perMonth: '/mois', perYear: '/an',
   mostPopular: 'Le plus populaire', featureInfo: 'En savoir plus sur',
-  betaNote: 'Tarifs fondateurs en bêta : les forfaits et limites peuvent évoluer avant le lancement public. Les fondateurs gardent leur prix tant qu’ils sont abonnés.',
+  betaNote: 'Chaque forfait commence par 15 jours de Business complet gratuits : carte collectée au paiement, puis Pro le jour 16 sauf annulation ou changement de forfait ; nous vous prévenons avant le débit. Tarifs fondateurs en bêta : les fondateurs gardent leur prix tant qu’ils sont abonnés.',
   plans: [
-    { name: 'Starter', blurb: 'Pour les travailleurs autonomes qui s’organisent.', monthly: '9.99', annual: '99', features: [{ label: '1 utilisateur', info: 'Votre compte est personnel. Les accès d’équipe sont dans Business.' }, { label: 'Jusqu’à 10 devis par mois', info: 'Les nouveaux devis créés dans le mois comptent. Les anciens restent enregistrés et modifiables.' }, { label: 'Clients avec historique des chantiers', info: 'Nom, téléphone, adresse et tous les devis de chaque client au même endroit.' }, { label: 'Votre logo et votre marque sur la proposition', info: 'Votre proposition part avec votre image, pas la nôtre.' }, { label: 'Le bon prix, jamais à perte', info: 'Entrez matériaux et main-d’œuvre, choisissez votre marge et l’app calcule le prix final.' }, { label: 'Proposition en ligne + PDF : courriel, WhatsApp et SMS*', info: '* WhatsApp et SMS s’ouvrent avec le message prêt sur votre téléphone; vous appuyez sur envoyer. Le client l’ouvre, approuve et télécharge le PDF s’il veut.' }, { label: 'Statut de chaque proposition : envoyée, approuvée ou perdue', info: 'Voyez d’un coup d’œil ce qui attend, ce qui est signé et ce qui a échappé.' }, { label: 'Facture à partir de la proposition approuvée', info: 'Acompte, paiements par étape du chantier et solde final, avec rappel d’échéance.' }, { label: 'Encaissez par carte ou ACH directement à votre banque', info: 'Optionnel : connectez votre compte Stripe une fois et l’argent arrive directement à votre banque, sans passer par CrushTheQuote. Votre client paie sans créer de compte. Sans connexion, marquez les paiements en espèces, chèque ou Zelle comme payés.' }, { label: 'Résumé du mois : ouverts, approuvés et montant en attente', info: 'Commencez la journée en sachant combien de travail est en cours et combien est déjà signé.' }, { label: "Chat d'équipe avec photos et fichiers", info: "Parlez à votre équipe dans l'application, en direct ou à tout le monde, avec accusés de lecture, photos et documents joints." }] },
+    { name: 'Starter', blurb: 'Pour les travailleurs autonomes qui s’organisent.', monthly: '9.99', annual: '99', features: [{ label: '1 utilisateur', info: 'Votre compte est personnel. Pro ajoute un deuxième utilisateur (2 au total) ; Business va jusqu’à 5.' }, { label: 'Jusqu’à 10 devis par mois', info: 'Les nouveaux devis créés dans le mois comptent. Les anciens restent enregistrés et modifiables.' }, { label: 'Clients avec historique des chantiers', info: 'Nom, téléphone, adresse et tous les devis de chaque client au même endroit.' }, { label: 'Votre logo et votre marque sur la proposition', info: 'Votre proposition part avec votre image, pas la nôtre.' }, { label: 'Le bon prix, jamais à perte', info: 'Entrez matériaux et main-d’œuvre, choisissez votre marge et l’app calcule le prix final.' }, { label: 'Proposition en ligne + PDF : courriel, WhatsApp et SMS*', info: '* WhatsApp et SMS s’ouvrent avec le message prêt sur votre téléphone; vous appuyez sur envoyer. Le client l’ouvre, approuve et télécharge le PDF s’il veut.' }, { label: 'Statut de chaque proposition : envoyée, approuvée ou perdue', info: 'Voyez d’un coup d’œil ce qui attend, ce qui est signé et ce qui a échappé.' }, { label: 'Facture à partir de la proposition approuvée', info: 'Acompte, paiements par étape du chantier et solde final, avec rappel d’échéance.' }, { label: 'Encaissez par carte ou ACH directement à votre banque', info: 'Optionnel : connectez votre compte Stripe une fois et l’argent arrive directement à votre banque, sans passer par CrushTheQuote. Votre client paie sans créer de compte. Sans connexion, marquez les paiements en espèces, chèque ou Zelle comme payés.' }, { label: 'Résumé du mois : ouverts, approuvés et montant en attente', info: 'Commencez la journée en sachant combien de travail est en cours et combien est déjà signé.' }, { label: "Chat d'équipe avec photos et fichiers", info: "Inclus dans tous les forfaits. Starter a 1 utilisateur, donc le chat prend vie quand un deuxième utilisateur rejoint Pro (2 utilisateurs) ou Business (jusqu'à 5) — et pendant l'essai, Business est débloqué." }] },
     { name: 'Pro', blurb: 'Pour ceux qui chiffrent chaque semaine.', monthly: '14.99', annual: '149', features: [{ label: 'Tout Starter', info: 'Tous les outils Starter, plus tout ce qui suit.' }, { label: '2 utilisateurs', info: 'Vous et une personne de plus, comme un associé ou un aide au bureau, sur le même compte.' }, { label: 'Devis illimités', info: 'Chiffrez autant que vous voulez, sans limite mensuelle.' }, { label: 'Liste de prix et modèles prêts', info: 'Enregistrez services et matériaux une fois et réutilisez-les sans tout retaper.' }, { label: 'Photos, options et améliorations dans la proposition', info: 'Le client choisit des extras et des forfaits Essentiel / Recommandé / Premium et dépense plus de lui-même.' }, { label: 'Licence, assurance et garantie sur la proposition', info: 'Preuve de confiance visible pour que le client décide sans crainte.' }, { label: 'Sachez quand le client a ouvert votre proposition', info: 'Connaissez le moment où il la regarde, pour relancer au bon moment.' }, { label: 'Rappel de relance les bons jours', info: 'Message prêt à envoyer à 1, 3, 7 et 14 jours pour que la proposition ne meure pas dans l’oubli.' }, { label: 'Liste de sauvetage et coach de signature', info: 'Propositions en attente avec la prochaine étape suggérée : ajuster périmètre, délai ou acompte, ou répondre à l’objection.' }, { label: 'Avenant quand le chantier change', info: 'Ordre de changement à partir du devis approuvé, avec approbation du client.' }, { label: 'Demande d’avis et de recommandation', info: 'Message prêt pour demander un avis et des recommandations juste après le chantier.' }, { label: 'Métriques complètes et objectifs', info: 'Taux de signature, ticket moyen, objectif du mois et ce qu’il reste pour l’atteindre.' }, { label: "Chat d'équipe avec photos et fichiers", info: "Parlez à votre équipe dans l'application, en direct ou à tout le monde, avec accusés de lecture, photos et documents joints." }] },
     { name: 'Business', blurb: 'Pour les petites équipes qui chiffrent ensemble.', monthly: '29.99', annual: '299', features: [{ label: 'Tout Pro', info: 'Tous les outils Pro, plus tout ce qui suit.' }, { label: 'Jusqu’à 5 utilisateurs avec permissions', info: 'Chacun son accès ; vous contrôlez qui voit et fait quoi.' }, { label: 'L’équipe ne voit ni vos coûts ni votre marge', info: 'Le personnel chiffre au prix de vente ; le profit reste visible pour vous seul.' }, { label: 'Même liste de prix et clauses pour tous', info: 'Personne ne chiffre avec de vieux prix ou de mauvais textes.' }, { label: 'Pipeline par responsable', info: 'Voyez qui a des propositions en attente et qui signe le plus.' }, { label: 'Rapports par type de service et marge', info: 'Découvrez quels chantiers rapportent et lesquels ne donnent que du travail.' }, { label: 'Importez et exportez vos données', info: 'Apportez clients et liste depuis un tableur ; sortez vos données quand vous voulez.' }, { label: 'Intégrations API et Zapier', info: 'Connectez CrushTheQuote à Zapier et à vos autres outils : un devis approuvé déclenche tâches, messages et enregistrements automatiquement.' }, { label: "Chat d'équipe avec photos et fichiers", info: "Parlez à votre équipe dans l'application, en direct ou à tout le monde, avec accusés de lecture, photos et documents joints." }] },
   ],
@@ -316,6 +323,7 @@ const fr: MarketingCopy = {
     { q: 'Comment le client reçoit-il la proposition ?', a: 'Par courriel depuis notre serveur avec PDF joint et lien sécurisé, ou par WhatsApp/SMS depuis votre téléphone avec le message prêt. Le client approuve sur le lien.' },
     { q: 'Les relances sont-elles automatiques ?', a: 'L’app vous dit qui contacter, quand, et vous donne le message prêt. Vous appuyez sur envoyer : aucun frais de SMS ou WhatsApp automatique.' },
     { q: 'Quelles langues et devises ?', a: 'English, Português (BR), Español et Français, avec USD, BRL, EUR et CAD, taxes configurables et textes de paiement locaux.' },
+    { q: 'Comment fonctionne l’essai gratuit de 15 jours ?', a: 'Chaque forfait commence par 15 jours de Business complet gratuits. La carte est collectée au paiement et Pro (14,99 $ US/mois) commence le jour 16 sauf annulation ou changement de forfait avant : nous vous prévenons avant le premier débit.' },
     { q: 'Que signifie bêta pour le prix ?', a: 'Vous bloquez le tarif fondateur pendant qu’on termine le lancement public avec de vrais entrepreneurs. Prix affichés en dollars américains.' },
   ],
   finalTitle: 'Votre prochain chantier est déjà dans vos courriels envoyés.',
@@ -340,7 +348,7 @@ export interface PricingPageCopy {
 
 const pricingEn: PricingPageCopy = {
   kicker: 'Pricing', title: 'Simple pricing. Serious closing tools.',
-  sub: 'Start lean, upgrade when quoting becomes your growth engine. Beta founding prices, in US dollars, with the follow-up and rescue tools included where they matter.',
+  sub: 'Start lean, upgrade when quoting becomes your growth engine. Beta founding prices, in US dollars, with the follow-up and rescue tools included where they matter. Every plan starts with 15 days of full Business free: card collected upfront at checkout, then Pro at US$14.99/month on day 16 unless you cancel or change plan — we remind you before the charge.',
   annualSave: 'Annual = about 2 months free',
   compareTitle: 'Compare every plan', compareSub: 'No per-message fees. No automatic SMS or WhatsApp charges. You stay in control of every send.',
   feature: 'Feature', included: 'Included', notIncluded: 'Not included',
@@ -381,12 +389,13 @@ const pricingEn: PricingPageCopy = {
       { label: 'Configurable taxes (including no tax)', values: [true, true, true] },
     ]},
     { title: 'Team & support', rows: [
-      { label: 'Users included', values: ['1', '1', 'Up to 5'] },
-      { label: 'Permissions by role', values: [false, false, true] },
+      { label: 'Users included', values: ['1', '2', 'Up to 5'] },
+      { label: 'Permissions by role', values: [false, true, true] },
       { label: 'Hide costs & margin from staff', values: [false, false, true] },
       { label: 'Shared price book, templates & clauses', values: [false, false, true] },
       { label: 'Pipeline by owner', values: [false, false, true] },
       { label: 'Reports by service, owner & margin', values: [false, false, true] },
+      { label: 'Team chat with photos & files', values: [true, true, true] },
       { label: 'Beta product updates', values: [true, true, true] },
     ]},
   ],
@@ -410,7 +419,7 @@ const pricingEn: PricingPageCopy = {
 
 const pricingPt: PricingPageCopy = {
   kicker: 'Preços', title: 'Preço simples. Ferramentas sérias para fechar.',
-  sub: 'Comece enxuto e suba de plano quando orçar virar seu motor de crescimento. Preços de fundador no beta, em dólares americanos, com follow-up e resgate incluídos onde importam.',
+  sub: 'Comece enxuto e suba de plano quando orçar virar seu motor de crescimento. Preços de fundador no beta, em dólares americanos, com follow-up e resgate incluídos onde importam. Todo plano começa com 15 dias de Business completo grátis: cartão coletado no checkout e Pro por US$14.99/mês no dia 16, salvo cancelamento ou troca de plano — avisamos antes da cobrança.',
   annualSave: 'Anual = cerca de 2 meses grátis',
   compareTitle: 'Compare todos os planos', compareSub: 'Sem taxa por mensagem. Sem custo de SMS ou WhatsApp automático. Você controla cada envio.',
   feature: 'Recurso', included: 'Incluído', notIncluded: 'Não incluído',
@@ -451,12 +460,13 @@ const pricingPt: PricingPageCopy = {
       { label: 'Impostos configuráveis (inclusive sem imposto)', values: [true, true, true] },
     ]},
     { title: 'Equipe e suporte', rows: [
-      { label: 'Usuários incluídos', values: ['1', '1', 'Até 5'] },
-      { label: 'Permissões por função', values: [false, false, true] },
+      { label: 'Usuários incluídos', values: ['1', '2', 'Até 5'] },
+      { label: 'Permissões por função', values: [false, true, true] },
       { label: 'Ocultar custos e margem da equipe', values: [false, false, true] },
       { label: 'Tabela, modelos e cláusulas compartilhados', values: [false, false, true] },
       { label: 'Pipeline por responsável', values: [false, false, true] },
       { label: 'Relatórios por serviço, responsável e margem', values: [false, false, true] },
+      { label: 'Chat da equipe com fotos e arquivos', values: [true, true, true] },
       { label: 'Atualizações do produto no beta', values: [true, true, true] },
     ]},
   ],
@@ -480,7 +490,7 @@ const pricingPt: PricingPageCopy = {
 
 const pricingEs: PricingPageCopy = {
   kicker: 'Precios', title: 'Precio simple. Herramientas serias para cerrar.',
-  sub: 'Empieza ligero y sube de plan cuando presupuestar sea tu motor de crecimiento. Precios fundador en beta, en dólares estadounidenses, con seguimiento y rescate incluidos donde importan.',
+  sub: 'Empieza ligero y sube de plan cuando presupuestar sea tu motor de crecimiento. Precios fundador en beta, en dólares estadounidenses, con seguimiento y rescate incluidos donde importan. Todo plan empieza con 15 días de Business completo gratis: tarjeta recogida en el checkout y Pro por US$14.99/mes el día 16, salvo cancelación o cambio de plan — te avisamos antes del cargo.',
   annualSave: 'Anual = unos 2 meses gratis',
   compareTitle: 'Compara todos los planes', compareSub: 'Sin costo por mensaje. Sin SMS ni WhatsApp automático. Tú controlas cada envío.',
   feature: 'Función', included: 'Incluido', notIncluded: 'No incluido',
@@ -521,12 +531,13 @@ const pricingEs: PricingPageCopy = {
       { label: 'Impuestos configurables (incluido sin impuestos)', values: [true, true, true] },
     ]},
     { title: 'Equipo y soporte', rows: [
-      { label: 'Usuarios incluidos', values: ['1', '1', 'Hasta 5'] },
-      { label: 'Permisos por rol', values: [false, false, true] },
+      { label: 'Usuarios incluidos', values: ['1', '2', 'Hasta 5'] },
+      { label: 'Permisos por rol', values: [false, true, true] },
       { label: 'Ocultar costos y margen al equipo', values: [false, false, true] },
       { label: 'Lista, plantillas y cláusulas compartidas', values: [false, false, true] },
       { label: 'Pipeline por responsable', values: [false, false, true] },
       { label: 'Informes por servicio, responsable y margen', values: [false, false, true] },
+      { label: 'Chat del equipo con fotos y archivos', values: [true, true, true] },
       { label: 'Actualizaciones del producto en beta', values: [true, true, true] },
     ]},
   ],
@@ -550,7 +561,7 @@ const pricingEs: PricingPageCopy = {
 
 const pricingFr: PricingPageCopy = {
   kicker: 'Tarifs', title: 'Un prix simple. Des outils sérieux pour signer.',
-  sub: 'Commencez léger, montez en gamme quand chiffrer devient votre moteur de croissance. Tarifs fondateurs en bêta, en dollars américains, avec relances et sauvetage inclus là où ça compte.',
+  sub: 'Commencez léger, montez en gamme quand chiffrer devient votre moteur de croissance. Tarifs fondateurs en bêta, en dollars américains, avec relances et sauvetage inclus là où ça compte. Chaque forfait commence par 15 jours de Business complet gratuits : carte collectée au paiement, puis Pro à 14,99 $ US/mois le jour 16 sauf annulation ou changement de forfait — nous vous prévenons avant le débit.',
   annualSave: 'Annuel = environ 2 mois gratuits',
   compareTitle: 'Comparez tous les forfaits', compareSub: 'Aucun frais par message. Aucun SMS ni WhatsApp automatique. Vous contrôlez chaque envoi.',
   feature: 'Fonction', included: 'Inclus', notIncluded: 'Non inclus',
@@ -591,12 +602,13 @@ const pricingFr: PricingPageCopy = {
       { label: 'Taxes configurables (y compris sans taxe)', values: [true, true, true] },
     ]},
     { title: 'Équipe et support', rows: [
-      { label: 'Utilisateurs inclus', values: ['1', '1', 'Jusqu’à 5'] },
-      { label: 'Permissions par rôle', values: [false, false, true] },
+      { label: 'Utilisateurs inclus', values: ['1', '2', 'Jusqu’à 5'] },
+      { label: 'Permissions par rôle', values: [false, true, true] },
       { label: 'Masquer coûts et marge à l’équipe', values: [false, false, true] },
       { label: 'Liste, modèles et clauses partagés', values: [false, false, true] },
       { label: 'Pipeline par responsable', values: [false, false, true] },
       { label: 'Rapports par service, responsable et marge', values: [false, false, true] },
+      { label: "Chat d'équipe avec photos et fichiers", values: [true, true, true] },
       { label: 'Mises à jour du produit en bêta', values: [true, true, true] },
     ]},
   ],

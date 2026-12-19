@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { Lock, X } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 
@@ -32,4 +32,38 @@ export function PlanLockProvider({ children, onSeePlans }: { children: ReactNode
       ) : null}
     </PlanLockContext.Provider>
   )
+}
+
+/**
+ * Gate handlers for a locked (Starter) area that stays visible, per the
+ * show-everything rule. Click-only gating was bypassable: keyboard
+ * activation, typing into inputs, paste and onBlur saves all slipped
+ * through. Spread these on the locked container: every interaction
+ * opens the plan popup instead of acting, Tab/Escape still move focus
+ * away, and blur/change are swallowed silently so a value typed
+ * before the lock can never save on the way out.
+ */
+export function usePlanGate(locked: boolean, feature: string, plan: 'Pro' | 'Business' = 'Pro') {
+  const lock = usePlanLock()
+  if (!locked) return {}
+  const block = (event: SyntheticEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    lock({ feature, plan })
+  }
+  const swallow = (event: SyntheticEvent) => {
+    event.stopPropagation()
+  }
+  return {
+    onClickCapture: block,
+    onKeyDownCapture: (event: SyntheticEvent & { key?: string }) => {
+      if (event.key === 'Tab' || event.key === 'Escape' || event.key === 'Shift') return
+      block(event)
+    },
+    onInputCapture: block,
+    onPasteCapture: block,
+    onChangeCapture: swallow,
+    onBlurCapture: swallow,
+    'aria-disabled': true as const,
+  }
 }

@@ -6,24 +6,16 @@ import {
 import { Logo } from './shared'
 import { CountryFlag } from './CountryFlag'
 import type { PhoneCountryCode } from '../lib/phone'
-import { appAuthUrl, isPricingPath, LOCALE_PATHS, PRICING_PATHS } from '../lib/siteRouting'
+import {
+  appAuthUrl, GUIDE_TOPICS, guidePaths, HREFLANG, LOCALE_PATHS, parseSiteRoute,
+  PRICING_PATHS, routePath, routePaths, SITE_LOCALES, SITE_ORIGIN, xDefaultPath,
+  type SiteRoute,
+} from '../lib/siteRouting'
+import { guideCopy } from './guideContent'
+import { homeSeo, legalCopy, LEGAL_UPDATED, OG_IMAGE, pricingSeo, siteChrome } from './seoContent'
 import { detectSiteLocale, marketingCopy, pricingCopy, type PricingCell, type SiteLocale } from './marketingContent'
 import './marketing.css'
 
-
-const seoMeta: Record<SiteLocale, { title: string; description: string; ogLocale: string }> = {
-  'en-US': { title: 'Contractor Quote & Estimate Software | CrushTheQuote', description: 'CrushTheQuote is proposal software for small contractors: price with real margins, send proposals clients open, and follow up until they sign. From US$9.99/month.', ogLocale: 'en_US' },
-  'pt-BR': { title: 'Software de orçamentos para prestadores | CrushTheQuote', description: 'Orce com margem real, envie propostas que o cliente abre e faça follow-up até assinar. Software de orçamentos para pequenos prestadores, a partir de US$ 9,99/mês.', ogLocale: 'pt_BR' },
-  'es-ES': { title: 'Software de presupuestos para contratistas | CrushTheQuote', description: 'Presupuesta con margen real, envía propuestas que el cliente abre y haz seguimiento hasta firmar. Para pequeños contratistas en España y más, desde US$9.99/mes.', ogLocale: 'es_ES' },
-  'fr-FR': { title: 'Logiciel de devis pour artisans et entrepreneurs | CrushTheQuote', description: 'Chiffrez avec une vraie marge, envoyez des propositions que le client ouvre et relancez jusqu’à la signature. Logiciel de devis pour artisans en France et au Canada, dès 9,99 $ US/mois.', ogLocale: 'fr_FR' },
-}
-
-const pricingSeoMeta: Record<SiteLocale, { title: string; description: string; ogLocale: string }> = {
-  'en-US': { title: 'Contractor Quote Software Pricing | CrushTheQuote', description: 'Compare CrushTheQuote Starter, Pro and Business beta founding plans from US$9.99/month: proposals, follow-up, rescue, templates and team tools for small contractors.', ogLocale: 'en_US' },
-  'pt-BR': { title: 'Preços do software de orçamentos | CrushTheQuote', description: 'Compare Starter, Pro e Business do CrushTheQuote a partir de US$ 9,99/mês: propostas, follow-up, resgate, modelos e ferramentas para equipes pequenas.', ogLocale: 'pt_BR' },
-  'es-ES': { title: 'Precios del software de presupuestos | CrushTheQuote', description: 'Compara Starter, Pro y Business de CrushTheQuote desde US$9.99/mes: propuestas, seguimiento, rescate, plantillas y herramientas para equipos pequeños.', ogLocale: 'es_ES' },
-  'fr-FR': { title: 'Tarifs du logiciel de devis | CrushTheQuote', description: 'Comparez Starter, Pro et Business de CrushTheQuote dès 9,99 $ US/mois : propositions, relances, sauvetage, modèles et outils pour petites équipes.', ogLocale: 'fr_FR' },
-}
 
 const languageOptions: Array<{ locale: SiteLocale; code: string; flag: PhoneCountryCode; name: string }> = [
   { locale: 'en-US', code: 'EN', flag: 'US', name: 'English' },
@@ -187,7 +179,8 @@ export function MarketingSite() {
   const [annual, setAnnual] = useState(false)
   const [openTip, setOpenTip] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [page] = useState<'home' | 'pricing'>(() => isPricingPath(window.location.pathname) ? 'pricing' : 'home')
+  const [route] = useState<SiteRoute>(() => parseSiteRoute(window.location.pathname) ?? { kind: 'home', locale: 'en-US' })
+  const page = route.kind
   const copy = marketingCopy[locale]
   const pricing = pricingCopy[locale]
   const hostname = window.location.hostname
@@ -197,40 +190,65 @@ export function MarketingSite() {
   useEffect(() => {
     document.documentElement.lang = locale
     try { window.localStorage.setItem('ctq-site-locale', locale) } catch { /* ignore */ }
-    const meta = page === 'pricing' ? pricingSeoMeta[locale] : seoMeta[locale]
+    const guide = route.kind === 'guide' ? guideCopy[locale][route.topic] : null
+    const legal = route.kind === 'privacy' || route.kind === 'terms' ? legalCopy[locale][route.kind] : null
+    const meta = guide
+      ? { title: guide.title, description: guide.description, ogLocale: homeSeo[locale].ogLocale }
+      : legal
+        ? { title: legal.title, description: legal.description, ogLocale: homeSeo[locale].ogLocale }
+        : page === 'pricing' ? pricingSeo[locale] : homeSeo[locale]
     document.title = meta.title
     setMeta('meta[name="description"]', 'content', meta.description)
     setMeta('meta[property="og:title"]', 'content', meta.title)
     setMeta('meta[property="og:description"]', 'content', meta.description)
     setMeta('meta[property="og:locale"]', 'content', meta.ogLocale)
+    setMeta('meta[property="og:image"]', 'content', OG_IMAGE)
+    setMeta('meta[name="twitter:image"]', 'content', OG_IMAGE)
     setMeta('meta[name="twitter:title"]', 'content', meta.title)
     setMeta('meta[name="twitter:description"]', 'content', meta.description)
-    const canonical = `https://crushthequote.com${page === 'pricing' ? PRICING_PATHS[locale] : LOCALE_PATHS[locale]}`
-    const alternates = page === 'pricing' ? PRICING_PATHS : LOCALE_PATHS
-    setMeta('link[hreflang="en"]', 'href', `https://crushthequote.com${alternates['en-US']}`)
-    setMeta('link[hreflang="pt-BR"]', 'href', `https://crushthequote.com${alternates['pt-BR']}`)
-    setMeta('link[hreflang="es"]', 'href', `https://crushthequote.com${alternates['es-ES']}`)
-    setMeta('link[hreflang="fr"]', 'href', `https://crushthequote.com${alternates['fr-FR']}`)
-    setMeta('link[hreflang="x-default"]', 'href', page === 'pricing' ? 'https://crushthequote.com/prices/' : 'https://crushthequote.com/')
+    const alternates = routePaths(route)
+    const canonical = `${SITE_ORIGIN}${alternates[locale]}`
+    for (const alt of SITE_LOCALES) {
+      setMeta(`link[hreflang="${HREFLANG[alt]}"]`, 'href', `${SITE_ORIGIN}${alternates[alt]}`)
+    }
+    setMeta('link[hreflang="x-default"]', 'href', `${SITE_ORIGIN}${xDefaultPath(route)}`)
     setMeta('link[rel="canonical"]', 'href', canonical)
     setMeta('meta[property="og:url"]', 'content', canonical)
     const script = document.getElementById('ctq-jsonld')
     if (script) {
-      script.textContent = JSON.stringify([
-        {
+      const faqs = guide ? guide.faqs : page === 'pricing' ? pricing.faqs : page === 'home' ? copy.faqs : null
+      const blocks: object[] = []
+      if (guide) {
+        blocks.push({
+          '@context': 'https://schema.org', '@type': 'Article',
+          headline: guide.h1, description: guide.description, inLanguage: locale,
+          mainEntityOfPage: canonical, image: OG_IMAGE,
+          author: { '@type': 'Organization', name: 'CrushTheQuote' },
+          publisher: { '@type': 'Organization', name: 'CrushTheQuote' },
+        })
+      } else if (legal) {
+        blocks.push({
+          '@context': 'https://schema.org', '@type': 'WebPage',
+          name: legal.h1, description: legal.description, inLanguage: locale, url: canonical,
+        })
+      } else {
+        blocks.push({
           '@context': 'https://schema.org', '@type': 'SoftwareApplication',
           name: 'CrushTheQuote', applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Web', url: canonical, inLanguage: locale,
+          operatingSystem: 'Web', url: canonical, inLanguage: locale, image: OG_IMAGE,
           description: meta.description,
           offers: copy.plans.flatMap((plan) => [{ '@type': 'Offer', name: `${plan.name} monthly`, price: plan.monthly, priceCurrency: 'USD' }, { '@type': 'Offer', name: `${plan.name} annual`, price: plan.annual, priceCurrency: 'USD' }]),
-        },
-        {
+        })
+      }
+      if (faqs) {
+        blocks.push({
           '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: locale,
-          mainEntity: (page === 'pricing' ? pricing.faqs : copy.faqs).map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
-        },
-      ])
+          mainEntity: faqs.map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
+        })
+      }
+      script.textContent = JSON.stringify(blocks)
     }
-  }, [locale, copy, page, pricing])
+  }, [locale, copy, page, pricing, route])
 
   useEffect(() => {
     if (!openTip) return
@@ -243,10 +261,13 @@ export function MarketingSite() {
 
   const homePath = LOCALE_PATHS[locale]
   const pricingPath = PRICING_PATHS[locale]
-  const anchor = (id: string) => page === 'pricing' ? `${homePath}#${id}` : `#${id}`
+  const chrome = siteChrome[locale]
+  const guide = route.kind === 'guide' ? guideCopy[locale][route.topic] : null
+  const legal = route.kind === 'privacy' || route.kind === 'terms' ? legalCopy[locale][route.kind] : null
+  const anchor = (id: string) => page === 'home' ? `#${id}` : `${homePath}#${id}`
   const changeLocale = (next: SiteLocale) => {
     setLocale(next)
-    window.history.pushState(null, '', page === 'pricing' ? PRICING_PATHS[next] : LOCALE_PATHS[next])
+    window.history.pushState(null, '', routePath(route, next))
   }
   const renderCell = (value: PricingCell) => {
     if (value === true) return <><Check size={17} aria-hidden="true" /><span className="sr-only">{pricing.included}</span></>
@@ -295,7 +316,7 @@ export function MarketingSite() {
     <div className="mkt">
       <header className="mkt-header">
         <a href={homePath} aria-label="CrushTheQuote"><Logo /></a>
-        <nav className="mkt-nav" aria-label="Main">
+        <nav className="mkt-nav" aria-label={copy.navLabel}>
           <a href={anchor('features')}>{copy.navFeatures}</a>
           <a href={anchor('how')}>{copy.navHow}</a>
           <a href={pricingPath} aria-current={page === 'pricing' ? 'page' : undefined}>{copy.navPricing}</a>
@@ -317,7 +338,7 @@ export function MarketingSite() {
           </button>
         </div>
         {menuOpen ? (
-          <nav className="mkt-mobile-menu" id="mkt-mobile-menu" aria-label="Main">
+          <nav className="mkt-mobile-menu" id="mkt-mobile-menu" aria-label={copy.navLabel}>
             <a href={anchor('features')} onClick={() => setMenuOpen(false)}>{copy.navFeatures}</a>
             <a href={anchor('how')} onClick={() => setMenuOpen(false)}>{copy.navHow}</a>
             <a href={pricingPath} aria-current={page === 'pricing' ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{copy.navPricing}</a>
@@ -394,6 +415,59 @@ export function MarketingSite() {
           <p>{copy.finalSub}</p>
           <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
         </section>
+      </main>
+      ) : guide ? (
+      <main id="top" className="mkt-article-page">
+        <article className="mkt-article">
+          <p className="mkt-kicker">{guide.kicker}</p>
+          <h1>{guide.h1}</h1>
+          <p className="mkt-article-intro">{guide.intro}</p>
+          {guide.sections.map((section) => (
+            <section key={section.h}>
+              <h2>{section.h}</h2>
+              {section.p ? <p>{section.p}</p> : null}
+              {section.items ? (
+                <ul>{section.items.map((item) => <li key={item}>{item}</li>)}</ul>
+              ) : null}
+            </section>
+          ))}
+          <section aria-labelledby="guide-faq-title">
+            <h2 id="guide-faq-title">{guide.faqTitle}</h2>
+            <div className="mkt-faqs">
+              {guide.faqs.map((faq) => (
+                <details key={faq.q}><summary>{faq.q}</summary><p>{faq.a}</p></details>
+              ))}
+            </div>
+          </section>
+          <section className="mkt-article-cta">
+            <h2>{guide.ctaTitle}</h2>
+            <p>{guide.ctaText}</p>
+            <a className="primary-button large" href={signupUrl}>{copy.cta} <ArrowRight size={18} /></a>
+          </section>
+          <nav className="mkt-related" aria-label={chrome.relatedGuides}>
+            <h2>{chrome.relatedGuides}</h2>
+            <ul>
+              {GUIDE_TOPICS.filter((topic) => route.kind !== 'guide' || topic !== route.topic).map((topic) => (
+                <li key={topic}><a href={guidePaths(topic)[locale]}>{chrome.guideShort[topic]}</a></li>
+              ))}
+              <li><a href={pricingPath}>{copy.navPricing}</a></li>
+            </ul>
+          </nav>
+        </article>
+      </main>
+      ) : legal ? (
+      <main id="top" className="mkt-article-page">
+        <article className="mkt-article">
+          <h1>{legal.h1}</h1>
+          <p className="mkt-article-updated">{chrome.updatedLabel}: {LEGAL_UPDATED}</p>
+          <p className="mkt-article-intro">{legal.intro}</p>
+          {legal.sections.map((section) => (
+            <section key={section.h}>
+              <h2>{section.h}</h2>
+              {section.items.map((item) => <p key={item}>{item}</p>)}
+            </section>
+          ))}
+        </article>
       </main>
       ) : (
       <main id="top">
@@ -487,6 +561,21 @@ export function MarketingSite() {
           <p className="mkt-pricing-more"><a className="mkt-text-link" href={pricingPath}>{pricing.compareTitle} <ArrowRight size={16} /></a></p>
         </section>
 
+        <section className="mkt-section" id="guides" aria-labelledby="guides-title">
+          <p className="mkt-kicker">{chrome.guides}</p>
+          <h2 id="guides-title">{chrome.guidesTitle}</h2>
+          <p className="mkt-section-sub">{chrome.guidesSub}</p>
+          <div className="mkt-grid-3 mkt-guides-grid">
+            {GUIDE_TOPICS.map((topic) => (
+              <article key={topic} className="mkt-card">
+                <h3>{chrome.guideShort[topic]}</h3>
+                <p>{guideCopy[locale][topic].description}</p>
+                <a className="mkt-text-link" href={guidePaths(topic)[locale]}>{chrome.readGuide} <ArrowRight size={16} /></a>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="mkt-section" id="faq" aria-labelledby="faq-title">
           <p className="mkt-kicker">{copy.faqKicker}</p>
           <h2 id="faq-title">{copy.faqTitle}</h2>
@@ -508,15 +597,20 @@ export function MarketingSite() {
       <footer className="mkt-footer">
         <Logo />
         <p><strong>{copy.footerTagline}</strong><br />{copy.footerNote}</p>
-        <nav aria-label="Footer">
+        <nav aria-label={copy.footerLabel}>
           <a href={anchor('features')}>{copy.navFeatures}</a>
           <a href={pricingPath}>{copy.navPricing}</a>
           <a href={anchor('faq')}>{copy.navFaq}</a>
           <a href={loginUrl}>{copy.login}</a>
-          <a href={page === 'pricing' ? PRICING_PATHS['en-US'] : LOCALE_PATHS['en-US']} hrefLang="en">English</a>
-          <a href={page === 'pricing' ? PRICING_PATHS['pt-BR'] : LOCALE_PATHS['pt-BR']} hrefLang="pt-BR">Português (BR)</a>
-          <a href={page === 'pricing' ? PRICING_PATHS['es-ES'] : LOCALE_PATHS['es-ES']} hrefLang="es">Español</a>
-          <a href={page === 'pricing' ? PRICING_PATHS['fr-FR'] : LOCALE_PATHS['fr-FR']} hrefLang="fr">Français</a>
+          {GUIDE_TOPICS.map((topic) => (
+            <a key={topic} href={guidePaths(topic)[locale]}>{chrome.guideShort[topic]}</a>
+          ))}
+          <a href={routePath({ kind: 'privacy', locale }, locale)}>{chrome.privacy}</a>
+          <a href={routePath({ kind: 'terms', locale }, locale)}>{chrome.terms}</a>
+          <a href={routePath(route, 'en-US')} hrefLang="en">English</a>
+          <a href={routePath(route, 'pt-BR')} hrefLang="pt-BR">Português (BR)</a>
+          <a href={routePath(route, 'es-ES')} hrefLang="es">Español</a>
+          <a href={routePath(route, 'fr-FR')} hrefLang="fr">Français</a>
         </nav>
       </footer>
       <div className="mkt-sticky-cta">

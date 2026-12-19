@@ -15,7 +15,7 @@ import {
   Trash2,
   UserRound,
 } from 'lucide-react'
-import { calculateQuoteTotals, formatCurrency } from '../lib/pricing'
+import { calculateQuoteTotals, formatCurrency, parseLocalizedNumber } from '../lib/pricing'
 import { useI18n } from '../lib/i18n'
 import type {
   CompanySettings,
@@ -44,18 +44,12 @@ import { ProposalPhotoManager } from './ProposalPhotos'
 import { paymentPlanForQuote, paymentPreset } from '../lib/paymentOptions'
 import { templateToLineItem } from '../lib/priceBookCsv'
 import { planAtLeast } from '../lib/plan'
-import { usePlanLock } from './PlanLock'
+import { usePlanGate, usePlanLock } from './PlanLock'
 import { canSendQuote, canSeeCosts, needsInternalApproval, type Access } from '../lib/permissions'
 
 const steps = ['Client & project', 'Costs', 'Price & terms', 'Review']
 
-function numberValue(value: string) {
-  const normalized = value.includes(',')
-    ? value.replace(/\./g, '').replace(',', '.')
-    : value
-  const parsed = Number(normalized)
-  return Number.isFinite(parsed) ? parsed : 0
-}
+const numberValue = parseLocalizedNumber
 
 export function QuoteEditor({
   initialQuote,
@@ -97,6 +91,10 @@ export function QuoteEditor({
   const mustAskApproval = needsInternalApproval(access)
   const maySend = canSendQuote(access, draft)
   const planLock = usePlanLock()
+  const priceBookGate = usePlanGate(!proFeatures, t('Price book & templates'))
+  const sectionsGate = usePlanGate(!proFeatures, t('Proposal sections'))
+  const clientViewGate = usePlanGate(!proFeatures, t('What the client sees'))
+  const scheduleGate = usePlanGate(!proFeatures, t('Payment schedule by stage'))
   const money = (value: number) =>
     formatCurrency(value, draft.currency ?? settings.currency, locale)
   void workspaceMoney
@@ -257,8 +255,8 @@ export function QuoteEditor({
               ) : (
                 <p className="approval-notice">{t('Costs and margin are hidden by your team permissions. Enter the values and a manager will review them.')}</p>
               )}
-              {seeCosts && templates.length ? (
-                <div className="template-picker">
+              {seeCosts && (templates.length || !proFeatures) ? (
+                <div className="template-picker" {...priceBookGate}>
                   <Field label={t('Price book & templates')} hint={t('Saved costs you use again and again. Pick one and it becomes a cost item below — no retyping prices every quote.')}>
                     <select value={templateId} onChange={(event) => {
                       const template = templates.find((item) => item.id === event.target.value)
@@ -279,7 +277,7 @@ export function QuoteEditor({
                   </button>
                 </div>
               ) : null}
-              {seeCosts && showNewTemplate ? (
+              {seeCosts && showNewTemplate && proFeatures ? (
                 <div className="new-template-form">
                   <strong>{t('Create your own saved cost')}</strong>
                   <p>{t('Save it once and reuse it in future quotes. It also enters this quote now.')}</p>
@@ -336,9 +334,11 @@ export function QuoteEditor({
                           )}
                         />
                       </Field>
+                      <div {...sectionsGate}>
                       <Field label={t('Proposal section')} hint={t('Optional. Example: Kitchen, Bathroom, Exterior')}>
-                        <input value={item.section ?? ''} onChange={(e) => patchItem(item.id, { section: e.target.value })} placeholder={t('Example: Kitchen')} />
+                        <input value={item.section ?? ''} readOnly={!proFeatures} onChange={(e) => { if (proFeatures) patchItem(item.id, { section: e.target.value }) }} placeholder={t('Example: Kitchen')} />
                       </Field>
+                      </div>
                       {seeCosts ? (
                       <Field label={t('Internal note')} hint={t('Only you see this. The client never sees it.')}>
                         <input value={item.internalNotes ?? ''} onChange={(e) => patchItem(item.id, { internalNotes: e.target.value })} placeholder={t('Example: Real supplier cost reminder')} />
@@ -485,7 +485,7 @@ export function QuoteEditor({
                 </Field>
                 <div className="payment-plan span-three">
                   <div className="section-title">
-                                  <div className="client-view-settings">
+                                  <div className="client-view-settings" {...clientViewGate}>
                 <strong>{t('What the client sees')}</strong>
                 <label><input type="checkbox" checked={draft.clientView?.showItemPrices !== false} onChange={(e) => patch({ clientView: { ...draft.clientView, showItemPrices: e.target.checked } })} /> {t('Show price per item')}</label>
                 <label><input type="checkbox" checked={draft.clientView?.showQuantities !== false} onChange={(e) => patch({ clientView: { ...draft.clientView, showQuantities: e.target.checked } })} /> {t('Show quantities')}</label>
@@ -528,7 +528,7 @@ export function QuoteEditor({
                     )
                   })()}
                 </div>
-                <div className="payment-schedule span-three">
+                <div className="payment-schedule span-three" {...scheduleGate}>
                   <strong>{t('Payment schedule by stage')}</strong>
                   <p>{t('Optional. Example: deposit, materials delivered, completion. Percentages should add up to 100%.')}</p>
                   {(draft.paymentSchedule ?? []).map((stage, index) => (

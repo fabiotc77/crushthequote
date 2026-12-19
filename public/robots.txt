@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /login
+Disallow: /join
 Disallow: /p/
+Disallow: /site
+Disallow: /app-shell.html
+Disallow: /loading-preview.html
 
 Sitemap: https://crushthequote.com/sitemap.xml

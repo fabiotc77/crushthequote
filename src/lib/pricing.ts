@@ -113,6 +113,36 @@ export function lineItemSellPrice(item: LineItem, quote: Quote): number {
   return money(itemCost(item) * contingencyMultiplier * totals.sellFactor)
 }
 
+/**
+ * Parse a typed money/quantity value in either convention:
+ * "1,234.56" (US) and "1.234,56" (PT/ES/FR) both mean 1234.56 — the last
+ * separator is the decimal one. With a single separator type, a comma is
+ * the decimal mark ("1234,56") and repeated dots are thousands groups
+ * ("1.234.567"); a lone dot stays decimal ("1234.56").
+ */
+export function parseLocalizedNumber(value: string): number {
+  const cleaned = value.replace(/[\s ]/g, '').replace(/[^0-9.,-]/g, '')
+  if (!cleaned || cleaned === '-') return 0
+  const lastDot = cleaned.lastIndexOf('.')
+  const lastComma = cleaned.lastIndexOf(',')
+  let normalized: string
+  if (lastDot >= 0 && lastComma >= 0) {
+    normalized = lastDot > lastComma
+      ? cleaned.replace(/,/g, '')
+      : cleaned.replace(/\./g, '').replace(',', '.')
+  } else if (lastComma >= 0) {
+    normalized = cleaned.indexOf(',') !== lastComma
+      ? cleaned.replace(/,/g, '')
+      : cleaned.replace(',', '.')
+  } else if (cleaned.indexOf('.') !== lastDot) {
+    normalized = cleaned.replace(/\./g, '')
+  } else {
+    normalized = cleaned
+  }
+  const parsed = Number(normalized)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
 export function formatCurrency(value: number, currency = 'USD', locale = 'en-US'): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',

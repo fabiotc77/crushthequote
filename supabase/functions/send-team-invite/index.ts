@@ -7,6 +7,47 @@ const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+// Fase 5: invite email in the company language. The client sends the
+// company locale; anything unknown falls back to English.
+const INVITE_COPY: Record<string, { subject: string; body: string; accept: string; expires: string; roles: Record<string, string> }> = {
+  'en-US': {
+    subject: 'You were invited to join a team on CrushTheQuote',
+    body: 'You were invited to join a team on CrushTheQuote as',
+    accept: 'Accept the invite',
+    expires: 'The link expires in 14 days.',
+    roles: { admin: 'Administrator', manager: 'Manager', member: 'Team member' },
+  },
+  'pt-BR': {
+    subject: 'Você foi convidado para uma equipe no CrushTheQuote',
+    body: 'Você foi convidado para entrar numa equipe no CrushTheQuote como',
+    accept: 'Aceitar o convite',
+    expires: 'O link expira em 14 dias.',
+    roles: { admin: 'Administrador', manager: 'Gerente', member: 'Usuário simples' },
+  },
+  'es-ES': {
+    subject: 'Te invitaron a un equipo en CrushTheQuote',
+    body: 'Te invitaron a unirte a un equipo en CrushTheQuote como',
+    accept: 'Aceptar la invitación',
+    expires: 'El enlace vence en 14 días.',
+    roles: { admin: 'Administrador', manager: 'Gerente', member: 'Miembro' },
+  },
+  'fr-FR': {
+    subject: "Vous êtes invité à rejoindre une équipe sur CrushTheQuote",
+    body: "Vous êtes invité à rejoindre une équipe sur CrushTheQuote en tant que",
+    accept: "Accepter l'invitation",
+    expires: 'Le lien expire dans 14 jours.',
+    roles: { admin: 'Administrateur', manager: 'Manager', member: 'Membre' },
+  },
+}
+
+function inviteCopy(locale: unknown) {
+  const value = String(locale ?? '').toLowerCase()
+  if (value.startsWith('pt')) return { lang: 'pt-BR', copy: INVITE_COPY['pt-BR'] }
+  if (value.startsWith('es')) return { lang: 'es-ES', copy: INVITE_COPY['es-ES'] }
+  if (value.startsWith('fr')) return { lang: 'fr-FR', copy: INVITE_COPY['fr-FR'] }
+  return { lang: 'en-US', copy: INVITE_COPY['en-US'] }
+}
+
 async function sha256Hex(value: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
@@ -27,7 +68,7 @@ Deno.serve(async (request) => {
     const user = userData?.user
     if (!user) return json({ error: 'not signed in' }, 401)
 
-    const { email, role, permissions } = await request.json()
+    const { email, role, permissions, locale } = await request.json()
     if (!email?.includes('@') || !['admin', 'manager', 'member'].includes(role)) {
       return json({ error: 'invalid invite' }, 400)
     }
@@ -108,17 +149,19 @@ Deno.serve(async (request) => {
 
     const appUrl = Deno.env.get('APP_URL') ?? 'https://app.crushthequote.com'
     const link = `${appUrl}/join?token=${token}`
+    const { lang, copy } = inviteCopy(locale)
+    const localizedLink = `${link}&lang=${lang}`
     const resendKey = Deno.env.get('RESEND_API_KEY')
     const emailFrom = Deno.env.get('EMAIL_FROM') ?? 'CrushTheQuote <register@crushthequote.com>'
-    if (!resendKey) return json({ error: 'email not configured', link }, 500)
+    if (!resendKey) return json({ error: 'email not configured', link: localizedLink }, 500)
     const mail = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: emailFrom,
         to: [String(email).trim()],
-        subject: 'You were invited to join a team on CrushTheQuote',
-        html: `<p>You were invited to join a team on CrushTheQuote as <strong>${role}</strong>.</p><p><a href="${link}">Accept the invite</a></p><p>The link expires in 14 days.</p>`,
+        subject: copy.subject,
+        html: `<p>${copy.body} <strong>${copy.roles[role] ?? role}</strong>.</p><p><a href="${localizedLink}">${copy.accept}</a></p><p>${copy.expires}</p>`,
       }),
     })
     if (!mail.ok) return json({ error: 'email send failed: ' + (await mail.text()) }, 502)

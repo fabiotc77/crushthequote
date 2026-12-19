@@ -2,11 +2,13 @@ import { supabase } from './supabase'
 import { ensureCompanyId } from './quoteSync'
 import type { AppState, Quote } from '../types'
 import { canUseIntegrations, type Access } from './permissions'
+import { effectivePlan } from './plan'
 
 /** API keys + Zapier webhooks (Business plan, trial included). */
 
 function planAllowsIntegrations(state: AppState): boolean {
-  return state.settings.selectedPlan === 'business' || state.settings.selectedPlan === 'trial' || !state.settings.selectedPlan
+  // Expired trial = Starter: integrations close with the trial.
+  return effectivePlan(state.settings) === 'business'
 }
 
 function integrationsAllowed(state: AppState, access?: Access): boolean {

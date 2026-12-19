@@ -23,6 +23,8 @@ const settings = (selectedPlan: CompanySettings['selectedPlan']): CompanySetting
   businessName: 'Big Alpha', ownerName: 'Fabio', email: '', phone: '', cityState: '',
   trade: '', country: 'US', locale: 'en-US', currency: 'USD', defaultMarginPercent: 38,
   defaultTaxPercent: 0, defaultDepositPercent: 40, proposalValidityDays: 14, selectedPlan,
+  onboardingCompleted: true,
+  trialEndsAt: new Date(Date.now() + 86400000).toISOString(),
 })
 
 const quote = (patch: Partial<Quote> = {}): Quote => ({

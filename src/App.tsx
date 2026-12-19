@@ -39,6 +39,8 @@ import { canUseReadyTemplates, readyMadeTemplates } from './data/readyTemplates'
 import { localizeDemoState } from './data/localizeDemo'
 import {
   createTranslator,
+  errorKeyForMessage,
+  friendlyError,
   I18nProvider,
   detectDeviceLocale,
   detectDeviceRegion,
@@ -58,7 +60,12 @@ import {
   type MembershipRow,
 } from './lib/localState'
 import { dispatchQuoteStatusWebhooks } from './lib/integrations'
-import { effectivePlan, PLAN_LABELS, quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, starterLimitReached } from './lib/plan'
+import {
+  applyServerPlan, canCreateAnotherQuote, effectivePlan, PLAN_LABELS, planAtLeast,
+  quotesCreatedThisMonth, STARTER_MONTHLY_QUOTE_LIMIT, trialDaysLeft, trialState,
+  withPlanPreview,
+} from './lib/plan'
+import type { SelectedPlan as PlanPreview } from './types'
 import { supabase } from './lib/supabase'
 import {
   canApproveQuote, canCreateQuotes, canDeleteQuote, canEditQuote, canInviteMembers,
@@ -219,8 +226,12 @@ export default function App() {
     return <I18nProvider locale={locale}><AuthView /></I18nProvider>
   }
   if (window.location.pathname === '/join') {
-    return <I18nProvider locale="en-US"><JoinTeam /></I18nProvider>
+    return <I18nProvider locale={normalizeLocale(new URLSearchParams(window.location.search).get('lang') ?? undefined)}><JoinTeam /></I18nProvider>
   }
+  return <AppWorkspace />
+}
+
+function AppWorkspace() {
   const [state, setState] = useState<AppState>(loadState)
   const stateRef = useRef(state)
   stateRef.current = state
@@ -230,7 +241,13 @@ export default function App() {
   useEffect(() => {
     const translate = (text: string, vars?: Record<string, string | number>) =>
       createTranslator(normalizeLocale(stateRef.current.settings.locale))(text, vars)
-    const onSyncError = (event: Event) => setToast(translate((event as CustomEvent).detail as string))
+    const onSyncError = (event: Event) => {
+      const detail = (event as CustomEvent).detail as string
+      const key = errorKeyForMessage(detail)
+      setToast(translate(key === 'Something went wrong. Please try again in a moment.'
+        ? 'Sync failed. Your work is saved on this device and will sync when the connection returns.'
+        : key))
+    }
     const onQuoteNumber = (event: Event) => {
       const { id, number, previousNumber } = (event as CustomEvent).detail as { id: string; number: string; previousNumber: string }
       setState((current) => ({
@@ -275,9 +292,21 @@ export default function App() {
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [unreadChat, setUnreadChat] = useState(0)
   const [moreOpen, setMoreOpen] = useState(false)
+  // Session-only plan preview (owner): never persisted, never synced.
+  const [planPreview, setPlanPreview] = useState<PlanPreview | null>(null)
+  const chatCountLegacyRef = useRef(false)
   useEffect(() => {
     if (!supabase || !companyId || !authUserId) return
     const check = async () => {
+      if (!chatCountLegacyRef.current) {
+        const { data, error } = await supabase!.rpc('ctq_unread_chat_count', {
+          target_company_id: companyId,
+        })
+        if (!error && typeof data === 'number') { setUnreadChat(data); return }
+        // chat_reads not created yet (SQL block 20 pending): count with
+        // the legacy global read_at, as before, and stop asking.
+        chatCountLegacyRef.current = true
+      }
       const { count } = await supabase!.from('team_messages').select('id', { count: 'exact', head: true })
         .eq('company_id', companyId).neq('sender_id', authUserId).is('read_at', null)
         .or(`recipient_id.is.null,recipient_id.eq.${authUserId}`)
@@ -288,6 +317,7 @@ export default function App() {
     return () => window.clearInterval(timer)
   }, [companyId, authUserId, view.name])
   const [authChecked, setAuthChecked] = useState(() => !supabase || !Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token')))
+  const [loadingTimedOut, setLoadingTimedOut] = useState(false)
 
   useEffect(() => {
     if (!supabase) return
@@ -395,12 +425,12 @@ export default function App() {
           if (companySettings) {
             baseState = {
               ...baseState,
-              settings: {
+              settings: applyServerPlan({
                 ...baseState.settings,
                 businessName: companySettings.businessName || baseState.settings.businessName,
                 ownerName: companySettings.ownerName || baseState.settings.ownerName,
                 locale: companySettings.locale || baseState.settings.locale,
-              },
+              }, companySettings.serverPlan ?? {}),
             }
           }
           const remoteQuotes = await loadRemoteQuotes(baseState)
@@ -482,7 +512,18 @@ export default function App() {
     if (!serverReady) return
     const timer = window.setInterval(() => {
       void loadCompanySettings(stateRef.current).then((companySettings) => {
-        if (companySettings?.locale) setState((current) => current.settings.locale === companySettings.locale ? current : { ...current, settings: { ...current.settings, locale: companySettings.locale as string } })
+        if (!companySettings) return
+        setState((current) => {
+          const next = applyServerPlan(
+            companySettings.locale
+              ? { ...current.settings, locale: companySettings.locale }
+              : current.settings,
+            companySettings.serverPlan ?? {},
+          )
+          return JSON.stringify(next) === JSON.stringify(current.settings)
+            ? current
+            : { ...current, settings: next }
+        })
       })
       void loadRemoteQuotes(stateRef.current).then((remoteQuotes) => {
         if (!remoteQuotes) return
@@ -558,9 +599,22 @@ export default function App() {
     }
   }, [])
 
+  // A hung session/membership request must not spin the loading screen
+  // forever: after 15s the user gets retry/sign-out instead.
+  const waitingForWorkspace = !authChecked
+    || Boolean(authUserId && !serverReady && !membershipError && !accessRemoved)
+  useEffect(() => {
+    if (!waitingForWorkspace) return
+    const timer = window.setTimeout(() => setLoadingTimedOut(true), 15000)
+    return () => window.clearTimeout(timer)
+  }, [waitingForWorkspace])
+
   const locale = normalizeLocale(state.settings.locale)
   const t = createTranslator(locale)
-  const displayState = useMemo(() => localizeDemoState(state, locale), [locale, state])
+  const baseDisplayState = useMemo(() => localizeDemoState(state, locale), [locale, state])
+  const displayState = access.isOwner && planPreview
+    ? { ...baseDisplayState, settings: withPlanPreview(baseDisplayState.settings, planPreview) }
+    : baseDisplayState
   const money = (value: number) =>
     formatCurrency(value, state.settings.currency, locale)
   const moneyForQuote = (quote?: Quote) => (value: number) =>
@@ -568,7 +622,7 @@ export default function App() {
   const changeLanguage = (nextLocale: SupportedLocale) => {
     if (supabase && canManageSettings(access)) {
       void supabase.rpc('set_company_locale', { new_locale: nextLocale })
-        .then(({ error }) => { if (error) setToast(error.message) })
+        .then(({ error }) => { if (error) setToast(friendlyError(t, error)) })
     }
     setState((current) => ({
       ...current,
@@ -644,6 +698,17 @@ export default function App() {
       : undefined
 
   const accountNeedsOnboarding = Boolean(authUserId && state.settings.onboardingAccountId !== authUserId)
+  if (loadingTimedOut && waitingForWorkspace) {
+    return (
+      <main className="onboarding-page"><section className="onboarding-card"><Logo />
+        <p className="onboarding-intro">{t('This is taking longer than usual. Check your connection and try again.')}</p>
+        <div className="inline-actions">
+          <button type="button" className="primary-button" onClick={() => window.location.reload()}>{t('Try again')}</button>
+          <button type="button" className="secondary-button" onClick={() => { void supabase?.auth.signOut().then(() => window.location.assign('/login')) }}>{t('Sign out')}</button>
+        </div>
+      </section></main>
+    )
+  }
   if (!authChecked) {
     return <main className="onboarding-page"><section className="onboarding-card"><Logo /><p className="onboarding-intro">{t('Loading your workspace...')}</p></section></main>
   }
@@ -692,25 +757,37 @@ export default function App() {
   }
 
   const seenApprovals = new Set(JSON.parse(window.localStorage.getItem('ctq-seen-approvals-' + (authUserId ?? '')) || '[]') as string[])
+  // Seen keys carry the decision status, so a quote approved once and
+  // later sent back with changes requested counts as a fresh notice.
+  const noticeSeen = (quote: Quote) => seenApprovals.has(quote.id)
+    || seenApprovals.has(`${quote.id}:${quote.internalApproval?.status}:${quote.internalApproval?.decidedAt ?? ''}`)
   const notificationCount = (access.isOwner || access.permissions.approveQuotes)
     ? state.quotes.filter((quote) => canApproveQuote(access, quote)).length
-    : state.quotes.filter((quote) => quote.internalApproval?.status === 'approved' && isOwnQuote(access, quote) && !seenApprovals.has(quote.id)).length
-  const plan = state.settings.selectedPlan ?? 'trial'
-  const trialDaysLeft = state.settings.trialEndsAt
-    ? Math.max(0, Math.ceil((new Date(state.settings.trialEndsAt).getTime() - Date.now()) / 86400000))
-    : null
+    : state.quotes.filter((quote) => (quote.internalApproval?.status === 'approved' || quote.internalApproval?.status === 'changes_requested') && isOwnQuote(access, quote) && !noticeSeen(quote)).length
+  const plan = state.settings.selectedPlan ?? 'starter'
+  const trial = trialState(state.settings)
+  const daysLeft = trialDaysLeft(state.settings)
+  // Every creation path (new, mobile +, duplicate, templates, change
+  // order, editor save of a brand-new quote) goes through this gate,
+  // always against the REAL plan — a preview never creates for free.
+  const creationAllowed = () => {
+    if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return false }
+    if (!canCreateAnotherQuote(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return false }
+    return true
+  }
   const openQuotes = state.quotes.filter((quote) => isOpen(quote) && !quote.archived)
   const canSeeTeam = canInviteMembers(access) || canRemoveMembers(access)
   const openNotices = () => {
-    const approvedIds = state.quotes.filter((quote) => quote.internalApproval?.status === 'approved').map((quote) => quote.id)
-    window.localStorage.setItem('ctq-seen-approvals-' + (authUserId ?? ''), JSON.stringify(approvedIds))
+    const decidedIds = state.quotes
+      .filter((quote) => quote.internalApproval?.status === 'approved' || quote.internalApproval?.status === 'changes_requested')
+      .map((quote) => `${quote.id}:${quote.internalApproval?.status}:${quote.internalApproval?.decidedAt ?? ''}`)
+    window.localStorage.setItem('ctq-seen-approvals-' + (authUserId ?? ''), JSON.stringify(decidedIds))
     setMoreOpen(false)
     setView({ name: 'notices' })
   }
   const goMobile = (next: View) => { setMoreOpen(false); setView(next) }
   const startNewQuote = () => {
-    if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
-    if (starterLimitReached(state)) { setToast(t('Starter includes 10 quotes a month. Upgrade to Pro for unlimited quotes.')); return }
+    if (!creationAllowed()) return
     setMoreOpen(false)
     setTemplateDraft(null)
     setView({ name: 'editor' })
@@ -798,7 +875,7 @@ export default function App() {
           </div>
         ) : (
         <div className="alpha-card plan-usage-card">
-          {effectivePlan(state.settings) === 'starter' ? (
+          {effectivePlan(displayState.settings) === 'starter' ? (
             <>
               <span className="alpha-badge">STARTER</span>
               <strong>{quotesCreatedThisMonth(state)} {t('of')} {STARTER_MONTHLY_QUOTE_LIMIT} {t('quotes this month')}</strong>
@@ -806,16 +883,16 @@ export default function App() {
               <p>{t('Pro removes the limit and unlocks the closing tools.')}</p>
               <button type="button" className="primary-button" onClick={() => setView({ name: 'settings' })}>{t('Upgrade to Pro')}</button>
             </>
-          ) : plan === 'trial' ? (
+          ) : trial === 'active' && !planPreview ? (
             <>
               <span className="alpha-badge">TRIAL</span>
-              <strong>{trialDaysLeft !== null ? `${trialDaysLeft} ${t('days of Business left')}` : t('Business unlocked')}</strong>
+              <strong>{daysLeft !== null ? `${daysLeft} ${t('days of Business left')}` : t('Business unlocked')}</strong>
               <p>{t('Then Pro at US$14.99/month. Cancel anytime before day 16.')}</p>
               <button type="button" className="primary-button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
             </>
           ) : (
             <>
-              <span className="alpha-badge">{PLAN_LABELS[plan].toUpperCase()}</span>
+              <span className="alpha-badge">{PLAN_LABELS[planPreview ?? plan].toUpperCase()}</span>
               <strong>{openQuotes.length} {t('quotes waiting for an answer')}</strong>
               <p>{t('Open the Rescue Center to bring them back.')}</p>
               <button type="button" className="secondary-button" onClick={() => setView({ name: 'tools' })}>{t('Tools')}</button>
@@ -826,9 +903,19 @@ export default function App() {
       </aside>
 
       <main className="main">
-        {plan === 'trial' && access.isOwner ? (
+        {access.isOwner && planPreview ? (
           <div className="trial-banner">
-            <span>{t('Trial')} · Business{trialDaysLeft !== null ? ` · ${trialDaysLeft} ${t('days left')}` : ''}</span>
+            <span>{t('Previewing {plan} — this does not change your plan.', { plan: PLAN_LABELS[planPreview] })}</span>
+            <button type="button" onClick={() => setPlanPreview(null)}>{t('Exit preview')}</button>
+          </div>
+        ) : access.isOwner && trial === 'active' ? (
+          <div className="trial-banner">
+            <span>{t('Trial')} · Business{daysLeft !== null ? ` · ${daysLeft} ${t('days left')}` : ''} · {t('Card upfront, then Pro on day 16 unless you cancel or change plan.')}</span>
+            <button type="button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
+          </div>
+        ) : access.isOwner && trial === 'expired' ? (
+          <div className="trial-banner">
+            <span>{t('Your 15-day trial ended. You are on Starter now.')}</span>
             <button type="button" onClick={() => setView({ name: 'settings' })}>{t('Choose my plan')}</button>
           </div>
         ) : null}
@@ -871,7 +958,7 @@ export default function App() {
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
             onDelete={deleteQuote}
             onUseTemplate={(templateId) => {
-              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
+              if (!creationAllowed()) return
               const template = state.quoteTemplates?.find((item) => item.id === templateId)
               if (!template) return
               const now = new Date()
@@ -879,10 +966,10 @@ export default function App() {
               setView({ name: 'editor' })
             }}
             readyTemplates={readyMadeTemplates(state.settings)}
-            readyTemplatesLocked={!canUseReadyTemplates(state.settings)}
+            readyTemplatesLocked={!canUseReadyTemplates(displayState.settings)}
             onUseReadyTemplate={(template) => {
-              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
-              if (!canUseReadyTemplates(state.settings)) { setToast(t('Ready-made templates are included in Pro and Business.')); return }
+              if (!creationAllowed()) return
+              if (!canUseReadyTemplates(displayState.settings)) { setToast(t('Ready-made templates are included in Pro and Business.')); return }
               const now = new Date()
               setTemplateDraft({ ...template.quote, items: template.quote.items.map((item) => ({ ...item, id: uid('item') })), id: uid('quote'), number: nextQuoteNumber(state.quotes), clientName: '', clientEmail: '', clientPhone: '', address: '', status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], internalApproval: undefined, invoice: undefined, createdById: access.userId ?? undefined, createdByName: access.userName, activity: [{ id: uid('activity'), type: 'created', label: t('Created from template {name}', { name: template.name }), createdAt: now.toISOString() }] })
               setView({ name: 'editor' })
@@ -898,7 +985,7 @@ export default function App() {
         {view.name === 'profile' && (
           <ProfileView state={displayState} email={authEmail} onSave={(profile) => {
             setState((current) => ({ ...current, profile }))
-            if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone, photo_url: profile.photo || null }).then(({ error }) => { if (error) setToast(error.message) })
+            if (supabase && authUserId) void supabase.from('profiles').upsert({ user_id: authUserId, display_name: profile.name, phone: profile.phone, photo_url: profile.photo || null }).then(({ error }) => { if (error) setToast(friendlyError(t, error)) })
             if (authUserId) window.localStorage.setItem('ctq-profile-done-' + authUserId, '1')
             if (authUserId) window.localStorage.setItem(profileNameKey(authUserId), profile.name)
             setView({ name: 'today' })
@@ -914,7 +1001,7 @@ export default function App() {
         )}
 
         {view.name === 'team' && (
-          <TeamView state={displayState} access={access} onInvitesChange={(teamInvites) => setState((current) => ({ ...current, teamInvites }))} />
+          <TeamView state={displayState} realSettings={state.settings} access={access} onInvitesChange={(teamInvites) => setState((current) => ({ ...current, teamInvites }))} />
         )}
 
         {view.name === 'tools' && (
@@ -924,7 +1011,7 @@ export default function App() {
             access={access}
             onOpen={(quoteId) => setView({ name: 'detail', quoteId })}
             onTemplatesChange={(templates: PriceTemplate[]) => {
-              if (!access.permissions.seeCosts) return
+              if (!access.permissions.seeCosts || !planAtLeast(state.settings, 'pro')) return
               setState((current) => ({ ...current, templates }))
             }}
           />
@@ -942,7 +1029,7 @@ export default function App() {
             initialQuote={editingQuote ?? templateDraft ?? blankQuote(displayState.settings, displayState.quotes, { id: access.userId, name: access.userName })}
             settings={displayState.settings}
             templates={displayState.templates ?? []}
-            onTemplatesChange={(templates: PriceTemplate[]) => { if (access.permissions.seeCosts) setState((current) => ({ ...current, templates })) }}
+            onTemplatesChange={(templates: PriceTemplate[]) => { if (access.permissions.seeCosts && planAtLeast(state.settings, 'pro')) setState((current) => ({ ...current, templates })) }}
             photoLibrary={displayState.photoLibrary ?? []}
             onPhotoLibraryChange={(photoLibrary) => setState((current) => ({ ...current, photoLibrary }))}
             money={money}
@@ -953,6 +1040,7 @@ export default function App() {
                 : setView({ name: 'quotes' })
             }
             onSave={(quote, destination) => {
+              if (!editingQuote && !state.quotes.some((item) => item.id === quote.id) && !creationAllowed()) return
               if (editingQuote ? !canEditQuote(access, editingQuote) : !canCreateQuotes(access)) {
                 setToast(t('You do not have permission to edit this quote.'))
                 return
@@ -1032,7 +1120,7 @@ export default function App() {
               if (label) setToast(label)
             }}
             onDuplicate={() => {
-              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
+              if (!creationAllowed()) return
               const now = new Date()
               const copy: Quote = {
                 ...selectedQuote,
@@ -1068,12 +1156,14 @@ export default function App() {
             }}
             onSaveTemplate={() => {
               if (!access.permissions.seeCosts) { setToast(t('Costs and margin are hidden by your team permissions.')); return }
+              if (!planAtLeast(displayState.settings, 'pro')) { setToast(t('Templates are included in Pro and Business.')); return }
               const template: QuoteTemplate = { id: uid('qtemplate'), name: selectedQuote.projectTitle || selectedQuote.number, createdAt: new Date().toISOString(), quote: { ...selectedQuote, clientName: '', clientEmail: '', clientPhone: '', address: '', signatureName: undefined, signedAt: undefined } }
               setState((current) => ({ ...current, quoteTemplates: [template, ...(current.quoteTemplates ?? [])] }))
               setToast(t('Template saved. Use it from Quotes.'))
             }}
             onChangeOrder={() => {
-              if (!canCreateQuotes(access)) { setToast(t('Your team permissions do not include creating quotes.')); return }
+              if (!creationAllowed()) return
+              if (!planAtLeast(displayState.settings, 'pro')) { setToast(t('Change orders are included in Pro and Business.')); return }
               const now = new Date()
               const copy: Quote = { ...selectedQuote, id: uid('quote'), number: nextQuoteNumber(state.quotes), projectTitle: `${t('Change order')} — ${selectedQuote.projectTitle}`, status: 'draft', createdAt: now.toISOString(), updatedAt: now.toISOString(), sentAt: undefined, viewedAt: undefined, followUpAt: undefined, validUntil: addDays(now, state.settings.proposalValidityDays), selectedOptionalIds: [], signatureName: undefined, signedAt: undefined, archived: false, internalApproval: undefined, invoice: undefined, createdById: access.userId ?? undefined, createdByName: access.userName, activity: [{ id: uid('activity'), type: 'created', label: t('Change order from {number}', { number: selectedQuote.number }), createdAt: now.toISOString() }] }
               updateQuote(copy)
@@ -1110,12 +1200,26 @@ export default function App() {
 
         {view.name === 'settings' && (
           <SettingsView
-            state={displayState}
+            state={baseDisplayState}
             access={access}
+            planPreview={planPreview}
+            onPlanPreview={(preview) => { if (access.isOwner) setPlanPreview(preview) }}
             onLanguageChange={changeLanguage}
             onSave={(settings) => {
               if (!canManageSettings(access)) { setToast(t('Ask the owner or an administrator to change company settings.')); return }
-              setState((current) => ({ ...current, settings }))
+              // Plan/trial are never written from Settings (preview or
+              // otherwise); the server copy is the source of truth.
+              setState((current) => ({
+                ...current,
+                settings: {
+                  ...settings,
+                  selectedPlan: current.settings.selectedPlan,
+                  billingPeriod: current.settings.billingPeriod,
+                  planSelectedAt: current.settings.planSelectedAt,
+                  trialStartedAt: current.settings.trialStartedAt,
+                  trialEndsAt: current.settings.trialEndsAt,
+                },
+              }))
               setToast(t('Settings saved.'))
             }}
             onReset={() => {

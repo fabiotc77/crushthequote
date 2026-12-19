@@ -1,15 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://crushthequote.com/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
-  </url>
-  <url>
     <loc>https://crushthequote.com/en/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
@@ -18,6 +11,7 @@
   </url>
   <url>
     <loc>https://crushthequote.com/pt-br/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
@@ -26,6 +20,7 @@
   </url>
   <url>
     <loc>https://crushthequote.com/es/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
@@ -34,6 +29,7 @@
   </url>
   <url>
     <loc>https://crushthequote.com/fr/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/" />
@@ -41,15 +37,8 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/" />
   </url>
   <url>
-    <loc>https://crushthequote.com/prices/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/prices/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/prices/" />
-  </url>
-  <url>
     <loc>https://crushthequote.com/en/prices/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
@@ -58,6 +47,7 @@
   </url>
   <url>
     <loc>https://crushthequote.com/pt-br/prices/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
@@ -66,6 +56,7 @@
   </url>
   <url>
     <loc>https://crushthequote.com/es/prices/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
@@ -74,10 +65,227 @@
   </url>
   <url>
     <loc>https://crushthequote.com/fr/prices/</loc>
+    <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/prices/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/prices/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/prices/" />
     <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/prices/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/prices/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/privacy/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/privacy/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/privacy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/privacy/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/privacy/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/privacy/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/privacy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/privacy/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/privacy/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/privacy/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/privacy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/privacy/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/privacy/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/privacy/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/privacy/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/privacy/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/terms/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/terms/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/terms/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/terms/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/terms/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/terms/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/terms/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/terms/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/terms/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/terms/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/terms/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/terms/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/terms/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/terms/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/terms/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/terms/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/terms/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/terms/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/terms/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/terms/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/estimate-template/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/estimate-template/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/modelo-de-orcamento/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/plantilla-de-presupuesto/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/modele-de-devis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/estimate-template/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/modelo-de-orcamento/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/estimate-template/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/modelo-de-orcamento/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/plantilla-de-presupuesto/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/modele-de-devis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/estimate-template/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/plantilla-de-presupuesto/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/estimate-template/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/modelo-de-orcamento/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/plantilla-de-presupuesto/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/modele-de-devis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/estimate-template/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/modele-de-devis/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/estimate-template/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/modelo-de-orcamento/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/plantilla-de-presupuesto/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/modele-de-devis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/estimate-template/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/painting-estimate/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/painting-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-peinture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/painting-estimate/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/orcamento-de-pintura/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/painting-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-peinture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/painting-estimate/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/presupuesto-de-pintura/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/painting-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-peinture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/painting-estimate/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/devis-peinture/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/painting-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-de-pintura/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-peinture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/painting-estimate/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/bathroom-remodel-quote/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/bathroom-remodel-quote/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-banheiro/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-bano/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-salle-de-bain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/bathroom-remodel-quote/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/orcamento-reforma-banheiro/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/bathroom-remodel-quote/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-banheiro/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-bano/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-salle-de-bain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/bathroom-remodel-quote/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/presupuesto-reforma-bano/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/bathroom-remodel-quote/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-banheiro/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-bano/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-salle-de-bain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/bathroom-remodel-quote/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/devis-renovation-salle-de-bain/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/bathroom-remodel-quote/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-banheiro/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-bano/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-salle-de-bain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/bathroom-remodel-quote/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/en/kitchen-remodel-estimate/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/kitchen-remodel-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-cozinha/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-cocina/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-cuisine/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/kitchen-remodel-estimate/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/pt-br/orcamento-reforma-cozinha/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/kitchen-remodel-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-cozinha/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-cocina/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-cuisine/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/kitchen-remodel-estimate/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/es/presupuesto-reforma-cocina/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/kitchen-remodel-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-cozinha/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-cocina/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-cuisine/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/kitchen-remodel-estimate/" />
+  </url>
+  <url>
+    <loc>https://crushthequote.com/fr/devis-renovation-cuisine/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://crushthequote.com/en/kitchen-remodel-estimate/" />
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://crushthequote.com/pt-br/orcamento-reforma-cozinha/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://crushthequote.com/es/presupuesto-reforma-cocina/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://crushthequote.com/fr/devis-renovation-cuisine/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://crushthequote.com/kitchen-remodel-estimate/" />
   </url>
 </urlset>

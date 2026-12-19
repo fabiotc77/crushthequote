@@ -5,7 +5,7 @@ import { useI18n } from '../lib/i18n'
 import { parseTemplatesCsv, templatesToCsv } from '../lib/priceBookCsv'
 import { calculateQuoteTotals } from '../lib/pricing'
 import { planAtLeast } from '../lib/plan'
-import { usePlanLock } from './PlanLock'
+import { usePlanGate } from './PlanLock'
 import type { AppState, LineItemCategory, PriceTemplate } from '../types'
 import { canExportData, canSeeCosts, canSeeMetrics, type Access } from '../lib/permissions'
 import {
@@ -33,8 +33,8 @@ export function ToolsView({
   onTemplatesChange: (templates: PriceTemplate[]) => void
 }) {
   const { t } = useI18n()
-  const planLock = usePlanLock()
   const locked = !planAtLeast(state.settings, 'pro')
+  const gate = usePlanGate(locked, t('Closing tools'))
   const seeCosts = canSeeCosts(access)
   const seeMetrics = canSeeMetrics(access)
   // Coach/rescue/scripts put messages in front of clients: only for users
@@ -67,7 +67,6 @@ export function ToolsView({
   const approvedValue = approved.reduce((sum, quote) => sum + calculateQuoteTotals(quote).total, 0)
   const approvedProfit = approved.reduce((sum, quote) => sum + calculateQuoteTotals(quote).grossProfit, 0)
   const rescueValue = state.quotes.filter((quote) => ['viewed', 'follow_up'].includes(quote.status)).reduce((sum, quote) => sum + calculateQuoteTotals(quote).total, 0)
-  const hoursSaved = Math.round((state.quotes.length * 0.75) * 10) / 10
   const averageTicket = approved.length
     ? approved.reduce((sum, quote) => sum + calculateQuoteTotals(quote).total, 0) /
       approved.length
@@ -127,7 +126,7 @@ export function ToolsView({
   }
 
   return (
-    <div className="page" onClickCapture={locked ? (event) => { event.preventDefault(); event.stopPropagation(); planLock({ feature: t('Closing tools'), plan: 'Pro' }) } : undefined}>
+    <div className="page" {...gate}>
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t('Closing tools')}</p>
@@ -152,7 +151,7 @@ export function ToolsView({
           <div className="metric-card"><span>{t('Approved value')}</span><strong>{money(approvedValue)}</strong></div>
           {seeCosts ? <div className="metric-card"><span>{t('Approved gross profit')}</span><strong>{money(approvedProfit)}</strong></div> : null}
           <div className="metric-card"><span>{t('Rescue value waiting')}</span><strong>{money(rescueValue)}</strong></div>
-          <div className="metric-card"><span>{t('Estimated hours saved')}</span><strong>{hoursSaved}h</strong></div>
+          <div className="metric-card"><span>{t('Quotes created')}</span><strong>{state.quotes.length}</strong></div>
         </div>
         <p>{t('One recovered job can pay for many months of CrushTheQuote.')}</p>
       </section>

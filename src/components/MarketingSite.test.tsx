@@ -95,4 +95,30 @@ describe('marketing website', () => {
     expect(screen.getByRole('button', { name: /Langue: FR Français/i }).textContent).toContain('FR')
     expect(screen.getByRole('heading', { level: 1, name: /Signez plus de devis/i })).toBeTruthy()
   })
+
+  it('renders a localized guide and switches language on the same topic', () => {
+    window.history.replaceState(null, '', '/pt-br/orcamento-de-pintura/')
+    render(<MarketingSite />)
+    expect(screen.getByRole('heading', { level: 1, name: /Orçamento de pintura/i })).toBeTruthy()
+    expect(document.title).toMatch(/Orçamento de Pintura/i)
+    expect(screen.getAllByRole('link', { name: /Modelo de orçamento/i }).length).toBeGreaterThan(0)
+    chooseLanguage(/Idioma: PT Português/i, /EN English/i)
+    expect(window.location.pathname).toBe('/en/painting-estimate/')
+    expect(screen.getByRole('heading', { level: 1, name: /Painting estimate/i })).toBeTruthy()
+  })
+
+  it('renders privacy/terms and footer links to guides and legal pages', () => {
+    window.history.replaceState(null, '', '/es/privacy/')
+    render(<MarketingSite />)
+    expect(screen.getByRole('heading', { level: 1, name: /Política de privacidad/i })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Términos del servicio/i }).getAttribute('href')).toBe('/es/terms/')
+    expect(screen.getByRole('link', { name: /Plantilla de presupuesto/i }).getAttribute('href')).toBe('/es/plantilla-de-presupuesto/')
+  })
+
+  it('home links the four guides in the current language', () => {
+    window.history.replaceState(null, '', '/fr/')
+    render(<MarketingSite />)
+    expect(screen.getByRole('heading', { name: /Guides gratuits/i })).toBeTruthy()
+    expect(screen.getAllByRole('link', { name: /Lire le guide/i })).toHaveLength(4)
+  })
 })

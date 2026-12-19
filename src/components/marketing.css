@@ -743,3 +743,35 @@
   .mkt-plan-table thead th small { font-size: .72rem; overflow-wrap: break-word; }
   .mkt-plan-group th { font-size: .7rem; letter-spacing: .08em; }
 }
+
+/* ===== Fase 6 (2026-12-19): guias, legais e links internos SEO ===== */
+.mkt-guides-grid { grid-template-columns: repeat(2, 1fr); }
+.mkt-guides-grid .mkt-card { display: grid; align-content: start; gap: 12px; }
+.mkt-guides-grid .mkt-text-link { margin-top: auto; }
+.mkt-article-page { padding: clamp(44px, 6vw, 72px) clamp(20px, 4vw, 48px) 0; }
+.mkt-article { max-width: 760px; margin: 0 auto; }
+.mkt-article h1 {
+  margin: 10px 0 18px; font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  line-height: 1.04; letter-spacing: -.045em; text-wrap: balance;
+}
+.mkt-article h2 { margin: 42px 0 14px; font-size: 1.45rem; letter-spacing: -.025em; }
+.mkt-article p, .mkt-article li { color: var(--ink-2); line-height: 1.7; font-size: 1.02rem; }
+.mkt-article-intro { font-size: 1.12rem !important; }
+.mkt-article-updated { color: var(--muted) !important; font-size: .9rem !important; font-weight: 700; }
+.mkt-article ul { display: grid; gap: 10px; padding-left: 22px; }
+.mkt-article .mkt-faqs { margin-top: 18px; }
+.mkt-article-cta {
+  margin-top: 52px; padding: clamp(26px, 4vw, 40px);
+  border-radius: 26px; background: var(--ink); color: #fff; text-align: center;
+}
+.mkt-article-cta h2 { margin-top: 0; color: #fff; }
+.mkt-article-cta p { color: rgba(255, 255, 255, .82); max-width: 34rem; margin-inline: auto; }
+.mkt-article-cta .primary-button { margin-top: 10px; }
+.mkt-related ul { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 0; list-style: none; }
+.mkt-related a { font-weight: 800; color: var(--lime-dark); }
+.mkt-footer nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 10px; }
+@media (max-width: 640px) {
+  .mkt-guides-grid { grid-template-columns: 1fr; }
+  .mkt-footer nav { justify-content: flex-start; }
+  .mkt-article-cta .primary-button { width: 100%; }
+}
