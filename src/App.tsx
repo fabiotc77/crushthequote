@@ -52,6 +52,7 @@ type View =
   | { name: 'tools' }
   | { name: 'team' }
   | { name: 'chat' }
+  | { name: 'notices' }
   | { name: 'profile' }
   | { name: 'settings' }
   | { name: 'editor'; quoteId?: string }
@@ -190,6 +191,19 @@ export default function App() {
   const [membership, setMembership] = useState<{ role: string; permissions?: Record<string, boolean> } | null>(null)
   const [serverReady, setServerReady] = useState(false)
   const [companyId, setCompanyId] = useState<string | null>(null)
+  const [unreadChat, setUnreadChat] = useState(0)
+  useEffect(() => {
+    if (!supabase || !companyId || !authUserId) return
+    const check = async () => {
+      const seen = window.localStorage.getItem('ctq-chat-seen-' + authUserId) || '1970-01-01'
+      const { count } = await supabase!.from('team_messages').select('id', { count: 'exact', head: true })
+        .eq('company_id', companyId).neq('sender_id', authUserId).gt('created_at', seen)
+      setUnreadChat(count ?? 0)
+    }
+    void check()
+    const timer = window.setInterval(() => { void check() }, 15000)
+    return () => window.clearInterval(timer)
+  }, [companyId, authUserId, view.name])
   const [authChecked, setAuthChecked] = useState(() => !supabase || !Object.keys(window.localStorage).some((key) => key.startsWith('sb-') && key.includes('auth-token')))
 
   useEffect(() => {
@@ -430,19 +444,6 @@ export default function App() {
   if (membership) {
     window.localStorage.setItem('ctq-can-send', membership.role === 'owner' || (membership.role !== 'member' && (membership.permissions?.approveQuotes || membership.permissions?.sendQuotes)) ? '1' : '0')
   }
-  const [unreadChat, setUnreadChat] = useState(0)
-  useEffect(() => {
-    if (!supabase || !companyId || !authUserId) return
-    const check = async () => {
-      const seen = window.localStorage.getItem('ctq-chat-seen-' + authUserId) || '1970-01-01'
-      const { count } = await supabase!.from('team_messages').select('id', { count: 'exact', head: true })
-        .eq('company_id', companyId).neq('sender_id', authUserId).gt('created_at', seen)
-      setUnreadChat(count ?? 0)
-    }
-    void check()
-    const timer = window.setInterval(() => { void check() }, 15000)
-    return () => window.clearInterval(timer)
-  }, [companyId, authUserId, view.name])
   const canApprove = !membership || membership.role === 'owner' || Boolean(membership.permissions?.approveQuotes)
   const seenApprovals = new Set(JSON.parse(window.localStorage.getItem('ctq-seen-approvals-' + (authUserId ?? '')) || '[]') as string[])
   const notificationCount = canApprove
@@ -508,7 +509,7 @@ export default function App() {
           <button className={view.name === 'today' ? '' : ''} onClick={() => {
             const approvedIds = state.quotes.filter((quote) => quote.internalApproval?.status === 'approved').map((quote) => quote.id)
             window.localStorage.setItem('ctq-seen-approvals-' + (authUserId ?? ''), JSON.stringify(approvedIds))
-            setView({ name: 'today' })
+            setView({ name: 'notices' })
           }}>
             <Bell size={19} /> {t('Notifications')}
             {notificationCount > 0 ? <span className="nav-count">{notificationCount}</span> : null}
@@ -632,6 +633,31 @@ export default function App() {
             window.localStorage.setItem('ctq-profile-name', profile.name)
             setView({ name: 'today' })
           }} />
+        )}
+
+        {view.name === 'notices' && (
+          <section className="panel">
+            <h2>{t('Notifications')}</h2>
+            <div className="notice-list">
+              {state.quotes.filter((quote) => quote.internalApproval).map((quote) => {
+                const seen = seenApprovals.has(quote.id) || quote.internalApproval?.status === 'approved'
+                const deleted = new Set(JSON.parse(window.localStorage.getItem('ctq-notices-deleted-' + (authUserId ?? '')) || '[]') as string[])
+                if (deleted.has(quote.id)) return null
+                return (
+                  <label key={quote.id} className={seen ? 'notice-row' : 'notice-row unread'}>
+                    <input type="checkbox" onChange={() => {
+                      const next = [...deleted, quote.id]
+                      window.localStorage.setItem('ctq-notices-deleted-' + (authUserId ?? ''), JSON.stringify(next))
+                      setView({ name: 'notices' })
+                    }} />
+                    <span onClick={() => setView({ name: 'detail', quoteId: quote.id })}>
+                      {quote.number} · {quote.projectTitle} · {quote.internalApproval?.status === 'pending' ? t('Pending approvals') : t('Approved')}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </section>
         )}
 
         {view.name === 'chat' && (
