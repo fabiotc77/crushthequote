@@ -32,7 +32,7 @@ export function detectSiteLocale(): SiteLocale {
 export interface MarketingCopy {
   navFeatures: string; navHow: string; navPricing: string; navFaq: string
   navLabel: string; footerLabel: string
-  login: string; cta: string; startTrial: string; language: string; menuOpen: string; menuClose: string
+  login: string; cta: string; startTrial: string; cookieText: string; cookieAccept: string; cookieDeny: string; cookiePrefs: string; language: string; menuOpen: string; menuClose: string
   badge: string; heroTitle: string; heroAccent: string; heroSub: string
   heroNote: string; heroSecondary: string
   mockPipeline: string; mockOpen: string; mockViewed: string; mockCloseRate: string
@@ -55,7 +55,7 @@ export interface MarketingCopy {
 const en: MarketingCopy = {
   navFeatures: 'Features', navHow: 'How it works', navPricing: 'Pricing', navFaq: 'FAQ',
   navLabel: 'Main navigation', footerLabel: 'Footer',
-  login: 'Log in', startTrial: 'Start Free Trial', cta: 'Create my first quote', language: 'Language', menuOpen: 'Open menu', menuClose: 'Close menu',
+  login: 'Log in', startTrial: 'Start Free Trial', cookieText: 'We use cookies for analytics and ads.', cookieAccept: 'Accept', cookieDeny: 'Deny', cookiePrefs: 'Preferences', cta: 'Create my first quote', language: 'Language', menuOpen: 'Open menu', menuClose: 'Close menu',
   badge: 'Built for small contractors · 15 days free',
   heroTitle: 'Price it. Send it.', heroAccent: 'Close more of it.',
   heroSub: 'CrushTheQuote is contractor quote software that turns the jobs you already quoted into signed work — with real margins, a proposal clients actually open, and follow-up that never slips. No bloated CRM. No lead-selling. Just closing.',
@@ -125,7 +125,7 @@ const en: MarketingCopy = {
 const pt: MarketingCopy = {
   navFeatures: 'Ferramentas', navHow: 'Como funciona', navPricing: 'Preços', navFaq: 'Perguntas',
   navLabel: 'Navegação principal', footerLabel: 'Rodapé',
-  login: 'Entrar', startTrial: 'Start Free Trial', cta: 'Criar meu primeiro orçamento', language: 'Idioma', menuOpen: 'Abrir menu', menuClose: 'Fechar menu',
+  login: 'Entrar', startTrial: 'Start Free Trial', cookieText: 'Usamos cookies para análise e anúncios.', cookieAccept: 'Aceitar', cookieDeny: 'Recusar', cookiePrefs: 'Preferências', cta: 'Criar meu primeiro orçamento', language: 'Idioma', menuOpen: 'Abrir menu', menuClose: 'Fechar menu',
   badge: 'Feito para pequenos prestadores · 15 dias grátis',
   heroTitle: 'Precifique. Envie.', heroAccent: 'Feche mais propostas.',
   heroSub: 'O CrushTheQuote é um software de orçamentos para prestadores que transforma os orçamentos que você já fez em trabalho assinado — com margem real, proposta que o cliente abre e follow-up que não escapa. Sem CRM inchado. Sem vender leads. Só fechar.',
@@ -195,7 +195,7 @@ const pt: MarketingCopy = {
 const es: MarketingCopy = {
   navFeatures: 'Herramientas', navHow: 'Cómo funciona', navPricing: 'Precios', navFaq: 'Preguntas',
   navLabel: 'Navegación principal', footerLabel: 'Pie de página',
-  login: 'Entrar', startTrial: 'Start Free Trial', cta: 'Crear mi primer presupuesto', language: 'Idioma', menuOpen: 'Abrir menú', menuClose: 'Cerrar menú',
+  login: 'Entrar', startTrial: 'Start Free Trial', cookieText: 'Usamos cookies para análisis y anuncios.', cookieAccept: 'Aceptar', cookieDeny: 'Rechazar', cookiePrefs: 'Preferencias', cta: 'Crear mi primer presupuesto', language: 'Idioma', menuOpen: 'Abrir menú', menuClose: 'Cerrar menú',
   badge: 'Hecho para pequeños contratistas · 15 días gratis',
   heroTitle: 'Pon el precio. Envíalo.', heroAccent: 'Cierra más propuestas.',
   heroSub: 'CrushTheQuote es un software de presupuestos para contratistas que convierte los presupuestos que ya hiciste en trabajo firmado — con margen real, una propuesta que el cliente abre y seguimiento que no se escapa. Sin CRM pesado. Sin vender leads. Solo cerrar.',
@@ -265,7 +265,7 @@ const es: MarketingCopy = {
 const fr: MarketingCopy = {
   navFeatures: 'Outils', navHow: 'Comment ça marche', navPricing: 'Tarifs', navFaq: 'Questions',
   navLabel: 'Navigation principale', footerLabel: 'Pied de page',
-  login: 'Connexion', startTrial: 'Start Free Trial', cta: 'Créer mon premier devis', language: 'Langue', menuOpen: 'Ouvrir le menu', menuClose: 'Fermer le menu',
+  login: 'Connexion', startTrial: 'Start Free Trial', cookieText: 'Nous utilisons des cookies pour l’analyse et les publicités.', cookieAccept: 'Accepter', cookieDeny: 'Refuser', cookiePrefs: 'Préférences', cta: 'Créer mon premier devis', language: 'Langue', menuOpen: 'Ouvrir le menu', menuClose: 'Fermer le menu',
   badge: 'Conçu pour les petits entrepreneurs · 15 jours gratuits',
   heroTitle: 'Chiffrez. Envoyez.', heroAccent: 'Signez plus de devis.',
   heroSub: 'CrushTheQuote est un logiciel de devis pour artisans et entrepreneurs qui transforme les devis que vous avez déjà faits en chantiers signés — avec une vraie marge, une proposition que le client ouvre et des relances qui ne tombent jamais. Pas de CRM lourd. Pas de vente de leads. Juste signer.',

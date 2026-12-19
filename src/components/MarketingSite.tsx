@@ -179,6 +179,7 @@ export function MarketingSite() {
   const [annual, setAnnual] = useState(false)
   const [openTip, setOpenTip] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cookieChoice, setCookieChoice] = useState(() => { try { return window.localStorage.getItem('ctq-cookie-choice') } catch { return null } })
   const [route] = useState<SiteRoute>(() => parseSiteRoute(window.location.pathname) ?? { kind: 'home', locale: 'en-US' })
   const page = route.kind
   const copy = marketingCopy[locale]
@@ -604,6 +605,16 @@ export function MarketingSite() {
       </main>
       )}
 
+      {!cookieChoice ? (
+        <div className="mkt-cookie" role="dialog" aria-label="Cookies">
+          <p>{copy.cookieText}</p>
+          <div>
+            <button type="button" className="primary-button" onClick={() => { try { window.localStorage.setItem('ctq-cookie-choice','accept') } catch {} setCookieChoice('accept') }}>{copy.cookieAccept}</button>
+            <button type="button" className="secondary-button" onClick={() => { try { window.localStorage.setItem('ctq-cookie-choice','deny') } catch {} setCookieChoice('deny') }}>{copy.cookieDeny}</button>
+          </div>
+          <p className="mkt-cookie-links"><a href={routePath({ kind: 'privacy', locale }, locale)}>{copy.cookiePrefs}</a> · <a href={routePath({ kind: 'privacy', locale }, locale)}>{chrome.privacy}</a></p>
+        </div>
+      ) : null}
       <footer className="mkt-footer">
         <div className="mkt-footer-grid">
           <div className="mkt-footer-brand">
